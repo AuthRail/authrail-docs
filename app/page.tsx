@@ -21,7 +21,7 @@ export default function HomePage() {
       </header>
       <div className="landing-intro">
         <h1>AI governance<br />for your organisation.</h1>
-        <p>AuthRail helps organisations govern how they use AI. Understand what your AI systems are doing, control which actions they can take, and bring sensitive decisions to a human for approval. Connect that oversight to your organisation’s policies and compliance requirements.</p>
+        <p>{AUTHRAIL.description}</p>
       </div>
     </section>
     <section className="landing-start" aria-label="Documentation">

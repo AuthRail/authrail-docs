@@ -4,10 +4,10 @@
 
 # AuthRail
 
-AuthRail helps organisations govern how they use AI. Understand what your AI
-systems are doing, control which actions they can take, and bring sensitive
-decisions to a human for approval. Connect that oversight to your organisation's
-policies and compliance requirements.
+AuthRail helps organisations understand, govern and control what their AI systems do.
+Gain visibility into AI operations, define rules using organisational policies,
+control which actions AI systems can take, and require human approval for sensitive
+decisions.
 
 **[Read the documentation](https://docs.authrail.io)** ·
 **[Getting started](https://docs.authrail.io/docs/getting-started)** ·

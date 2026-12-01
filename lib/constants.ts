@@ -1,6 +1,6 @@
 export const AUTHRAIL = {
   name: 'AuthRail',
-  description: 'Govern how your organisation uses AI: understand its activity, control actions, review sensitive decisions and connect oversight to compliance requirements.',
+  description: 'AuthRail helps organisations understand, govern and control what their AI systems do. Gain visibility into AI operations, define rules using organisational policies, control which actions AI systems can take, and require human approval for sensitive decisions.',
   docsOrigin: 'https://docs.authrail.io',
   clientOrigin: 'https://app.authrail.io',
   apiOrigin: 'https://api.authrail.io',

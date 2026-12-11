@@ -18,15 +18,17 @@ You need Docker Engine or Docker Desktop, a macOS or Linux terminal, and the
 a source checkout or a local image build.
 
 First prepare the action, published Rail and deployment in
-<a href={AUTHRAIL.clientOrigin}>your AuthRail workspace</a>, following the
+your AuthRail workspace, following the
 [quickstart](/docs/getting-started). The command below connects to
-<a href={AUTHRAIL.apiOrigin}>{AUTHRAIL.apiOrigin}</a>.
+the AuthRail URL from the deployment setup.
 
 ## 1. Connect this deployment
 
 From the directory containing the downloaded executable, run:
 
-<CommandBlock lang="bash" code={`./authrail-sidecar setup --api-url ${AUTHRAIL.apiOrigin} \\
+Set `AUTHRAIL_URL` to the AuthRail URL shown in your deployment setup.
+
+<CommandBlock lang="bash" code={`./authrail-sidecar setup --api-url "$AUTHRAIL_URL" \\
   --directory "$HOME/.local/share/authrail/my-deployment" --runtime docker`} />
 
 Sign in when the browser opens and select the organisation and deployment.

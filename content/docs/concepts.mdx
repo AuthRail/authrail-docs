@@ -4,8 +4,6 @@ description: "Learn how AuthRail applies your organisation's rules when an appli
 icon: SquaresFourIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 AuthRail Runtime connects your organisation's rules to the functions an AI
 application uses to do work. It checks a request before a connected function
 runs and can check its result before information returns to the agent. This
@@ -54,7 +52,7 @@ in one sidecar implementation allows the language SDKs to use the same rule
 engine. It also gives your operator a separate process to monitor, with its own
 persistent state and report-delivery queue.
 
-In the <a href={AUTHRAIL.clientOrigin}>AuthRail workspace</a>, your team reviews the AI system, prepares and
+In the workspace, your team reviews the AI system, prepares and
 publishes Rails, selects the versions for each deployment, handles approvals
 and inspects its records. [Management MCP](/docs/mcp) provides assistant tools for
 supported work in that workspace, using the connected person's permissions.
@@ -82,7 +80,7 @@ used by the local deterministic engine. Required local filtering happens before
 that disclosure, and an uncertain finding cannot satisfy a required check.
 
 The [Rails guide](/docs/rails) explains authoring and publication, while
-[Data and Contextual AI](/docs/facts) explains how a rule obtains the information
+[Data Rails](/docs/facts) explains how a rule obtains the information
 it needs. Check [compatibility](/docs/compatibility) when choosing these features:
 the current editor supports capabilities that are not all included in the
 older published SDKs.
@@ -137,18 +135,10 @@ cannot authorize new Enforce operations indefinitely after expiry. Follow
 [monitoring](/docs/operations) and [recovery](/docs/recovery) when a connection
 or configuration needs attention.
 
-An AI Inventory item identifies the system your organisation reviews. Its
+An agent record identifies the system your organisation reviews. Its
 configuration can describe the provider and model in use, but does not prove
 which model generated a particular request. Each connected function also uses
 a reviewed **Operation Version**, describing its inputs, results and identity
 requirements. [Identity and deployment](/docs/identity) explains these bindings.
 
 </details>
-
-## Connecting Runtime to governance
-
-Runtime records can help a team demonstrate how a process operated, but the
-question being assessed still matters. A Control's Test or Evidence requirement
-must define which requests, period, coverage and review qualify as proof.
-[Using Runtime records in a Control](/docs/framework-proof) shows how to connect
-those records to the wider Policies, Controls and Framework workflow.

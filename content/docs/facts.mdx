@@ -1,10 +1,12 @@
 ---
-title: "Data Rails and Contextual AI"
-description: "Read trusted facts for a decision and handle uncertain Policy Rail requests."
+title: "Data Rails"
+description: "Read trusted information for connected Actions and Policy Rails."
 icon: StackIcon
 ---
 
-A Data Rail retrieves a typed value an Action or Policy Rail needs. Contextual AI helps interpret request material when a deterministic Policy Rail check cannot resolve it. Configure each where the decision needs it.
+A Data Rail retrieves a typed value an Action or Policy Rail needs. For a
+payment, it can read a supplier's limit and make that value available to the
+Policy Rail deciding whether to require approval.
 
 ## Configure a Data Rail
 
@@ -29,9 +31,3 @@ Use credentials limited to the intended reads. For PostgreSQL, give AuthRail a d
 A new execution reads its own facts. AuthRail records the selected value and observation time for that request. If the same request resumes after a retry, restart, or approval wait, it can reuse a matching answer while it is fresh. An expired answer is read again. Maximum age measures time since AuthRail observed the value. The timeout limits how long a read may take.
 
 Unavailable or stale information follows the Action's configured outcome. Malformed or untrusted information cannot use the unavailable-information approval path.
-
-## Enable Contextual AI on a Policy Rail
-
-Write the business rules and configure approvers on the Action first. Enable **Contextual AI** on its Policy Rail and save the draft. AuthRail uses the saved rules, attached Policies, and reviewed request inputs when the deterministic checker cannot resolve the request. If the assessment remains uncertain, the request goes to the Action's approvers.
-
-The toggle belongs to the Policy Rail. [Models and routing](/docs/models) describes the separate model calls your application makes through AuthRail.

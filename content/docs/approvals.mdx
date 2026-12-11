@@ -1,19 +1,17 @@
 ---
-title: "Human approvals"
+title: "Approvals"
 description: "Review a waiting request and continue the saved work in its application."
 icon: ClipboardTextIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 A **human approval** gives a named person a chance to decide before an action
 proceeds. Your organisation might let an agent read invoices automatically,
 for example, while asking someone to review a proposed payment. In Enforce,
-the application saves that payment request and waits for the required decision.
+the request waits for the required decision.
 
-Approval gives permission to continue the request you reviewed. The originating
-application still has to resume it and perform the work, so the approval and
-its eventual execution appear separately on the Action.
+Approval gives permission to continue the reviewed request. Check the linked
+execution for the outcome. A hosted request can continue through AuthRail.
+An application-owned request resumes through the application that saved it.
 
 The organisation's Approver role makes a member eligible to review requests.
 The Action's approver assignment determines which requests that member can
@@ -22,7 +20,7 @@ approval outcome.
 
 ## Review and continue a request
 
-1. In <a href={AUTHRAIL.clientOrigin}>AuthRail</a>, open **Approvals** with the account named in
+1. In AuthRail, open **Approvals** with the account named in
    the approval setup. You can also review through the Action detail when its
    controls are available to you. If a request is missing, ask its owner to
    check the named reviewer list.
@@ -33,10 +31,8 @@ approval outcome.
 3. Choose **Approve** or **Reject**, or **Cancel request** when your authority
    allows it. If the setup needs several approvals, your vote contributes to
    that number, called the **quorum**.
-4. After approval, return to the application that made the request. The reference
-   chat uses **Check approval**, followed by **Continue saved request** when
-   approval is confirmed. Other applications provide their own continuation
-   control.
+4. For an application-owned request, continue the saved request in the
+   originating application. Follow the linked execution to check its result.
 
 <ProductShot src="/screenshots/runtime-approval-review.jpg" alt="Payment approval screen showing the request values, expiry and reviewer controls" caption="Review the request's values and deadline before deciding whether it may continue." />
 
@@ -205,7 +201,7 @@ delivery work still pending, not confirmation that the recipient received it.
 A Runtime manager opens a Rail for the action and its **Approval reviewers**
 section. Under **Who can approve this action?**, choose active organisation
 members and the number required, then **Save reviewers**. This needs Rail
-publishing and AI Inventory management access. The selection belongs to that
+publishing and agent management access. The selection belongs to that
 action version and is shared by its Rails.
 
 A named authorised reviewer may also be the requester where permitted. Their

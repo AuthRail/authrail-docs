@@ -4,8 +4,6 @@ description: "Turn your organisation's rules into checks at an application's too
 icon: StackIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 A **Rail** tells AuthRail how to handle an action your application can perform.
 A support agent might be allowed to refund a payment only up to its remaining
 refundable amount, while another request needs a person's approval. Rails make
@@ -14,7 +12,7 @@ decision before it runs the function or returns its result.
 
 Your team writes and tests the rule in AuthRail, then selects a published
 version for the application's **deployment**, the installation whose identity
-and rules you manage in AI Inventory. The sidecar evaluates it, and the SDK applies the
+and rules you manage in Agents. The sidecar evaluates it, and the SDK applies the
 answer at the function you connected. The [quickstart](/docs/getting-started)
 shows how to connect that first function.
 
@@ -43,7 +41,7 @@ arguments, target, business effect and returned information the rules can use.
 
 ### 1. Select the Actions and rule source
 
-In <a href={AUTHRAIL.clientOrigin}>AuthRail</a>, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
+In AuthRail, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
 
 ### 2. Write the rules
 
@@ -59,7 +57,10 @@ Use the reviewed fields and their types. For rules with several conditions, choo
 
 Use **Discuss with AI** to work in a saved authoring session. Review a proposal against the Action and, if selected, the published Policy. Applying the proposal updates the draft. You can complete a session without applying it. The full conversation stays with the session, and saved summaries carry earlier context into later replies.
 
-If the rules need to interpret request text, follow the [Contextual AI setup](/docs/facts#enable-contextual-ai-on-a-policy-rail).
+If deterministic checks need help interpreting request text, enable
+**Contextual AI** on the Policy Rail for an Action with approval enabled and
+approvers configured. It uses the saved rules and reviewed request inputs.
+If it remains uncertain, the request goes to the Action's approvers.
 
 ### 3. Review and publish
 

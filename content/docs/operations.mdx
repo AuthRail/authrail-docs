@@ -4,8 +4,6 @@ description: "Check the connection, follow a request and diagnose the sidecar ru
 icon: ListChecksIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 When a request stops unexpectedly or its decision has not appeared in AuthRail,
 start with the application's connection and follow the request from there.
 The deployment page tells you whether its sidecar is communicating; the Action
@@ -13,14 +11,11 @@ explains the business decision; local logs help the operator find a process or
 delivery problem.
 
 A **deployment** is one configured installation of your AI application. Its
-**sidecar** runs beside it to evaluate the selected Rails. **Connection health**
-describes that process and its reporting, rather than the governance Health
-of a Control. You can use these checks without setting up a separate monitoring
-service.
+**sidecar** runs beside it to evaluate the selected Rails. **Connection health** describes the sidecar and its reporting.
 
 ## Check the connection
 
-1. In <a href={AUTHRAIL.clientOrigin}>AuthRail</a>, open **AI Inventory** and choose the AI system and open the deployment.
+1. In AuthRail, open **Agents** and choose the AI system and open the deployment.
 2. On **Overview**, find **Connection health** and its last update time.
 3. Choose **Check again** and read any message about rules or reports waiting
    for delivery.
@@ -33,10 +28,9 @@ the [execution-access review](/docs/security).
 
 ## Follow one request
 
-In the deployment's **Actions & decisions**, open **Connection log**. Find the
-request event and choose **View related action**. If the application supplied
-a business request key, use **Find an exact action key** to locate it directly.
-Then follow the Action's checks, approval and **What the application reported**.
+Open **Activities** and expand the execution to view its checks, approval,
+and reported outcome. Use the application's saved request identifier to
+match it to the original work.
 
 <ProductShot src="/screenshots/runtime-connection-log.jpg" alt="Deployment connection log with a View related action link beside an event" caption="Open the related Action to move from a diagnostic event to the request's decision and execution reports." />
 
@@ -126,8 +120,8 @@ and execution receipts under their own retention rules.
 
 ## Diagnose the symptom you are seeing
 
-The sidecar's hosted API address is <a href={AUTHRAIL.apiOrigin}>{AUTHRAIL.apiOrigin}</a>.
-Use <a href={AUTHRAIL.clientOrigin}>{AUTHRAIL.clientOrigin}</a> to inspect the
+The sidecar's hosted API address is the AuthRail URL from the deployment setup.
+Use the workspace to inspect the
 deployment in your browser. The workspace URL is not the sidecar's API setting.
 
 Start with the same business request and its saved Action key. Keep the original

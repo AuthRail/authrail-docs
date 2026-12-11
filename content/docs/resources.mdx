@@ -24,11 +24,6 @@ check a function and inspect its decisions.
 | Go | <a href={AUTHRAIL.packages.go}>authrail-sdk-go on pkg.go.dev</a> | [Go](/docs/go) |
 | Python | <a href={AUTHRAIL.packages.python}>authrail on PyPI</a> | [Python](/docs/python) |
 
-The HTTP API is the integration path for applications using a language
-without an AuthRail SDK, such as PHP. A Rust SDK follows in a later SDK update.
-See [Models and routing](/docs/models) for how hosted calls fit into an
-application alongside its business Actions.
-
 The sidecar runs separately beside your application. Download its executable
 and checksums from the
 <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>version {AUTHRAIL.releases.sidecarVersion} release</a>,
@@ -53,25 +48,10 @@ reference application for people with repository access. It has no hosted
 version, and its example provider bindings do not make every provider operation
 available through the public SDKs.
 
-## AuthRail services
+## Integration references
 
-| Service | Address | What you use it for |
-| --- | --- | --- |
-| AuthRail workspace | <a href={AUTHRAIL.clientOrigin}>{AUTHRAIL.clientOrigin}</a> | Sign in, choose your organisation, prepare Rails and review records. |
-| AuthRail API | <a href={AUTHRAIL.apiOrigin}>{AUTHRAIL.apiOrigin}</a> | Connect sidecar setup and Runtime reporting. Browse the <a href={`${AUTHRAIL.apiOrigin}/docs`}>API reference</a> for endpoint contracts. |
-| AuthRail MCP | <a href={AUTHRAIL.mcpEndpoint}>{AUTHRAIL.mcpEndpoint}</a> | Connect an assistant using the [MCP guide](/docs/mcp). |
-
-Copy the API address for sidecar setup:
-
-<CommandBlock lang="text" code={AUTHRAIL.apiOrigin} />
-
-Copy the MCP address into your assistant's connector settings:
-
-<CommandBlock lang="text" code={AUTHRAIL.mcpEndpoint} />
-
-The workspace website and documentation site cannot replace the API address
-in a sidecar command. Your SDK normally talks to the nearby sidecar; it does
-not use the MCP connection as its decision endpoint.
+Use the [Runtime API reference](/docs/api-reference) to find application-facing
+contracts. The [MCP setup guide](/docs/mcp) shows how to connect an assistant.
 
 ## Other integration references
 

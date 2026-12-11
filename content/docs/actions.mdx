@@ -1,0 +1,23 @@
+---
+title: "Actions"
+description: "Describe the operations your agents can request."
+icon: HandTapIcon
+---
+
+An Action defines one operation your application or connected service can
+perform, such as looking up an invoice or sending a payment. It describes the
+input, result, and effect so that rules can check the right values.
+
+1. Open **Actions** and choose **Add action**. Use **Create with AI** to prepare
+   an Action in a saved authoring session.
+2. Describe the operation and add the inputs and result fields it uses. Keep
+   field types and units consistent with the implementation.
+3. Review the saved version. Select that version when configuring Rails or
+   integrating the operation through an SDK.
+4. If the Action can require approval, enable approval and assign its
+   approvers. See [Approvals](/docs/approvals).
+
+For an application-owned operation, the SDK protects the function you write.
+For a connected tool or service, review its action and access in
+[Connections](/docs/connections). Use [Activities](/docs/records) to inspect
+what happened when someone invoked the Action.

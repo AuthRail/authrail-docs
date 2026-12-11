@@ -13,7 +13,9 @@ needed. You might ask it to prepare a release rule, investigate an agent's
 access to customer information, or explain why a requested operation was held.
 The assistant works with the account and organisation access you grant it.
 
-This connection is for working with AuthRail itself. Your application's
+MCP stands for Model Context Protocol. It lets an assistant call tools offered
+by an external service. This connection gives the assistant tools for working
+with AuthRail. Your application's
 business tools use a separate SDK and sidecar integration, which checks the
 functions that read information or make changes. Connecting management MCP
 does not automatically add those checks to the assistant's existing payment,
@@ -26,7 +28,6 @@ Add AuthRail as a remote MCP connection in your assistant, using this address:
 <CommandBlock lang="text" code={AUTHRAIL.mcpEndpoint} />
 
 The full connection URL is <a href={AUTHRAIL.mcpEndpoint}>{AUTHRAIL.mcpEndpoint}</a>.
-Your organisation workspace is <a href={AUTHRAIL.clientOrigin}>{AUTHRAIL.clientOrigin}</a>.
 
 1. Open your assistant's MCP or connector settings and add the address above.
    Choose its standard OAuth connection flow. A compatible assistant can identify
@@ -48,7 +49,7 @@ your sign-in and consent are what give it access to your organisation.
 
 Some clients require a pre-registered ID. Obtain the OAuth callback address
 from that client's setup instructions, then open
-<a href={`${AUTHRAIL.clientOrigin}/mcp/clients`}>Assistant clients in AuthRail</a>. Enter a recognisable name and the callback under **Register an
+**Assistant clients** in AuthRail. Enter a recognisable name and the callback under **Register an
 assistant client**. Copy the resulting public client ID into the assistant's
 settings and restart its connection flow.
 
@@ -105,8 +106,7 @@ both the connection's consent and the installed service's capabilities.
 | `runtime.drafts` | Prepare connected-action, Guard, Data and Policy drafts and run their saved examples. |
 | `runtime.deployments` | Read deployments, prepare an Observe installation and request deployment changes for human review. |
 | `runtime.approvals` | List your assigned approvals and prepare an approve, reject or cancel decision for you to review. |
-| `runtime.read` | Inspect Action, certificate and receipt metadata within your AI Inventory visibility. |
-| `governance.read` | Follow Framework readiness, mappings, Control and Policy versions, Tests and Evidence history. |
+| `runtime.read` | Inspect Action, certificate and receipt metadata within your agent access. |
 | `connections.read` | Read provider Connection status and saved collection health. |
 
 Governance reads do not accept Evidence or recalculate readiness, and Connection
@@ -160,7 +160,7 @@ start a replacement request. See [approvals](/docs/approvals) and
 
 ## Managing access and connection problems
 
-Open <a href={`${AUTHRAIL.clientOrigin}/mcp/connections`}>Assistant connections</a>
+Open **Assistant connections**
 in your AuthRail workspace to review **Assistant
 connections** and revoke a grant you no longer need. Expiry, sign-out, revoked
 consent or lost membership may require the assistant to reconnect through the

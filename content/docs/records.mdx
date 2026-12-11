@@ -1,77 +1,25 @@
 ---
-title: "Actions, decisions and activity"
+title: "Activities"
 description: "Follow a request from the rule's decision to the application's reported outcome."
 icon: ClockCounterClockwiseIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
+An [Action](/docs/actions) defines an operation. **Activities** records what
+happens when an agent requests it. Several events can belong to the same
+execution, including rule checks, approval, and the final result.
 
-An **Action** brings together the history of one Runtime request: the application
-and AI system, rule checks, approval and execution reports. It is the place to
-look when someone asks why a payment was stopped or whether an allowed account
-change was completed.
+## Follow an execution
 
-These are different questions. A decision establishes permission, while an
-execution report records what the application said happened. To establish an
-external effect independently, you also need the matching provider record or
-another authoritative source. Keeping those distinctions helps you explain an
-outcome without promising more than the available records show.
+1. Open **Activities** and find the execution.
+2. Expand its group to see the related events in order. Review the agent,
+   request, decision and any approval tied to that execution.
+3. Check the reported outcome. An allow decision gave permission to run.
+   Use the execution result and, for external changes, the provider record
+   to verify what actually happened.
 
-## Follow a request in AuthRail
-
-Activities groups events by execution. Expand a group to see the decisions,
-approval and execution events for the same request. Use
-[Analytics](/docs/analytics) for trends across executions and model calls.
-
-### 1. Find its Action
-
-Open <a href={AUTHRAIL.clientOrigin}>AuthRail</a> and choose **Activities**, or follow **View in AuthRail** from the originating
-application. Check the AI system, deployment, target and mode so you are reading
-the intended request. In Observe, a completed operation can appear beside a
-**Would deny** check because Observe did not stop it.
-
-### 2. Read why it was allowed or stopped
-
-Begin with **Permission to run** and **Why this decision was made**. **Before
-running** explains the call check, and **Before returning the result** explains
-what could reach the agent afterward. The page uses the explanation saved with
-the decision, where available.
-
-**Information used for the decision** shows the status and age of its source
-readings. **Rails used for this request** opens the versions used at that time,
-even when the deployment now selects different ones. If a person reviewed the
-request, follow its approval to see the reviewers, deadline and decision.
-
-### 3. Look at the application's report
-
-Expand **What the application reported** to follow the attempt's start,
-completion, failure or uncertainty. Compare it with the result check: a function
-can finish while its returned information is withheld from the agent.
-
-| Outcome shown | How to read it |
-| --- | --- |
-| Outcome not reported | No execution outcome was saved for this attempt. |
-| Permission granted | The call received permission; no execution outcome has been reported. |
-| Awaiting approval | A person's decision is needed before the saved request can continue. |
-| In progress | The application reported starting the attempt. |
-| Completed | The authenticated executor reported completion. |
-| Failed | The authenticated executor reported failure. |
-| Outcome unknown | The effect needs investigation before another attempt. |
-
-**Completed** describes the executor's report, not a provider lookup performed
-by AuthRail. If you need to confirm a provider change, match its account and
-reference with the provider's record. [Recovery](/docs/recovery) explains what
-to do when the effect cannot yet be established. A list's **Latest check** may
-be the later result check, so use **Permission to run** for the original call.
-
-### 4. Follow the related activity
-
-An **Activity Record** places a meaningful event in its organisational context,
-while the Action keeps the Runtime checks and attempt reports together. On the
-linked Activity Record, begin with **Recorded outcome** and its timeline.
-**Saved record details** and **Technical references** provide supporting data,
-and **Original recorded wording** makes a translated historical summary available.
-Descriptions written by people keep their original wording.
+If the outcome is uncertain, follow [Execution and recovery](/docs/recovery)
+before issuing the operation again. Use [Analytics](/docs/analytics) to
+compare outcomes across executions.
 
 ## Keep the reference with your application's task
 
@@ -200,20 +148,5 @@ Unreported execution identity remains unreported.
 
 Organisation permissions govern access to these records. An internal support
 role does not automatically expose tenant content.
-
-</details>
-
-<details className="guide-details">
-<summary>Use Runtime records in compliance work</summary>
-
-The Action's certificates, reports and Rail Versions describe the historical
-request. A later rule cannot replace those versions, and an older record does
-not acquire a missing signature merely because newer records include one.
-
-To use this history as compliance proof, a Control's Test or Evidence requirement
-sets the period, coverage, completeness, freshness and review it needs. See
-[Framework proof](/docs/framework-proof). Record integrity and an application's
-reported effect remain distinct from independent effect verification and from
-legal certification.
 
 </details>

@@ -13,43 +13,23 @@ Give your application a model name like `payout-review`. In AuthRail, select a p
 3. Grant the application access to that configuration. Authenticate the application to AuthRail using its own credential.
 4. Call the configuration by name. AuthRail checks application access and routes the request to the selected model. If the provider call fails, AuthRail returns the error.
 
-Provider connections cover OpenAI, Anthropic (Claude), Google (Gemini), DeepSeek and other supported providers. Select a model supported by both AuthRail and your provider account. Adding models to the catalogue leaves existing configurations in place.
+The routing catalogue spans OpenAI, Anthropic (Claude), Google (Gemini),
+DeepSeek, xAI (Grok), Amazon Bedrock (including Meta Llama and Amazon Nova),
+Azure OpenAI, Mistral, Cohere, Groq, Together AI, Fireworks, DeepInfra and
+Cerebras. Choose from the models listed for your connection and provider
+account. Adding options to the catalogue leaves saved configurations in place.
 
 ## Call a configured model
 
 These examples show the SDK call shape using an authenticated Models client and input prepared by your application.
 
-### Go
+- [Go](/docs/go#invoke-a-configured-model)
+- [Node.js and TypeScript](/docs/node#invoke-a-configured-model)
+- [Python](/docs/python#invoke-a-configured-model)
 
-```go
-response, err := models.Invoke(ctx, authrail.ModelRequest{
-    Model: "payout-review",
-    Input: reviewPrompt,
-})
-if err != nil {
-    return err
-}
-```
-
-### TypeScript
-
-```ts
-const response = await models.invoke({
-  model: "payout-review",
-  input: reviewPrompt,
-});
-```
-
-### Python
-
-```python
-response = await models.invoke(
-    model="payout-review",
-    input=review_prompt,
-)
-```
-
-Use `models.Stream` in Go or `models.stream` in TypeScript and Python to read the response incrementally. It accepts the same input and saved model name. A release check that needs the complete result must finish before that result can be exposed.
+Use the streaming method with the same saved name and input to read results
+incrementally. A release check that needs the complete result must finish
+before that result can be exposed.
 
 ## Choose who routes the call
 

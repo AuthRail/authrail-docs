@@ -4,8 +4,6 @@ description: "Understand the private connection files, authenticated caller and 
 icon: FingerprintIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 When your application asks AuthRail to check a tool call, the request needs to
 identify the installation, the caller and the record being used. These answers
 come from different places. A **deployment** identifies one installation of
@@ -75,11 +73,11 @@ its registered key and credentials unless you are carrying out a planned change.
 
 ### Copy the deployment settings
 
-In <a href={AUTHRAIL.clientOrigin}>your AuthRail workspace</a>, open the deployment
+In your AuthRail workspace, open the deployment
 and **Integration setup → Configure the sidecar**. Copy these values into your private deployment
 configuration:
 
-- **AuthRail URL:** <a href={AUTHRAIL.apiOrigin}>{AUTHRAIL.apiOrigin}</a>, the API address the sidecar connects to.
+- **AuthRail URL:** the AuthRail URL from the deployment setup, the API address the sidecar connects to.
 - **Organisation ID:** the organisation that owns this setup.
 - **Deployment ID:** the installation you are connecting.
 - **Trusted signing key:** identifies the AuthRail key that signs your rules.
@@ -170,7 +168,7 @@ each process.
 <details className="guide-details">
 <summary>How these identities differ</summary>
 
-**The AI system and deployment.** AI Inventory records the system your
+**The AI system and deployment.** The agent record identifies the system your
 organisation governs. A deployment is one installation of it. A configured
 provider or model describes that setup; it does not prove which model handled
 an individual request.
@@ -204,7 +202,7 @@ the intended organisation and deployment, is valid for this time, and is not
 older than configuration it has already accepted.
 
 **Optional discovery.** A tenant manager can create a short-lived setup key.
-SDK discovery uses it to find or propose the AI Inventory item. Review and
+SDK discovery uses it to find or propose an agent. Review and
 confirm that identity before Enforce. A discovery key is not the deployment
 token or permission to perform a business action.
 

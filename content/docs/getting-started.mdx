@@ -19,21 +19,16 @@ Node.js, Go or Python without a business-provider account. You will start in
 decide. This makes a harmless read a good starting point, before you use
 **Enforce** to require permission before a function runs.
 
-You need an AuthRail account with permission to manage AI Inventory, Policies
-and Rails. Sign in to <a href={AUTHRAIL.clientOrigin}>{AUTHRAIL.clientOrigin}</a>
-and choose your organisation. Developer setup connects to
-<a href={AUTHRAIL.apiOrigin}>{AUTHRAIL.apiOrigin}</a>. The [application integration guide](/docs/build-your-app) explains how
-the SDK fits between an agent's tool request and your own function.
+Choose the organisation where you will connect the application. You need
+permission to manage Agents, Actions, Policies and Rails.
 
 ## 1. Add the AI system
 
-Open <a href={AUTHRAIL.clientOrigin}>your AuthRail workspace</a> and select your organisation. In **AI Inventory**, add or select the AI system you are
+Open your AuthRail workspace and select your organisation. In **Agents**, add or select the AI system you are
 connecting. Review its details and confirm its identity.
 
-AI Inventory identifies the system whose rules and activity you want to manage.
+An agent identifies the system whose rules and activity you want to manage.
 You will connect its application code after preparing the action and rules.
-
-<ProductShot src="/screenshots/ai-inventory.jpg" alt="AuthRail AI Inventory listing the AI systems in an organisation" caption="AI Inventory is where you identify the system you want to connect." />
 
 ## 2. Describe the action
 
@@ -117,16 +112,13 @@ and result description you approved here.
 
 ## 3. Publish a rule
 
-A **Policy Rail** turns part of a published organisation Policy into a rule
-that Runtime can apply. For this invoice reader, the rule is a straightforward
-comparison: allow the sample invoice ID and deny other IDs. Start with the
-Policy that gives that rule its authority; Frameworks and Controls are not
-prerequisites for this task.
+For this walkthrough, use a published Policy as the source of a rule that
+allows the sample invoice ID and blocks other IDs.
 
 1. In **Policies**, prepare and publish a short Policy for the sample:
    “The sample invoice assistant may read invoice_123. Requests for a different
    invoice identifier must be denied.” Follow the Policy review and publication steps;
-   [Policies and Controls](/docs/policies-controls#write-the-expectation)
+   [Policies](/docs/policies-controls)
    explains publication and sole-operator handling.
 2. Return to **Rails → Create Rail → Policy Rail**. Choose the published
    Policy and the confirmed invoice-reading action. Use **Write rules**.
@@ -148,7 +140,7 @@ may access.
 
 ## 4. Create the deployment
 
-Return to your AI system in **AI Inventory → Deployments** and select **Add
+Return to your AI system in **Agents → Deployments** and select **Add
 deployment**. Give this installation a name that makes sense to your team.
 A deployment is the application setup whose rules and history you want to track.
 
@@ -222,7 +214,7 @@ these are separate parts and how the sidecar receives rule updates.
 Run the complete local invoice example from your selected SDK guide with
 `invoiceId: "invoice_123"`. Both checks should report Allow under the sample
 rules; the fixture returns `status: "open"`. In the deployment, open
-**Actions & decisions** and select its Action. Inspect the request check and
+**Activities** and select its Action. Inspect the request check and
 result check, including their reasons.
 
 <ProductShot src="/screenshots/runtime-observe-execution.jpg" alt="An Observe Action in AuthRail showing rule checks and separately reported execution" caption="In Observe, inspect what the rules would decide alongside what the application reports doing." />

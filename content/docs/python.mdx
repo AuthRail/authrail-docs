@@ -1,10 +1,8 @@
 ---
-title: "Connect a Python application"
+title: "Python"
 description: "Add call and result checks to an async Python function and inspect its decisions."
 icon: CodeIcon
 ---
-
-For application model calls and streaming, see [Models and routing](/docs/models).
 
 import { AUTHRAIL } from '@/lib/constants';
 
@@ -19,7 +17,7 @@ a payment provider. The example uses **Observe** mode, which lets the function
 run while showing what your rules would decide. Even a deny decision leaves
 the function running in this mode.
 
-Before you begin, sign in to <a href={AUTHRAIL.clientOrigin}>AuthRail</a>,
+Before you begin, sign in to AuthRail,
 complete the workspace steps in
 [your first application](/docs/getting-started) and start the sidecar using
 [native setup](/docs/native). You need Python 3.11 or newer and a new
@@ -173,7 +171,7 @@ agent's arguments should not choose an account or credential. Reuse the business
 
 ## 4. Find the request in AuthRail
 
-Open the deployment's **Actions & decisions** and select the invoice Action.
+Open **Activities** and select the invoice Action.
 Read the call and result decisions separately, including their reasons. A report
 marked `retained` has reached AuthRail; `queued` means the sidecar has saved it
 for later delivery. See [monitoring](/docs/operations) if the request is missing.
@@ -245,7 +243,7 @@ python enforce-invoice.py submit invoice_123 python-read-allowed-001
 
 Under the original quickstart Policy, expect **Protected reader invoked**,
 `Invoice status: open`, and an allowed, retained result decision. Open the
-printed Action in **Actions & decisions** and compare the request decision,
+printed Action in **Activities** and compare the request decision,
 execution reports and result decision. The file came from your function; the
 Action explains how permission and reporting applied to that function.
 
@@ -382,3 +380,16 @@ responsibilities into a tool handler. Continue with
 <a href={AUTHRAIL.repositories.python + '/blob/v0.1.1/README.md'}>the released Python API reference</a>
 for additional signatures and [compatibility](/docs/compatibility) before using
 newer Data, Guard or Contextual AI capabilities.
+
+## Invoke a configured model
+
+Use an authenticated Models client to call a [saved model configuration](/docs/models).
+
+```python
+response = await models.invoke(
+    model="payout-review",
+    input=review_prompt,
+)
+```
+
+Use `models.stream` with the same request to read its response incrementally.

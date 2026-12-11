@@ -1,10 +1,8 @@
 ---
-title: "Connect a Node application"
+title: "Node.js and TypeScript"
 description: "Check an existing server-side function and inspect its call and result decisions."
 icon: CodeIcon
 ---
-
-For application model calls and streaming, see [Models and routing](/docs/models).
 
 import { AUTHRAIL } from '@/lib/constants';
 
@@ -19,7 +17,7 @@ a payment provider. The example uses **Observe** mode, which lets the function
 run while showing what your rules would decide. Even a deny decision leaves
 the function running in this mode.
 
-Before you begin, sign in to <a href={AUTHRAIL.clientOrigin}>AuthRail</a>,
+Before you begin, sign in to AuthRail,
 complete the workspace steps in
 [your first application](/docs/getting-started) and start the sidecar using
 [native setup](/docs/native). You need Node.js 20 or newer and a new
@@ -172,7 +170,7 @@ same request; use a new key when the user asks for different work.
 
 ## 4. Find the request in AuthRail
 
-Open **Actions & decisions** on the deployment and select the invoice Action.
+Open **Activities** and select the invoice Action.
 You can read the reasons for the call and result decisions separately. A report
 marked `retained` has reached AuthRail; `queued` means it is saved by the sidecar
 and still needs delivery. The [monitoring guide](/docs/operations) explains what
@@ -248,7 +246,7 @@ node enforce-invoice.mjs submit invoice_123 node-read-allowed-001
 
 Under the original quickstart Policy, expect **Protected reader invoked**,
 `Invoice status: open`, and an allowed, retained result decision. Open the
-printed Action in **Actions & decisions** and compare the request decision,
+printed Action in **Activities** and compare the request decision,
 execution reports and result decision. The file came from your function; the
 Action explains how permission and reporting applied to that function.
 
@@ -385,3 +383,16 @@ responsibilities into a tool handler. Continue with
 <a href={AUTHRAIL.repositories.node + '/blob/v0.1.1/README.md'}>the released Node.js API reference</a>
 for additional signatures and [compatibility](/docs/compatibility) before using
 newer Data, Guard or Contextual AI capabilities.
+
+## Invoke a configured model
+
+Use an authenticated Models client to call a [saved model configuration](/docs/models).
+
+```ts
+const response = await models.invoke({
+  model: "payout-review",
+  input: reviewPrompt,
+});
+```
+
+Use `models.stream` with the same request to read its response incrementally.

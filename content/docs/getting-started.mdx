@@ -134,12 +134,11 @@ prerequisites for this task.
    **Deny** rule when it is not equal. For each rule, select its Policy section
    and copy the exact supporting sentence into **Exact Policy passage**. Keep
    AuthRail Contextual AI off; this comparison needs no interpretation or external reader.
-4. Add call and result examples for `invoice_123` expecting Allow, and another
-   invoice identifier expecting Deny. Supply the reviewed result fields in
-   result examples. Save the draft, run its tests and read the reasons for each result.
-   An authorised person can then review and confirm publication.
+4. Save the draft and confirm publication with an authorised person. Use the
+   Observe deployment below to compare decisions for `invoice_123` and a
+   different identifier.
 
-The [Rails guide](/docs/rails) explains conditions, testing and version selection.
+The [Rails guide](/docs/rails) explains conditions and version selection.
 The rules take effect only after publication and deployment selection. This
 example checks a fixed invoice ID. When you integrate your own application, it
 will also need to authenticate the caller and look up which records that caller

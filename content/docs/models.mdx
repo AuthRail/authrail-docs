@@ -1,0 +1,69 @@
+---
+title: "Models and routing"
+description: "Call configured models from your application and track usage and estimated cost."
+icon: PlugsConnectedIcon
+---
+
+Give your application a model name like `payout-review`. In AuthRail, select a provider connection and one model for that name. Your code keeps calling the same name when your team changes the model, so switching providers or models does not require an application redeploy.
+
+## Configure a model
+
+1. Connect a provider using credentials for your organisation's provider account.
+2. Choose a supported model from the catalogue and save a named configuration.
+3. Grant the application access to that configuration. Authenticate the application to AuthRail using its own credential.
+4. Call the configuration by name. AuthRail checks application access and routes the request to the selected model. If the provider call fails, AuthRail returns the error.
+
+Provider connections cover OpenAI, Anthropic (Claude), Google (Gemini), DeepSeek and other supported providers. Select a model supported by both AuthRail and your provider account. Adding models to the catalogue leaves existing configurations in place.
+
+## Call a configured model
+
+These examples show the SDK call shape using an authenticated Models client and input prepared by your application.
+
+### Go
+
+```go
+response, err := models.Invoke(ctx, authrail.ModelRequest{
+    Model: "payout-review",
+    Input: reviewPrompt,
+})
+if err != nil {
+    return err
+}
+```
+
+### TypeScript
+
+```ts
+const response = await models.invoke({
+  model: "payout-review",
+  input: reviewPrompt,
+});
+```
+
+### Python
+
+```python
+response = await models.invoke(
+    model="payout-review",
+    input=review_prompt,
+)
+```
+
+Use `models.Stream` in Go or `models.stream` in TypeScript and Python to read the response incrementally. It accepts the same input and saved model name. A release check that needs the complete result must finish before that result can be exposed.
+
+## Choose who routes the call
+
+| | AuthRail-hosted routing | Customer-owned routing |
+| --- | --- | --- |
+| Model selection | Change the saved configuration in AuthRail. | Change the configuration in your application or gateway. |
+| Provider credentials | Manage them on the AuthRail provider connection. | Keep them in your own environment. |
+| Application integration | Call the saved model through the AuthRail SDK or HTTP API. | Call your router or provider directly. |
+| Usage and cost | AuthRail records the routed calls for Analytics. | Your application or gateway collects model usage. |
+
+AuthRail uses the open-source Vercel AI SDK to handle provider API differences and agentgateway for routing and usage tracking. Analytics uses the model selected for each routed call and the provider-reported token usage to calculate estimated cost. Use the provider invoice for billed totals. Calls made directly by your app or internally by a connected assistant are outside those totals.
+
+## Authorize the resulting business Action
+
+Your application owns its prompts, workflow and tool handling. For a payout, your app can use a model response during preparation, then pass the actual payout request through your [Action integration](/docs/build-your-app). In Go, `authrail.Enforce` checks the request before your payment function runs and supports [human approval](/docs/approvals) when required.
+
+[MCP](/docs/mcp) helps assistants work with AuthRail and helps developers integrate their business tools. Applications invoke configured models through the SDK or HTTP API.

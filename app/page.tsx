@@ -20,7 +20,7 @@ export default function HomePage() {
         </nav>
       </header>
       <div className="landing-intro">
-        <h1>AI governance<br />for your organisation.</h1>
+        <h1>The authorization layer for your AI-driven decisions.</h1>
         <p>{AUTHRAIL.description}</p>
       </div>
     </section>

@@ -24,13 +24,13 @@ shows how to connect that first function.
 | --- | --- | --- |
 | Guard Rail | Control tool use, information sent into a call or information returned to the agent. | Remove a private field from a support response. |
 | Data Rail | Obtain a business fact that a rule needs. | Read an invoice's status from the account that owns it. |
-| Policy Rail | Decide what the organisation permits, based on a published Policy. | Require a named reviewer before creating an estimate. |
+| Policy Rail | Decide what the organisation permits, using business rules or a published Policy. | Require a named reviewer before creating an estimate. |
 
 These responsibilities stay separate even when one request uses all three.
 A Data Rail reads information; it does not pay the invoice. A Guard that finds
 no disclosure problem leaves the business permission to the Policy Rail.
-The Policy Rail records which Policy Version supplied its authority, so a
-later Policy revision needs a deliberate Rail update.
+When a Policy Rail uses a published Policy, it keeps the selected version.
+Choose a newer version deliberately when the rules change.
 
 ## Create a rule that requires review
 
@@ -41,117 +41,29 @@ Start with a published Policy and a connected estimate-creation function. AuthRa
 function's saved description its **Operation Version**: it describes the
 arguments, target, business effect and returned information the rules can use.
 
-### 1. Choose the Policy and action
+### 1. Select the Actions and rule source
 
-In <a href={AUTHRAIL.clientOrigin}>AuthRail</a>, open **Rails → Create Rail** and choose **Policy Rail**, then the published
-**Policy to follow**. Choose **Write rules** or **Suggest with AI**, and select
-estimate creation under **Actions registered by your connected applications**.
-If it is missing, work with the application's developer through **Connect an
-action**, check the proposed fields and effects, and choose **Confirm action**.
-This saves the action's description; the developer still connects the real
-function and its provider access.
+In <a href={AUTHRAIL.clientOrigin}>AuthRail</a>, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
 
-### 2. Describe when approval is needed
+### 2. Write the rules
 
-For this example, the reviewed action accepts a numeric `amount` and a text
-`currency`. The result is an estimate reference. If your application's action
-uses different names or represents amounts in minor currency units, use those
-reviewed fields and units throughout; do not copy a threshold into a different
-amount representation.
+Under **Build rules yourself**, add a rule for the Action. Choose **When** it matches and **Then** whether to allow, block, or require approval. Add a reason that explains the business decision. For an estimate Action with numeric `amount` and text `currency`, your rules could be:
 
-The published Policy should contain the passages you intend to implement:
+| When | Then |
+| --- | --- |
+| Currency is other than USD, or amount is zero or less. | Block the Action. |
+| Currency is USD and amount is greater than zero and at most 250. | Allow the Action. |
+| Currency is USD and amount is greater than 250. | Require approval. |
 
-> Estimates must have a positive amount and use USD. Estimates of at most
-> 250 USD may be created without further approval. Estimates above 250 USD
-> require approval from the named sales reviewer.
+Use the reviewed fields and their types. For rules with several conditions, choose whether all or any must match. You can compare a field with a fixed value or with another compatible field. To use information from another system, connect a published [Data Rail](/docs/facts) for that Action.
 
-Name the Rail **Estimate creation**, choose **Continue to rules**, then use
-**Add rule** under **Conditions and outcomes**. Set up these four rules:
+Use **Discuss with AI** to work in a saved authoring session. Review a proposal against the Action and, if selected, the published Policy. Applying the proposal updates the draft. You can complete a session without applying it. The full conversation stays with the session, and saved summaries carry earlier context into later replies.
 
-| Rule | Field and comparison | Outcome | Reason |
-| --- | --- | --- | --- |
-| Unsupported currency | `currency` **Is not** the fixed text value `USD`. | **Deny** | This application creates USD estimates only. |
-| Invalid amount | `amount` **At most** the fixed numeric value `0`. | **Deny** | An estimate needs a positive amount. |
-| Ordinary estimate | An **All conditions in this group** group: `currency` **Is** `USD`; `amount` **Greater than** `0`; `amount` **At most** `250`. | **Allow** | The estimate is within the team's ordinary authority. |
-| Larger estimate | An **All conditions in this group** group: `currency` **Is** `USD`; `amount` **Greater than** `250`. | **Require approval** | A larger estimate needs the sales reviewer's decision. |
+If the rules need to interpret request text, follow the [Contextual AI setup](/docs/facts#enable-contextual-ai-on-a-policy-rail).
 
-For each comparison, choose **A fixed value** under **Compare with**. Enter
-numeric amounts as numbers, not quoted text. Cite the corresponding passage
-from the selected Policy Version for each rule. The reason is what another
-person will use to understand the decision later, so describe the business
-expectation rather than repeating an internal rule ID.
+### 3. Review and publish
 
-If you asked AI to suggest these rules, compare the suggestion with this table
-and the cited Policy. The suggestion remains a draft; it cannot decide which
-exceptions your organisation intended to allow.
-
-Condition groups let you express alternatives without losing their meaning.
-For example, “the invoice is in scope AND (the amount is small OR the customer
-is eligible)” differs from three unrelated conditions. Choose **All conditions
-in this group** for AND, **Any condition in this group** for OR, and **Must not
-match** to negate a condition or group. The fields and values need compatible
-types before you can save and test the rule.
-
-When the rule needs information held elsewhere, choose a published Data Rail
-for the same action under **Facts for these rules**. When it needs to interpret
-text, enable **AuthRail Contextual AI** on the Guard or Policy Rail. The
-[Data and Contextual AI guide](/docs/facts) explains how to choose the source,
-question and material the assessment may use.
-
-### 3. Try the cases your team will encounter
-
-Under **Examples**, add these inputs and expected outcomes. Use the action's
-input fields under `arguments`, rather than entering the whole chat message:
-
-| Example | Amount | Currency | Expected outcome | Why |
-| --- | --- | --- | --- | --- |
-| Ordinary estimate | `80` | `USD` | `allow` | All ordinary-estimate conditions match. |
-| Boundary value | `250` | `USD` | `allow` | “At most” includes 250. |
-| Needs review | `251` | `USD` | `approval_required` | The larger-estimate rule matches. |
-| Unsupported currency | `80` | `EUR` | `deny` | The application is not authorised for that currency. |
-| Invalid amount | `0` | `USD` | `deny` | The estimate must be positive. |
-
-For example, the first case uses:
-
-```json
-{"arguments":{"amount":80,"currency":"USD"}}
-```
-
-Also try omitting `amount`. A missing required value must remain unresolved,
-not become zero or count as an ordinary estimate. If you later add a Data Rail,
-include missing and stale readings as well. These extra cases help you find a
-rule that accidentally permits incomplete requests.
-
-Choose **Save and test examples**, or **Test examples** for a draft you already
-saved. Read each expected and actual outcome and the matched rules. If an
-example fails, inspect the condition, field type, units and Policy citation
-before changing its expected answer. An unmatched set of rules does not imply
-permission; AuthRail reports that it could not decide.
-
-Examples evaluate the saved draft without calling the business tool. If you
-change it, save and test again. You will check the real integration separately
-with safe requests in [Observe](/docs/modes).
-
-### 4. Publish it and choose the reviewers
-
-An authorised person reviews the draft and its examples before publishing.
-An assistant can prepare this work, but the person confirms publication.
-Choose the published version for the deployment that will use it; publishing
-another version later leaves that selection unchanged until you update it.
-
-For an action that can require approval, open **Approval reviewers**. Under
-**Who can approve this action?**, select named active members and the required
-number of approvals, then **Save reviewers**. One person is enough when that
-is the saved requirement. A named reviewer can also be the requester where
-permitted, but still has to make the explicit approval decision. The
-[approval guide](/docs/approvals) follows the request through review and resumption.
-
-Before connecting a rule to an application, check its
-[SDK and sidecar compatibility](/docs/compatibility). SDK 0.1.1 does not include
-the automatic Data bindings, ready-made Guard processors or Rail-owned
-Contextual AI flow described here. These requirements need an adapter that
-implements them; creating the rule in the editor does not add them to an older
-installation.
+Review each Action's rules. If any outcome requires approval, set up the Action's [approvers](/docs/approvals). Publish the reviewed Rail version and select it for the deployment. Use safe requests in [Observe](/docs/modes) to review boundary cases such as an amount of 250 or 251 before enforcing. Check [SDK and sidecar compatibility](/docs/compatibility) before relying on a Rail in an existing installation.
 
 ## Select a Guard protection
 
@@ -179,18 +91,6 @@ field is private: choose **Always withhold a selected field**, select **Result �
 note** under **Checked field**, then choose **Add protection**. The description
 in your editor comes from your own reviewed field, so it may use different
 capitalisation.
-
-Under **Examples**, set **Boundary** to **After the tool result** and
-**Expected outcome** to **Cleared**. If you use the JSON editor, put the returned
-fields inside `result`, so they match the reviewed result field paths:
-
-```json
-{"result":{"summary":"The customer's access has been restored.","internalNote":"Internal escalation notes for the support team."}}
-```
-
-The draft example runs the built-in transform before checking the Guard, so
-Cleared means its required withholding was satisfied. It does not mean the
-original private field may be released.
 
 With a compatible integration in Enforce, the result released by the SDK is:
 

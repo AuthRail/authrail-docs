@@ -13,7 +13,7 @@ export const AUTHRAIL = {
     url: '/images/authrail-social-preview.png',
     width: 2940,
     height: 1506,
-    alt: 'AuthRail — AI governance for your organisation',
+    alt: 'AuthRail — The authorization layer for your AI-driven decisions.',
   },
   walkthroughVideo: 'https://res.cloudinary.com/thirtythree/video/upload/v1794339733/export-1794333156372_1_btkllv.mp4',
   references: {

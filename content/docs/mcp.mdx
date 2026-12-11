@@ -73,10 +73,10 @@ publishing the relevant Policy in AuthRail, you could ask:
 
 > Find our production-release operation and prepare a Policy Rail requiring
 > the release owner's approval before it runs. Show me the conditions and
-> examples so I can review the rule before publication.
+> decision reasons so I can review the rule before publication.
 
 The assistant finds the action, reads its reviewed version and prepares the
-Rail draft. It saves and tests the draft using the same workspace permissions
+Rail draft. It saves the draft using the same workspace permissions
 as the dashboard, and you can inspect the proposed rule in AuthRail before
 publishing it. If someone has edited the draft meanwhile, the assistant needs
 to read and reconcile that change rather than overwrite it.
@@ -84,9 +84,8 @@ to read and reconcile that change rather than overwrite it.
 For a Guard, the assistant can inspect `authrail_list_guard_protections` to
 understand the available choices and their limits. For a Data Rail, it begins
 with `authrail_get_data_source_options` and helps prepare the source and rule.
-You still need a compatible application reader and a private credential binding
-before that source can supply a live fact; saving a definition does not connect
-the provider.
+Configure and review the source connection before it supplies a live fact.
+See [Data Rails](/docs/facts) for the supported sources and setup.
 
 The result of this work is a draft for your review. Publication remains an
 authorised person's decision, as does selecting the published version for a
@@ -133,6 +132,10 @@ that continuation remains with the application that saved the work.
 </details>
 
 ## Connecting your own business tools
+
+For agent-to-agent work, [Connections](/docs/connections) explains the separate
+A2A setup. Your application's model calls and model usage go through
+[Models and routing](/docs/models).
 
 For an application you are building, an authorised coding assistant can use
 `authrail_get_sdk_integrations` to find the Node.js, Go or Python SDK and help

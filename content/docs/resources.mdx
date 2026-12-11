@@ -24,6 +24,11 @@ check a function and inspect its decisions.
 | Go | <a href={AUTHRAIL.packages.go}>authrail-sdk-go on pkg.go.dev</a> | [Go](/docs/go) |
 | Python | <a href={AUTHRAIL.packages.python}>authrail on PyPI</a> | [Python](/docs/python) |
 
+The HTTP API is the integration path for applications using a language
+without an AuthRail SDK, such as PHP. A Rust SDK follows in a later SDK update.
+See [Models and routing](/docs/models) for how hosted calls fit into an
+application alongside its business Actions.
+
 The sidecar runs separately beside your application. Download its executable
 and checksums from the
 <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>version {AUTHRAIL.releases.sidecarVersion} release</a>,

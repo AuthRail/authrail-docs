@@ -1,0 +1,48 @@
+---
+title: "Agents"
+description: "Set up the application or assistant that will request Actions."
+icon: SquaresFourIcon
+---
+
+If you’re building a finance application that reads invoices, register that
+application as an Agent. If your team already uses an assistant and wants it
+to call reviewed AuthRail tools, connect the assistant instead. Either path
+gives your team a place to manage the Agent’s deployments and see its requests.
+
+## Register an application
+
+1. In AuthRail, open **Agents → Register agent**. Use a name your team will
+   recognise, such as **Finance invoice service**. Describe the work it does
+   so the person reviewing it can identify the intended operations.
+2. Set its ownership, oversight, and audience. For example, give the
+   responsible team access to the Agent and the people who review its
+   requests visibility into its work.
+3. Review and confirm the Agent before using Enforce. In **Deployments**,
+   open **Configure** for the installation you’re connecting. Select its
+   published Rails and set up the application connection.
+
+If the same application runs in test and production, use the deployment
+configuration for the environment you’re connecting. Confirm which published
+rules are selected before sending your test request. The
+[application walkthrough](/docs/getting-started) takes you from that
+configuration to the first recorded Action.
+
+## Link an existing assistant
+
+Open **Agents → Connect assistant** in AuthRail. Copy the server URL to the
+assistant’s MCP settings and complete the consent flow. Link an eligible
+existing Agent when the assistant should use that record, or create an Agent
+during setup. In its deployment’s **Configure** screen, review the access
+the assistant was granted.
+
+To connect and run a business tool, follow
+[Run an Action from an assistant](/docs/hosted-actions). That guide includes
+provider access and selecting the Rails for assistant execution.
+
+## Check an Agent’s setup
+
+Open the Agent after making a request. **Activities** shows executions,
+**Approvals** shows requests awaiting a decision, and **Logs** helps with
+connection and deployment diagnostics. If you can see the Agent but a
+request won’t run, start in **Deployments → Configure**. Check the
+connected executor, the Action’s access, and the published Rail selection.

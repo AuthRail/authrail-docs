@@ -1,0 +1,40 @@
+---
+title: "Read from an API"
+description: "Map an Action input to a parameter on a reviewed HTTPS read."
+icon: PlugsConnectedIcon
+---
+
+Use an API reader when a fact lives in a service your team operates. For
+example, make a supplier’s payment limit available to a Policy Rail.
+
+1. In a [Data Rail](/docs/facts), select the Action and define a source of type
+   **API**. Set the fixed HTTPS address and configure authentication if needed.
+2. Choose the Action’s supplier identifier as the record input and enter the
+   query parameter the API expects, such as `supplierId`.
+3. Name the fact **Supplier payment limit**. Choose its numeric type and enter
+   the returned field, such as `paymentLimit`.
+4. Set the timeout and maximum age. Check the connection, review the source,
+   and publish the Data Rail. In a Policy Rail for the same Action, compare the
+   payment amount with that fact.
+
+For a record identifier `supplier_123`, the configured read might look like:
+
+```http
+GET /suppliers/limit?supplierId=supplier_123
+```
+
+```json
+{"paymentLimit": 5000}
+```
+
+The endpoint must return the reviewed field and type. Use a response with
+a numeric `paymentLimit` for the connection check, then send a request that
+uses the published Rail. In the decision, check that AuthRail read the fact
+for the supplier from the request.
+
+If the check fails, verify that the configured parameter matches the API,
+the credential has read access, and the returned field has the expected
+type. A string such as `"5000"` differs from a numeric `5000`. AuthRail makes a fixed
+HTTPS GET and rejects redirects. Give the reader credentials and an endpoint
+intended for reads only. The agent supplies neither the destination nor the
+credential.

@@ -1,260 +1,58 @@
 ---
-title: "Connect your first application"
-description: "Prepare one action in AuthRail, connect your application, and see its decisions."
+title: "Run an Action from your application"
+description: "Connect an invoice reader, check its request, and find the decision in Activities."
 icon: PlugsConnectedIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
+Start with a function in your application that accepts an `invoiceId` and
+returns the invoice’s ID and status. You can use an in-memory record such as
+`invoice_123` with status `open`. The function stays in your application. In this example, invoice
+`invoice_123` should return a status and invoice `invoice_456` should be
+blocked before the reader runs. Start in a test environment where both calls
+are safe to try.
 
-AuthRail helps you decide what an AI agent may do when it uses your
-application's tools. You describe the function, publish rules for it and connect
-those rules to the code that handles the request. AuthRail then records the
-decision so you can understand why the request was allowed, denied or sent for
-human review.
+## Define the operation and its rule
 
-This walkthrough connects an invoice reader. It accepts an `invoiceId`, reads
-a local JSON file and returns the invoice's ID and status. You can try it in
-Node.js, Go or Python without a business-provider account. You will start in
-**Observe** mode: the function runs while AuthRail shows what its rules would
-decide. This makes a harmless read a good starting point, before you use
-**Enforce** to require permission before a function runs.
+1. [Register an Agent](/docs/agents) for the application.
+2. Choose **Actions → Add action**. Create **Read invoice** with Action ID
+   `invoice.read`, a text input `invoiceId`, and text results `invoiceId` and
+   `status`. Review the definition and keep its reviewed version for the SDK.
+3. Create a [Policy Rail](/docs/rails) for **Read invoice**. Allow
+   `invoice_123` and block other invoice IDs for this example. Save and publish.
+4. On the Agent’s application deployment, open **Configure**, select the
+   published Rail and choose the mode. Observe is useful for seeing advisory
+   decisions. Enforce gates the function and result. A deployment with the
+   required reviewed configuration and protected boundary can start in Enforce.
 
-Choose the organisation where you will connect the application. You need
-permission to manage Agents, Actions, Policies and Rails.
+## Connect and call the function
 
-## 1. Add the AI system
+Run the sidecar [as a container](/docs/docker) or [as a native process](/docs/native).
+The sidecar connects using its deployment token. The application signs requests
+using its own private key and calls the sidecar with a separate adapter token.
 
-Open your AuthRail workspace and select your organisation. In **Agents**, add or select the AI system you are
-connecting. Review its details and confirm its identity.
+The [application integration](/docs/build-your-app) shows the code in Node.js,
+Go, and Python for protecting a function. Use the reviewed Action version,
+the caller authenticated by your application, and a resource identity resolved
+by your application. Use a stable business request key for each intended read.
 
-An agent identifies the system whose rules and activity you want to manage.
-You will connect its application code after preparing the action and rules.
+## Make the two test requests
 
-## 2. Describe the action
+Use a fresh request key for each test. Keep the same caller and the same
+reviewed Action version. Give the two inputs to the wrapped function, rather
+than calling the invoice service directly.
 
-Open **Rails → Connected actions**. If your action is already listed, open
-**View action details** and check that its description, inputs and results
-match the function you intend to connect.
+| Request input | Expected in Enforce |
+| --- | --- |
+| `{"invoiceId":"invoice_123"}` | The reader returns the allowed invoice and its checked status. |
+| `{"invoiceId":"invoice_456"}` | The call is blocked and the reader is never invoked. |
 
-If it is not listed, select **Connect an action** and prepare the first fields:
+## Check the decisions
 
-1. Enter **Action name** `Read sample invoice` and a stable **Action ID**, such
-   as `invoice.read`.
-2. Under **What does it do?**, enter “Read an invoice's status without changing it.”
-3. Enter `invoiceId` under **Information this tool uses** and select **Text**.
-4. Enter `status` under **Result field (optional)** and select **Text**.
-5. Under **What does this tool do?**, choose **Read information** and describe
-   its effect as “Read a local sample invoice's status.” Select **This action
-   may require human approval**, then **Add action**.
+In Enforce, request `invoice_123` through the protected function and verify
+the returned result. Try a different identifier and confirm the function does
+not run. In Observe, inspect what would have been allowed or blocked while
+the function continues to run.
 
-Before confirming it, open **Edit action details** on the new draft. The compact
-form starts with one result field and no separate resource identity; the complete
-example also returns the invoice ID and binds that record to the request. Replace
-**Contract JSON** with the complete description below, then choose **Save tool
-description**. This is the reviewed description of your function, not a request
-to run it and not a place for credentials.
-
-<details className="guide-details">
-<summary>Complete invoice action description — use this before confirmation</summary>
-
-```json
-{
-  "summary": "Read the status of an invoice selected by the authenticated application user.",
-  "inputSchema": {
-    "type": "object",
-    "properties": { "invoiceId": { "type": "string" } },
-    "required": ["invoiceId"],
-    "additionalProperties": false
-  },
-  "resultSchema": {
-    "type": "object",
-    "properties": {
-      "invoiceId": { "type": "string" },
-      "status": { "type": "string" }
-    },
-    "required": ["invoiceId", "status"],
-    "additionalProperties": false
-  },
-  "availableFields": [
-    { "root": "arguments", "path": ["invoiceId"], "type": "string", "description": "The invoice selected by the application." },
-    { "root": "result", "path": ["invoiceId"], "type": "string", "description": "The invoice returned by the protected reader." },
-    { "root": "result", "path": ["status"], "type": "string", "description": "The invoice's current status." }
-  ],
-  "resourceIdentity": { "type": "invoice", "field": ["invoiceId"] },
-  "expectedEffects": [ { "kind": "read", "description": "Read a local sample invoice's status without changing it." } ],
-  "requiredFacts": [],
-  "approvalSupported": true,
-  "idempotency": "not_applicable",
-  "requiredCoverage": ["tool_call", "tool_result"]
-}
-```
-
-`resourceIdentity` declares that `invoiceId` identifies the invoice whose access
-your application checked. The SDK will provide that same identifier after the
-application resolves its record. `availableFields` names the input and result
-fields your rules can compare, and `requiredCoverage` requires both checks.
-`approvalSupported` lets this same harmless read demonstrate a saved human-review
-wait later. It does not require approval until a published rule and reviewer
-selection require it. The operation is a read, so provider-write idempotency is
-not applicable; the application's request key still identifies each task.
-
-</details>
-
-In **Registered actions**, review the saved description and select **Confirm
-action**. AuthRail uses this description to check requests to your function;
-your application still provides the function itself. If you are reusing an
-existing action, verify that its reviewed version has these same fields,
-resource identity and coverage before using it in this walkthrough.
-
-Expand **View action details** and use **Copy version ID** under **Reviewed
-Operation Version ID**. Keep this value for the SDK setup. Each confirmed version has its own ID, so the SDK can refer to the same input
-and result description you approved here.
-
-## 3. Publish a rule
-
-For this walkthrough, use a published Policy as the source of a rule that
-allows the sample invoice ID and blocks other IDs.
-
-1. In **Policies**, prepare and publish a short Policy for the sample:
-   “The sample invoice assistant may read invoice_123. Requests for a different
-   invoice identifier must be denied.” Follow the Policy review and publication steps;
-   [Policies](/docs/policies-controls)
-   explains publication and sole-operator handling.
-2. Return to **Rails → Create Rail → Policy Rail**. Choose the published
-   Policy and the confirmed invoice-reading action. Use **Write rules**.
-3. Add an **Allow** rule for the input `invoiceId` equal to `invoice_123`, and a
-   **Deny** rule when it is not equal. For each rule, select its Policy section
-   and copy the exact supporting sentence into **Exact Policy passage**. Keep
-   AuthRail Contextual AI off; this comparison needs no interpretation or external reader.
-4. Save the draft and confirm publication with an authorised person. Use the
-   Observe deployment below to compare decisions for `invoice_123` and a
-   different identifier.
-
-The [Rails guide](/docs/rails) explains conditions and version selection.
-The rules take effect only after publication and deployment selection. This
-example checks a fixed invoice ID. When you integrate your own application, it
-will also need to authenticate the caller and look up which records that caller
-may access.
-
-<ProductShot src="/screenshots/rails-catalogue.jpg" alt="AuthRail Rails workspace listing configured Rails" caption="Create and review your rule in Rails before selecting it for a deployment." />
-
-## 4. Create the deployment
-
-Return to your AI system in **Agents → Deployments** and select **Add
-deployment**. Give this installation a name that makes sense to your team.
-A deployment is the application setup whose rules and history you want to track.
-
-Open the deployment and keep it in **Observe**. In **Overview → Rails for this
-deployment**, choose the published Rail versions and apply them.
-
-AuthRail now knows which AI system, action and rules belong together. The next
-steps connect that setup to your running application.
-
-## 5. Connect the application
-
-The sidecar is a small program that runs beside your application and checks its
-requests. Guided setup signs you in, connects the deployment and saves the
-application's keys and credentials privately.
-
-1. Download the [sidecar executable](/docs/native#1-download-the-sidecar).
-2. Follow [native setup](/docs/native#2-connect-and-start) for the terminal
-   program in this example. Leave its sidecar running, then open another
-   terminal for the SDK program. If your application runs in containers,
-   follow [Docker setup](/docs/docker) instead.
-3. Choose the SDK for your language below. Its guide contains a complete
-   invoice-reading program and explains where to find the settings created
-   during setup.
-
-The example uses a simple Policy Rail supported by the published SDKs. Before
-adding Guard processing, automatic Data readers or Contextual AI, check the
-[compatibility guide](/docs/compatibility#released-capability-boundary) for the
-versions those features need.
-
-Once the sidecar is ready, install the SDK from your application's directory.
-Choose your language; each linked SDK guide continues from this command with
-its connection settings and first function check.
-
-<Tabs items={['Node.js', 'Go', 'Python']} groupId="sdk-language" persist>
-<Tab value="Node.js">
-
-<CommandBlock lang="bash" code={`npm install @authrail/sdk-node@${AUTHRAIL.releases.sdkVersion}`} />
-
-Continue with [Connect a Node application](/docs/node).
-
-</Tab>
-<Tab value="Go">
-
-<CommandBlock lang="bash" code={`go get github.com/AuthRail/authrail-sdk-go@v${AUTHRAIL.releases.sdkVersion}`} />
-
-Run this inside your Go module. Continue with [Connect a Go application](/docs/go).
-
-</Tab>
-<Tab value="Python">
-
-<CommandBlock lang="bash" code={`python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install authrail==${AUTHRAIL.releases.sdkVersion}`} />
-
-Use Python 3.11 or newer. Continue with [Connect a Python application](/docs/python).
-
-</Tab>
-</Tabs>
-
-The wrapper belongs in the part of your application that owns the business
-function and its credentials. Keep those credentials private so the agent
-cannot call the same provider through an unprotected route.
-
-The SDK connects your language's function calls to the sidecar. The sidecar
-holds and evaluates the selected rules, so Node, Go and Python use the same rule
-engine. [How Runtime works](/docs/concepts#the-application-sdk-and-sidecar) explains why
-these are separate parts and how the sidecar receives rule updates.
-
-## 6. Find your first request
-
-Run the complete local invoice example from your selected SDK guide with
-`invoiceId: "invoice_123"`. Both checks should report Allow under the sample
-rules; the fixture returns `status: "open"`. In the deployment, open
-**Activities** and select its Action. Inspect the request check and
-result check, including their reasons.
-
-<ProductShot src="/screenshots/runtime-observe-execution.jpg" alt="An Observe Action in AuthRail showing rule checks and separately reported execution" caption="In Observe, inspect what the rules would decide alongside what the application reports doing." />
-
-You have now seen a request, the rules that applied to it and its recorded
-decisions. The saved Rail examples explain the authored rule; the next step exercises
-that rule at the running application's function boundary. Before enabling
-Enforce, review other access routes to the function and its credentials through
-[Observe and Enforce](/docs/modes).
-
-A report marked `retained` has reached AuthRail. A `queued` report is saved by
-the sidecar and still needs delivery. The [monitoring guide](/docs/operations)
-explains how to inspect the sidecar if a request is missing.
-
-The [AuthRail demonstration](/docs/application-example) shows how these checks
-fit into an agent application using business tools.
-
-## 7. Enforce, deny and resume the same application
-
-Continue with the **Make this same application enforce its rules** section in
-[Node.js](/docs/node#5-make-this-same-application-enforce-its-rules),
-[Go](/docs/go#5-make-this-same-application-enforce-its-rules) or
-[Python](/docs/python#5-make-this-same-application-enforce-its-rules). Each provides
-a complete downloadable program using the same reviewed action, connection
-files and invoice fixture. Its task journal and resource lookup are included;
-you do not need to invent a payment service to finish this example.
-
-The application accepts a request key alongside the invoice identifier, saves
-its task privately and prints a marker only when the protected reader begins.
-Use it to check these outcomes in your safe installation:
-
-| Request | Expected application behaviour | What to inspect in AuthRail |
-| --- | --- | --- |
-| Read `invoice_123` under the original Allow rule. | The reader runs and returns the checked `open` status. | Call permission, execution reports and result decision. |
-| Read `invoice_456`, which the private catalogue knows but the Rail denies. | The reader does not run and no invoice result is returned. | The denied call and its supporting Policy rule. |
-| Read `invoice_123` after publishing/selecting the guide's approval rule. | The application saves a wait and exits without reading the invoice. | The original values, named reviewer and expiry. |
-| Approve, then resume the saved request key. | A later invocation claims permission and continues the original read. | Approval and execution on that same Action, rather than a replacement request. |
-
-The SDK guides explain the approval rule change, durable continuation storage,
-resume commands and held or unknown states. An unavailable check is a problem
-to investigate, not a successful denial test. Keep the [compatibility
-reference](/docs/compatibility) beside the application checks when selecting
-SDKs and the Runtime that executes your rules.
+Open **Activities**, locate the execution, and expand the related events. The
+call decision explains whether the request could run. The execution and result
+events show what the application reported and what could be returned.

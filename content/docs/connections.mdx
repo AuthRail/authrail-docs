@@ -31,3 +31,36 @@ An application can also own its provider connection and protect the function
 with an SDK. See [Building your own application](/docs/build-your-app).
 [AuthRail MCP](/docs/mcp) describes the other direction, where an assistant
 connects to AuthRail.
+
+## Choose the connection for the work
+
+If the finance agent should read a provider invoice, choose the provider
+account and enable that reviewed read. If the invoice reader is on a tool
+server you own, add a custom MCP connection and review the tool it exposes.
+Choose A2A when the recipient is another agent that accepts delegated work
+and can report the state of its task.
+
+For application-owned functions, the application can keep its provider
+integration and use the [SDK](/docs/build-your-app) to govern the call.
+
+## Connect a provider account
+
+Choose the provider from **Add connection**. Complete its sign-in or credential
+setup using the account you intend to use. For example, connect a test account
+for a payments integration. Review the operations you intend to expose and
+which deployments may use them. Revisit the review if account access changes.
+
+## Connect a custom MCP server
+
+Enter the public HTTPS MCP address and its restricted bearer credential.
+Discover the server’s tools, then review the exact tool inputs and results and
+bind the tools to reviewed Actions and eligible deployments.
+
+## Connect an A2A agent
+
+Provide the HTTPS Agent Card address and bearer credential. Review the
+recipient’s skill and the Action’s input and result contract. Choose the
+messaging, status, and cancellation capabilities that the integration needs.
+If the agent returns a task, use the original task reference to check it or
+request cancellation. [Recovery](/docs/recovery) explains why a cancellation
+request and a confirmed cancellation are different.

@@ -21,6 +21,15 @@ If the outcome is uncertain, follow [Execution and recovery](/docs/recovery)
 before issuing the operation again. Use [Analytics](/docs/analytics) to
 compare outcomes across executions.
 
+## Read a payment timeline
+
+If a payment waits for approval, you should see the rule decision and the
+approval request for that execution. Once a reviewer approves and the request
+continues, look for the execution outcome. If you only see an allow decision
+or approval, check for a later execution event before treating the payment as
+complete. If a provider reference is available, use that reference to verify
+the effect with the provider.
+
 ## Keep the reference with your application's task
 
 Saving the Action ID with a payment or workflow task makes it easier for an

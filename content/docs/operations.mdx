@@ -13,6 +13,11 @@ delivery problem.
 A **deployment** is one configured installation of your AI application. Its
 **sidecar** runs beside it to evaluate the selected Rails. **Connection health** describes the sidecar and its reporting.
 
+When a request stops appearing in Activities, start with the deployment that
+handled it. Confirm whether the sidecar is connected and has loaded the
+selected Rails, then follow the request from the application logs to its
+execution. This helps separate a rule decision from a reporting delay.
+
 ## Check the connection
 
 1. In AuthRail, open **Agents** and choose the AI system and open the deployment.

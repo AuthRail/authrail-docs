@@ -1,164 +1,51 @@
 ---
-title: "Run a native sidecar"
-description: "Download the sidecar, run it beside your application, and check that it has loaded your rules."
+title: "Run the sidecar natively"
+description: "Run the sidecar as a host process beside the protected application."
 icon: TerminalIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
+Use the native process when your application runs directly on a host.
+Configure the application deployment and keys as described in
+[Runtime configuration](/docs/configuration). The current sidecar source
+starts from environment settings. Match the guide to your installed build
+using [Compatibility](/docs/compatibility).
 
-A native sidecar runs as a separate program on the same computer or server as
-your application. For example, the invoice reader in the quickstart can ask a
-sidecar on your laptop to check each request against its Rails. Choose this
-installation when your Node.js, Go or Python application runs directly on the
-host; use [Docker](/docs/docker) when it runs in a container.
+## Download or build the matching binary
 
-Before you begin, prepare the action, published Rail and deployment in
-your AuthRail workspace, following the
-[quickstart](/docs/getting-started). You also need a macOS or Linux terminal with
-`curl` and `tar`. Setup connects to the AuthRail URL from the deployment setup. The download includes the executable, so you do not need Go or a
-source build.
-
-## 1. Download the sidecar
-
-Choose your operating system and processor. On a Mac, **About This Mac** shows
-an Apple chip or an Intel processor. On Linux, `uname -m` prints `aarch64` for
-arm64 or `x86_64` for amd64.
-
-Each download has a **checksum**, a value used to check that the archive has
-not changed. The commands verify it before unpacking the program. If verification
-fails, stop and download it again from the release page.
-
-<Tabs items={['macOS Apple silicon', 'macOS Intel', 'Linux arm64', 'Linux amd64']} groupId="sidecar-platform" persist>
-<Tab value="macOS Apple silicon">
-
-<CommandBlock lang="bash" code={`mkdir -p "$HOME/Downloads/authrail-sidecar" &&
-cd "$HOME/Downloads/authrail-sidecar" &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-arm64.tar.gz &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-arm64.tar.gz.sha256 &&
-shasum -a 256 -c authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-arm64.tar.gz.sha256 &&
-tar -xzf authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-arm64.tar.gz &&
-cd authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-arm64 &&
-./authrail-sidecar --version`} />
-
-</Tab>
-<Tab value="macOS Intel">
-
-<CommandBlock lang="bash" code={`mkdir -p "$HOME/Downloads/authrail-sidecar" &&
-cd "$HOME/Downloads/authrail-sidecar" &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-amd64.tar.gz &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-amd64.tar.gz.sha256 &&
-shasum -a 256 -c authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-amd64.tar.gz.sha256 &&
-tar -xzf authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-amd64.tar.gz &&
-cd authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-darwin-amd64 &&
-./authrail-sidecar --version`} />
-
-</Tab>
-<Tab value="Linux arm64">
-
-<CommandBlock lang="bash" code={`mkdir -p "$HOME/Downloads/authrail-sidecar" &&
-cd "$HOME/Downloads/authrail-sidecar" &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-arm64.tar.gz &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-arm64.tar.gz.sha256 &&
-sha256sum -c authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-arm64.tar.gz.sha256 &&
-tar -xzf authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-arm64.tar.gz &&
-cd authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-arm64 &&
-./authrail-sidecar --version`} />
-
-</Tab>
-<Tab value="Linux amd64">
-
-<CommandBlock lang="bash" code={`mkdir -p "$HOME/Downloads/authrail-sidecar" &&
-cd "$HOME/Downloads/authrail-sidecar" &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-amd64.tar.gz &&
-curl --fail --location --remote-name ${AUTHRAIL.releases.sidecarDownloads}/authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-amd64.tar.gz.sha256 &&
-sha256sum -c authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-amd64.tar.gz.sha256 &&
-tar -xzf authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-amd64.tar.gz &&
-cd authrail-sidecar-${AUTHRAIL.releases.sidecarVersion}-linux-amd64 &&
-./authrail-sidecar --version`} />
-
-</Tab>
-</Tabs>
-
-The final command prints the program’s version and build revision, then exits.
-Keep this terminal in the extracted directory for setup.
-
-## 2. Connect and start
-
-Run this command to connect to the AuthRail API. The `--directory` option
-puts the installation’s private files in a location you can reuse across restarts.
-
-Set `AUTHRAIL_URL` to the AuthRail URL shown in your deployment setup.
-
-<CommandBlock lang="bash" code={`./authrail-sidecar setup --api-url "$AUTHRAIL_URL" \\
-  --directory "$HOME/.local/share/authrail/my-deployment" --runtime native`} />
-
-When the browser opens, sign in and choose the organisation and deployment
-you want to connect. Setup creates the application’s signing key on your
-computer and registers its public key with AuthRail. It also saves the
-deployment credential, a separate token for local SDK calls, and helper files
-for Node.js, Go and Python. These files belong to your application operator;
-keep the private directory out of the agent’s reach.
-
-The sidecar stays in the foreground. Wait for **Signed rules are ready**, then
-leave this terminal open. Setup writes process output to `sidecar.log` inside
-that private directory. In another terminal:
+Use the binary and checksum supplied for your installation. To build the
+current source from a reviewed checkout of the
+[sidecar repository](https://github.com/AuthRail/authrail-sidecar):
 
 ```sh
-curl --fail --silent --show-error http://127.0.0.1:7078/health
-tail -n 50 "$HOME/.local/share/authrail/my-deployment/sidecar.log"
+go build -o authrail-sidecar ./cmd/authrail-sidecar
+./authrail-sidecar --version
 ```
 
-Look for `bundleValid: true` and the mode you selected for the deployment.
-This means the sidecar has usable rules. You will check the application itself
-in the next step. If rules are unavailable, check the deployment’s selected
-Rails and access, then read `sidecar.log` for connection errors. Preserve the
-installation files while investigating so pending reports and recovery
-information remain available.
+## Connect and start
 
-## 3. Wrap your actual function
-
-Continue with [Node.js](/docs/node), [Go](/docs/go) or [Python](/docs/python).
-Use `http://127.0.0.1:7078` from the protected host application. The SDK uses the saved local token and private signing key. Business-provider
-credentials also belong in your application, where the agent cannot read them.
-Run the invoice example and open its [Action and decisions](/docs/records) to
-see the complete connection working.
-
-<details className="guide-details">
-<summary>Restart, stop and preserve a native installation</summary>
-
-Pause the protected application before stopping the sidecar. Ctrl+C stops this
-foreground installation and preserves its private settings and `native-state`
-directory. Restart the same saved connection without signing in again:
+Inject `AUTHRAIL_DEPLOYMENT_TOKEN` and `AUTHRAIL_ADAPTER_TOKEN` through your
+process or secrets manager. Configure a private writable state directory and
+the public key registered for the application.
 
 ```sh
-./authrail-sidecar installation run \
-  --directory "$HOME/.local/share/authrail/my-deployment"
+export AUTHRAIL_CONTROL_PLANE_URL="https://your-authrail-api.example.com"
+export AUTHRAIL_STATE_FILE=/private/authrail/state.json
+export AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE=/private/authrail/application-public.pem
+
+./authrail-sidecar
 ```
 
-For a maintained installation, a service manager can run this command under
-the application operator’s account. Stop that service before upgrading or
-removing the program, and preserve the whole private directory. It contains
-keys, queued reports and the information used to recover interrupted work.
-Only one sidecar should use a state directory at a time; restoring an older
-copy could also erase reports or roll back configuration history. See
-[recovery](/docs/recovery) before replacing state or retrying an uncertain operation.
+The process runs in the foreground. Check readiness on the host with
+`curl --fail http://127.0.0.1:7078/health`. A healthy process and a loaded
+bundle do not establish SDK coverage by themselves. Make a test call through
+the protected function and look for its decision in [Activities](/docs/records).
+Retain the private state directory when you restart.
 
-When you rerun setup, it recognises the saved deployment and key. If you have
-edited a generated helper, setup keeps your version and writes the update to
-a separate file for you to compare. A different registered key or missing
-state needs recovery or a planned key change. Moving from native to Docker
-also needs a migration of the installation; setup rejects reuse of the native
-directory as a Docker installation.
+## Run it alongside your application
 
-</details>
-
-<details className="guide-details">
-<summary>Remote browser and listener options</summary>
-
-Use `--no-browser` if you want to open the printed sign-in URL yourself. The
-browser must be able to reach the temporary callback on the setup computer’s
-loopback interface, so keep that callback private. The native `--listen` option
-changes the local address and port used by the sidecar; choose a loopback address
-and configure the SDK to use the same one.
-
-</details>
+Have your process manager start the sidecar with the same state path and
+private configuration on each restart. Point the SDK at its loopback
+address. If the application reports that the local check is unavailable,
+verify that the sidecar process is running and that the SDK uses the same
+adapter token. Check whether the sidecar has loaded the expected deployment
+before inspecting the Action’s rules.

@@ -1,0 +1,58 @@
+---
+title: "Run an Action from an assistant"
+description: "Use a reviewed connected tool and follow its request through AuthRail."
+icon: PlugsConnectedIcon
+---
+
+Use this walkthrough for an assistant that should read an invoice from a
+connected business service. Choose an account and read operation your team is
+authorised to use. Start with a read so you can check the setup without creating
+a payment or changing provider data.
+
+1. [Connect the assistant](/docs/mcp) from **Agents**. Grant the access needed
+   to discover reviewed tools and request business operations.
+2. Open **Connections → Add connection**. Connect the account and review its
+   invoice read operation for the assistant’s deployment. For another source,
+   see [Connections](/docs/connections) for MCP and A2A setup.
+3. In **Rails**, create a Policy Rail for the reviewed operation. For example,
+   allow a particular invoice identifier that your caller is authorised to
+   read, and block other identifiers. Review and publish the Rail.
+4. In that Agent’s **Deployments → Configure**, select the published Rails
+   and set up **Assistant execution**. Check that the deployment is ready.
+5. Ask the assistant to find the reviewed invoice tool and read the permitted
+   invoice. Open **Activities** and follow the execution’s decision and result.
+
+Connecting the assistant grants workspace access within its consent. Reviewing
+the provider operation makes it discoverable to authorised callers. Runtime
+still checks the individual request before executing it.
+
+## Ask the assistant to read the invoice
+
+For your first request, be explicit about the connected service and the target:
+“Find the reviewed read-invoice Action for my test billing account and read
+invoice `invoice_123`.” The assistant should use the reviewed tool for that
+account. If several tools match, give it the account or Action name you
+reviewed.
+
+In Activities, open the resulting execution and check the Agent, the Action,
+and the decision. A successful read should expose only the result fields
+allowed by the Rail configuration. If the assistant can’t find the Action
+at all, review its tool access and the deployment’s connection before changing
+the rule. A tool missing from discovery and a request blocked by a Rail have
+different remedies.
+
+## Follow a request that waits
+
+If an Action requires approval, open the exact request in **Approvals**. Read
+the values and decide there. The assistant can check the original request and
+continue it when AuthRail permits. Use the original request when checking status
+after a disconnect or an uncertain response. See [Approvals](/docs/approvals)
+and [Execution and recovery](/docs/recovery).
+
+## How AuthRail sends the request
+
+AuthRail saves the request against the reviewed tool and checks its Rails.
+Temporal coordinates durable hosted work, including waiting for approvals
+and resuming recovery. When the request is authorised for delivery,
+agentgateway routes it to the selected provider, MCP server, or A2A agent.
+AuthRail records what happened and checks what can be released to the caller.

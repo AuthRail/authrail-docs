@@ -26,8 +26,27 @@ Each selected Action has its own source, field mapping, and unavailable-informat
 
 Use credentials limited to the intended reads. For PostgreSQL, give AuthRail a dedicated read-only user with access only to the required data and use database permissions or row-level security to narrow its reach. AuthRail encrypts connection credentials and runs bounded reads in a read-only transaction. API reads use GET and MCP reads use a reviewed tool. Choose remote endpoints and tools whose implementation performs only reads.
 
+## Use the fact in a rule
+
+Suppose **Send supplier payment** accepts `supplierId` and `amount`. Use the
+supplier ID to look up the approved limit. Name the returned numeric value
+**Supplier payment limit**. In a Policy Rail for the same Action, compare
+`amount` with that Data Rail field and require approval when the payment is
+larger. Use comparable currency and units in both fields.
+
+For a request of £1,200 and a returned limit of £1,000, the approval condition
+matches. If the source times out, AuthRail follows the outcome you selected
+for unavailable information. Check both cases before using the rule on a
+real payment path.
+
 ## Understand freshness and retries
 
 A new execution reads its own facts. AuthRail records the selected value and observation time for that request. If the same request resumes after a retry, restart, or approval wait, it can reuse a matching answer while it is fresh. An expired answer is read again. Maximum age measures time since AuthRail observed the value. The timeout limits how long a read may take.
 
 Unavailable or stale information follows the Action's configured outcome. Malformed or untrusted information cannot use the unavailable-information approval path.
+
+## Configure a source
+
+- [Read from an API](/docs/data-api)
+- [Read from PostgreSQL](/docs/data-postgres)
+- [Read from an MCP tool](/docs/data-mcp)

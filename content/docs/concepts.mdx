@@ -1,144 +1,95 @@
 ---
-title: "How Runtime works"
-description: "Learn how AuthRail applies your organisation's rules when an application uses a tool or returns its result."
+title: "AuthRail concepts"
+description: "See how Agents, Actions, Connections, Policies, Rails and Runtime fit together."
 icon: SquaresFourIcon
 ---
 
-AuthRail Runtime connects your organisation's rules to the functions an AI
-application uses to do work. It checks a request before a connected function
-runs and can check its result before information returns to the agent. This
-allows you to control an operation at the point where it happens, while your
-application continues to own its business logic and provider connections.
+Say a finance agent asks to send a supplier £1,200. The supplier’s payment
+limit is £1,000, so someone in Finance needs to approve it. The examples below
+follow the same payment from setup to the result you see in Activities.
 
-For example, a finance assistant might be allowed to read invoices but need a
-person's approval before creating an estimate. Runtime gives the application a
-way to apply those rules consistently and keep the request, decision, approval
-and execution reports together for later review.
+<Tabs items={['Agent', 'Connection', 'Action', 'Policy', 'Rails', 'Runtime']}>
 
-## What happens when the agent asks to use a tool?
+<Tab value="Agent">
 
-The assistant's model interprets the person's message and proposes a tool call,
-such as reading an invoice. Your application then identifies the caller and
-checks which invoice they are permitted to access. It sends the operation and
-that information through an AuthRail SDK to the sidecar running beside it.
+An **Agent** is the application or assistant requesting work. You might
+register your company’s payment application as **Finance assistant**, or link
+an assistant your team already uses. Its record identifies its purpose and
+who oversees it. Its deployment holds the selected Rail versions and the
+settings for the connection that will run the work.
 
-The sidecar evaluates the request using the deployment's published Rails. In
-Enforce mode, the SDK lets the function continue only when it has the required
-permission and recording confirmation. A denied call stops before the function
-runs, while a request needing approval is saved for its reviewer. When an
-allowed function returns, the SDK checks the result before releasing it to
-the assistant and reports what happened during the attempt.
+[Register or link an agent](/docs/agents)
 
-This is why the flexibility of a chat interface and the authorization decision
-are separate. The model can turn several differently worded messages into the
-same tool request; the deterministic engine checks the resulting operation and
-its values against the rules. Ordinary conversation does not automatically
-create an Action or pass through every kind of Rail. The [app-builder
-guide](/docs/build-your-app) explains how to connect these responsibilities in
-your own application.
+</Tab>
 
-## The application, SDK and sidecar
+<Tab value="Connection">
 
-An **SDK** is the library you add to your Node.js, Go or Python application. It
-connects the language's function calls to Runtime, submits the checks and
-reports, and applies the decision around the business function. Your application
-supplies the authenticated caller, the permitted resource and the credentials
-needed to carry out the operation.
+A **Connection** gives AuthRail access to an account, MCP server, or A2A
+agent. For a hosted payment, connect the payments account and review the
+operations available to the finance agent. For a payment function you run
+in your own application, your application can keep its own provider access
+and use the SDK to check the call.
 
-The **sidecar** is a separate process you run beside that application. It loads
-the deployment's signed rules from AuthRail, evaluates requests locally and
-sends decision and execution reports back to the workspace. Keeping evaluation
-in one sidecar implementation allows the language SDKs to use the same rule
-engine. It also gives your operator a separate process to monitor, with its own
-persistent state and report-delivery queue.
+[Connect a service](/docs/connections)
 
-In the workspace, your team reviews the AI system, prepares and
-publishes Rails, selects the versions for each deployment, handles approvals
-and inspects its records. [Management MCP](/docs/mcp) provides assistant tools for
-supported work in that workspace, using the connected person's permissions.
-The application's SDK integration is still what checks the business function;
-management access alone does not connect its other tools.
+</Tab>
 
-The [quickstart](/docs/getting-started) walks through these parts with a local
-invoice reader. Use the [Docker](/docs/docker) or [native](/docs/native) guide for
-the sidecar, according to where your application runs.
+<Tab value="Action">
 
-## How Rails contribute to a decision
+An **Action** defines an operation. **Send supplier payment** can accept a
+supplier ID, amount, and currency and return a provider reference. The
+reviewed Action gives the Rails a stable set of fields to check. Each payment
+request supplies its own values to that same definition.
 
-A **Rail** expresses a rule your organisation wants to apply to an action.
-Different kinds of Rail contribute different parts of the check. A Guard can
-restrict the input or information returned by a tool, a Data Rail can supply a
-trusted business value, and a Policy Rail can apply the organisation's business
-authority using those values.
+[Define an Action](/docs/actions)
 
-For a payout, the application might obtain the account's available funds in the
-requested currency and let a Policy Rail compare that value with the requested
-amount. For a release, a Rail might use AuthRail Contextual AI to assess whether
-selected release notes describe weakened authentication. In that case the
-permitted material is sent to AuthRail for interpretation, and its finding is
-used by the local deterministic engine. Required local filtering happens before
-that disclosure, and an uncertain finding cannot satisfy a required check.
+</Tab>
 
-The [Rails guide](/docs/rails) explains authoring and publication, while
-[Data Rails](/docs/facts) explains how a rule obtains the information
-it needs. Check [compatibility](/docs/compatibility) when choosing these features:
-the current editor supports capabilities that are not all included in the
-older published SDKs.
+<Tab value="Policy">
 
-## Observe first, then enforce the connected path
+A **Policy** records your organisation’s rules for how work should be done.
+Your payments Policy could say that Finance must approve transfers above a
+supplier’s limit. To apply that requirement at runtime, turn it into a
+condition and outcome on a Policy Rail for the payment Action.
 
-A deployment runs in either **Observe** or **Enforce**. Observe helps you see
-what your rules would decide while the application continues under its normal
-behaviour. It is useful when introducing an integration or trying rules against
-safe requests, because you can inspect the decisions before making them a
-condition of execution.
+[Write and publish a Policy](/docs/policies-controls)
 
-Enforce changes that relationship: the connected function must obtain permission
-before it runs, and its result must pass the release check before the agent
-receives it. Before relying on this protection, review other routes to the same
-operation. If the agent can use an unwrapped tool or read the provider credential
-directly, that route remains outside the check. [Observe and Enforce](/docs/modes)
-explains the transition, and [execution security](/docs/security) explains what
-to review around the application.
+</Tab>
 
-## Reading the decision and outcome
+<Tab value="Rails">
 
-An **Action** brings the checks, any approval and the application's execution
-reports together. It helps you understand which rules applied and why a request
-was allowed, stopped or held for review.
+**Rails** are the checks you apply to an Action. A **Data Rail** reads the
+£1,000 limit. A **Policy Rail** requires approval because £1,200 is above it.
+A **Guard Rail** can withhold a private field before the result returns to
+the agent. Publish the versions you reviewed, then select them on the
+deployment.
 
-<ProductShot src="/screenshots/runtime-enforce-execution.jpg" alt="An example Action with allowed request and result checks and separate execution reports" caption="The Action connects permission checks with the application's reports about its attempt." />
+[Set up Rails](/docs/rails)
 
-An allowed decision establishes permission for the checked request. Completion
-reported means the application said it completed the operation; a provider's
-own record can establish the external effect. These may differ when the provider
-rejects a request or the application loses a response. A result can also be
-withheld after an operation has already happened. [Actions and records](/docs/records)
-and [recovery](/docs/recovery) explain how to investigate these situations without
-repeating an uncertain write.
+</Tab>
 
-<details className="guide-details">
-<summary>How the sidecar receives and preserves rules</summary>
+<Tab value="Runtime">
 
-A deployment identifies one installation of an AI system and its selected Rail
-Versions. Publishing a Rail creates a new version for review and selection;
-it does not automatically replace the version every deployment uses. The
-sidecar checks for configuration updates every five seconds by default and
-verifies the signature, deployment identity, validity and sequence of an update
-before replacing the accepted configuration.
+**Runtime** checks the payment request against the Rails selected on the
+deployment. In **Enforce**, the payment waits for approval before it can
+run. In **Observe**, the decision is advisory and the application can see
+what the Rails would have decided.
 
-The sidecar keeps that configuration in memory and in its local state file,
-which it verifies again after a restart. Docker installations preserve the
-whole state directory in a volume so rules and queued reports survive container
-replacement. A signed configuration has a validity deadline, so cached rules
-cannot authorize new Enforce operations indefinitely after expiry. Follow
-[monitoring](/docs/operations) and [recovery](/docs/recovery) when a connection
-or configuration needs attention.
+[Choose a Runtime mode](/docs/modes)
 
-An agent record identifies the system your organisation reviews. Its
-configuration can describe the provider and model in use, but does not prove
-which model generated a particular request. Each connected function also uses
-a reviewed **Operation Version**, describing its inputs, results and identity
-requirements. [Identity and deployment](/docs/identity) explains these bindings.
+</Tab>
 
-</details>
+</Tabs>
+
+## What happened to the payment?
+
+When the request needs approval, the reviewer sees the exact payment values
+and can approve or reject it. If execution goes ahead, the payment provider
+can still accept the transfer, reject it, or fail to return a clear answer.
+Use [Activities](/docs/records) to follow the decision and the execution as
+separate events. For a lost response, [check the original attempt](/docs/recovery)
+before sending another payment.
+
+[Models and routing](/docs/models) covers a different task. Your application
+can ask a model to analyse payment information, then use the Action to make
+a governed request to send the payment.

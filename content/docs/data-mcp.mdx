@@ -1,0 +1,27 @@
+---
+title: "Read from an MCP tool"
+description: "Use a reviewed read tool to obtain a typed fact for an Action."
+icon: PlugsConnectedIcon
+---
+
+Use an MCP reader when a fact already comes from a tool on your own MCP
+server. In a [Data Rail](/docs/facts), select the Action and create a source
+of type **MCP**.
+
+1. Configure the HTTPS server address and, if needed, a restricted bearer
+   credential. Select the reviewed read tool.
+2. Map the reviewed Action input to the tool input. For example, send the
+   Action’s supplier identifier in the tool’s `supplierId` field.
+3. Name the fact and map its returned field and type. Check the source and
+   review the configuration before publishing.
+
+This source connects AuthRail to your data tool. [Connect an assistant](/docs/mcp)
+covers the separate connection an assistant makes to AuthRail. ## Check the tool result
+
+Try a known supplier ID and confirm that the tool returns the field and type
+you mapped. For example, if the tool returns `{"paymentLimit":5000}`, select
+`paymentLimit` and a numeric type. If the server’s tool changes, check the
+current input and result schema before relying on it again.
+
+Review what the remote tool actually does and give it read-only access. AuthRail checks
+the tool’s reviewed schema and read-only annotation.

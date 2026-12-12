@@ -4,7 +4,11 @@ description: "Call configured models from your application and track usage and e
 icon: PlugsConnectedIcon
 ---
 
-Give your application a model name like `payout-review`. In AuthRail, select a provider connection and one model for that name. Your code keeps calling the same name when your team changes the model, so switching providers or models does not require an application redeploy.
+Say your application uses Claude to review payout requests and you want to
+try Gemini. With AuthRail, the application calls a saved name such as
+`payout-review`. Change the model behind that name in AuthRail and your
+application keeps making the same call. Use Analytics to compare the usage,
+latency, and estimated cost of the two models.
 
 ## Configure a model
 
@@ -21,15 +25,55 @@ account. Adding options to the catalogue leaves saved configurations in place.
 
 ## Call a configured model
 
-These examples show the SDK call shape using an authenticated Models client and input prepared by your application.
+In your application, call `payout-review` where you prepare the review.
+For example, pass a payment summary and ask for a list of discrepancies to
+show the reviewer. The SDK receives the model’s reply. Your application can
+use it in its workflow and decide when to request the separately governed
+payout Action. These examples show the call shape with an authenticated
+Models client.
 
-- [Go](/docs/go#invoke-a-configured-model)
-- [Node.js and TypeScript](/docs/node#invoke-a-configured-model)
-- [Python](/docs/python#invoke-a-configured-model)
+<Tabs items={['Node.js', 'Go', 'Python']} groupId="sdk-language" persist>
 
-Use the streaming method with the same saved name and input to read results
-incrementally. A release check that needs the complete result must finish
-before that result can be exposed.
+<Tab value="Node.js">
+
+```ts
+const response = await models.invoke({
+  model: "payout-review",
+  input: reviewPrompt,
+});
+```
+
+</Tab>
+
+<Tab value="Go">
+
+```go
+response, err := models.Invoke(ctx, authrail.ModelRequest{
+    Model: "payout-review",
+    Input: reviewPrompt,
+})
+if err != nil {
+    return err
+}
+```
+
+</Tab>
+
+<Tab value="Python">
+
+```python
+response = await models.invoke(
+    model="payout-review",
+    input=review_prompt,
+)
+```
+
+</Tab>
+
+</Tabs>
+
+Use `models.Stream` in Go or `models.stream` in Node.js and Python with the
+same input and saved name to read the response incrementally.
 
 ## Choose who routes the call
 
@@ -40,7 +84,22 @@ before that result can be exposed.
 | Application integration | Call the saved model through the AuthRail SDK or HTTP API. | Call your router or provider directly. |
 | Usage and cost | AuthRail records the routed calls for Analytics. | Your application or gateway collects model usage. |
 
-AuthRail uses the open-source Vercel AI SDK to handle provider API differences and agentgateway for routing and usage tracking. Analytics uses the model selected for each routed call and the provider-reported token usage to calculate estimated cost. Use the provider invoice for billed totals. Calls made directly by your app or internally by a connected assistant are outside those totals.
+Analytics records the application and model that handled each routed call,
+provider-reported token usage, latency, and estimated cost. Use the provider
+invoice for billed totals. Direct provider calls and an external assistant’s
+internal inference stay outside these totals.
+
+## Change the model and check the result
+
+To compare providers, send the same sample input before and after changing
+the selected model. Check the replies against what the application expects.
+Use Analytics to confirm the provider and model that handled each call and
+compare the measured latency and reported token usage. Calls keep their
+original provider attribution even when the saved name points somewhere new.
+
+If a call fails after switching, check that the provider account can use the
+selected model and that the application still has access to the configuration.
+Each configuration points to one model, so a failure surfaces to the caller.
 
 ## Authorize the resulting business Action
 

@@ -34,24 +34,28 @@ Run the sidecar with [Docker](/docs/docker), the recommended setup, or use a
 
 ## Install the SDK and sidecar
 
-Install the SDK for your application's language and download sidecar version
-**{AUTHRAIL.releases.sidecarVersion}**. The sidecar download contains one program,
-`authrail-sidecar`. You can ask that program to start a Docker container, or run
-the sidecar directly on your computer with `--runtime native`. “Native” means
-running the program directly, without Docker.
+Choose the SDK that matches your application. Check the sidecar's
+`--version` and use setup instructions for that build. Older published
+installer artifacts and the current environment-based sidecar use different
+setup flows.
 
 | What you install | Version and instructions |
 | --- | --- |
 | Node.js SDK | <a href={AUTHRAIL.packages.node}>@authrail/sdk-node 0.1.1</a>; [Node.js guide](/docs/node), for Node.js 20 or newer. |
 | Go SDK | <a href={AUTHRAIL.packages.go}>authrail-sdk-go v0.1.1</a>; [Go guide](/docs/go), for Go 1.26 or newer. |
 | Python SDK | <a href={AUTHRAIL.packages.python}>authrail 0.1.1</a>; [Python guide](/docs/python), for Python 3.11 or newer. |
-| Sidecar program | <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>Download version {AUTHRAIL.releases.sidecarVersion}</a>, then follow [Docker setup](/docs/docker) or [run it directly](/docs/native). |
+| Sidecar program | <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>Download version {AUTHRAIL.releases.sidecarVersion}</a>; use its release instructions for that build. |
 
-Sign in to your AuthRail workspace to prepare
-the deployment and its Rails. The setup command connects to
-the AuthRail URL from the deployment setup. To manage AuthRail through
-an assistant, connect <a href={AUTHRAIL.mcpEndpoint}>{AUTHRAIL.mcpEndpoint}</a>
-using the [MCP instructions](/docs/mcp).
+For the current source, follow [container setup](/docs/docker) or
+[native setup](/docs/native). Use the [SDK integration guide](/docs/build-your-app)
+for the function wrapper.
+
+## Check an installation before changing it
+
+Record the SDK package version and the sidecar’s build identity. When
+investigating a rule that works in one environment but not another, compare
+both versions and the selected Rail versions. An updated rule can require a
+processor or reader your older adapter cannot run.
 
 ## Released capability boundary
 
@@ -71,7 +75,7 @@ required rule pass.
 
 The older provider-specific extractor interface is not the setup for AuthRail
 Contextual AI. That feature is operated by AuthRail and does not ask customers
-for model credentials. The [Contextual AI guide](/docs/facts) explains its
+for model credentials. The [Policy Rail guide](/docs/rails) explains its
 material disclosure and assessment flow.
 
 The recording illustrates the versions used in that application. Use the table

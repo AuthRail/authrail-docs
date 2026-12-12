@@ -10,10 +10,9 @@ refundable amount, while another request needs a person's approval. Rails make
 those expectations part of the tool call, so the application can act on the
 decision before it runs the function or returns its result.
 
-Your team writes and tests the rule in AuthRail, then selects a published
-version for the application's **deployment**, the installation whose identity
-and rules you manage in Agents. The sidecar evaluates it, and the SDK applies the
-answer at the function you connected. The [quickstart](/docs/getting-started)
+Write and review the rule in AuthRail, then select its published version on
+the Agent’s deployment. For a function you run in your own application, the
+sidecar evaluates the rule and the SDK applies the decision. The [quickstart](/docs/getting-started)
 shows how to connect that first function.
 
 ## How the three kinds work together
@@ -64,7 +63,15 @@ If it remains uncertain, the request goes to the Action's approvers.
 
 ### 3. Review and publish
 
-Review each Action's rules. If any outcome requires approval, set up the Action's [approvers](/docs/approvals). Publish the reviewed Rail version and select it for the deployment. Use safe requests in [Observe](/docs/modes) to review boundary cases such as an amount of 250 or 251 before enforcing. Check [SDK and sidecar compatibility](/docs/compatibility) before relying on a Rail in an existing installation.
+Review each Action’s rules. If any outcome requires approval, set up its
+[approvers](/docs/approvals). Publish the reviewed Rail version and select it
+on the deployment.
+
+Try safe requests at the boundary. In this example, 250 USD matches the allow
+rule and 251 USD requires approval. An amount of zero should match the block
+rule. Open the corresponding [Activities](/docs/records) to check which rule
+matched. If you use [Observe](/docs/modes), those decisions show what Enforce
+would do while the application continues to perform the operation.
 
 ## Select a Guard protection
 
@@ -186,3 +193,12 @@ that is needed, use a real containment mechanism such as the optional
 [execution-access review](/docs/security).
 
 </details>
+
+## Read a business fact with a Data Rail
+
+Use [Data Rails](/docs/facts) to add a trusted fact to an Action. Each selected
+Action has its own lookup and failure handling. See the source-specific guides
+for [API](/docs/data-api), [PostgreSQL](/docs/data-postgres), or
+[MCP](/docs/data-mcp) configuration.
+
+See [Author with AI](/docs/authoring) for saved sessions and proposal review.

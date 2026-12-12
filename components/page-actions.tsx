@@ -44,7 +44,7 @@ export function PageActions({ markdown, markdownUrl, chatgptUrl, claudeUrl }: Pr
   }
 
   const choiceClass = 'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm hover:bg-fd-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fd-ring disabled:opacity-50';
-  return <div className="not-prose mb-8 space-y-2">
+  return <div className="not-prose mb-4 space-y-2">
     <div role="group" className="flex flex-wrap items-center gap-2" aria-label="Page actions">
       <button type="button" disabled={copying} onClick={() => void copy('page')} className={buttonVariants({ color: 'secondary', size: 'sm', className: 'gap-2' })}>
         {copied === 'page' ? <CheckIcon size={16} aria-hidden="true" /> : <CopyIcon size={16} aria-hidden="true" />}

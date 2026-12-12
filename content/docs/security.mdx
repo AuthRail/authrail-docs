@@ -4,8 +4,6 @@ description: "Keep credentials and alternative tool routes outside the agent's r
 icon: KeyIcon
 ---
 
-import { AUTHRAIL } from '@/lib/constants';
-
 AuthRail can stop a refund through a connected tool only if the agent cannot
 make the same refund another way. An agent that also has the Stripe credential
 could call Stripe directly, leaving the tool's rule checks behind. Enforce
@@ -17,6 +15,11 @@ operation. Keep the credential there, put the SDK around that function, and
 let the agent request work through that route. This guide helps the application
 developer and operator check that arrangement before relying on Enforce and
 when adding tools or changing access.
+
+Before giving an agent access to a payment tool, trace the route all the way
+to the payment provider. Identify the process that has the credential and
+the exact function that can send the payment. Put Runtime around that
+function and verify what the agent can reach through other routes.
 
 ## Review one action from request to effect
 
@@ -81,21 +84,18 @@ When a Rail uses AuthRail Contextual AI, its selected fields go to AuthRail for
 interpretation. Required local filtering must finish before that request,
 including when a result check reuses fields from the original call.
 
-The [Data Rails guide](/docs/facts) explains how to review the
-permitted material and what is recorded. Selected text is processed transiently
+The [Rails](/docs/rails) explains when Policy Contextual AI is used. Selected text is processed transiently
 and stays out of normal logs, traces and Actions. Follow the
 [compatibility reference](/docs/compatibility) when choosing an adapter for this
 flow, and keep raw text out of your own diagnostic fields as well.
 
 ## Separate management access from execution access
 
-<a href={AUTHRAIL.mcpEndpoint}>AuthRail MCP</a>, connected through the
-[assistant setup guide](/docs/mcp), uses the person's organisation permissions to inspect
-records and prepare supported changes. Publication and approval still require
-that person's authenticated confirmation. Provider access remains a separate
-application responsibility; a chat assertion of consent cannot supply it.
-Governance Connections likewise have their own collection scope and revocation
-lifecycle, without granting Runtime reads, writes or blanket token reuse.
+[AuthRail MCP](/docs/mcp) uses the person’s granted access to inspect
+records and perform supported tasks. A Connection gives Runtime a reviewed
+destination and separate provider authority. A business Action still needs
+permission at execution time. Keep private credentials in connection setup or
+with the application that owns the executor.
 
 Saved approval continuations and recovery journals need the same care as other
 private execution state. Encrypt persistent copies, bind them to the original

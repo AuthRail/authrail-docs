@@ -1,44 +1,43 @@
 ---
-title: "The authorization layer for your AI-driven decisions."
-description: "Define what agents can do, require approval and follow what happened."
+title: "Start"
+description: "Learn how AuthRail governs what agents can do in your applications and connected services."
 icon: BookOpenIcon
 ---
 
-AuthRail helps organisations understand and control what their AI systems do.
-Gain visibility into AI operations, define rules using organisational policies,
-control which actions AI systems can take, and require human approval for sensitive
-decisions.
+Your finance agent can look up invoices and request supplier payments. It
+should be able to read an invoice it has access to, but a payment above the
+supplier’s limit needs a person’s approval. With AuthRail, you give the agent
+access to the operations it needs and apply a rule to the payment. When the
+agent makes a request, you can see the amount it requested, why it needed
+approval, and what happened after the decision.
 
-A finance agent might be allowed to look up invoices while requiring approval
-to send a payment. AuthRail checks the payment request against the organisation's
-rules, using the caller, account, amount and other information needed for the
-decision. The [video walkthrough](/docs/application-example) shows these checks
-in a connected application.
+## How the pieces fit
 
-## Connect your first application
+The **Agent** is the system requesting work. An **Action** describes the
+operation it can request, such as reading an invoice or sending a payment.
+**Rails** check that request and can also check the result. A **Connection**
+gives AuthRail access to a service or tool. If you’re integrating your own
+application, its code can keep that connection and use an AuthRail SDK to run
+the checks.
 
-[Start with a read-only application](/docs/getting-started) or
-[see how Runtime works](/docs/concepts). The SDK wraps a business function in
-your code. A **sidecar** is a small service that runs beside the application
-and applies the published Rails to the request and its result.
+Start with [AuthRail concepts](/docs/concepts) to see these pieces together
+in the supplier payment example.
 
-Choose the guide for your application:
+## Try it with an invoice read
 
-- [Node.js and TypeScript](/docs/node)
-- [Go](/docs/go)
-- [Python](/docs/python)
+Start with a read so you can see a decision without changing a record or
+moving money. Choose the guide for where the function runs:
 
-## Connect an assistant
+| If you have… | Follow this guide |
+| --- | --- |
+| An assistant that should use a business service connected to AuthRail | [Run an Action from an assistant](/docs/hosted-actions). Connect the assistant, review its access to an invoice tool, and make a request. |
+| An application with its own invoice function | [Run an Action from your application](/docs/getting-started). Set up the Action and rule, then call the function through the SDK. |
 
-The **Model Context Protocol (MCP)** lets assistants connect to tools and
-services. [AuthRail's MCP setup](/docs/mcp) lets a connected assistant help
-prepare rules, find integration guidance and inspect records using the access
-you grant it.
+In either guide, finish in **Activities**. You’ll see the permission decision
+and, if the operation ran, its execution and result events.
 
-## Set the rules and follow the outcome
+## Watch the walkthrough
 
-Describe what an agent can request in [Actions](/docs/actions). Use
-[Policies](/docs/policies-controls) to state your organisation's expectations
-and [Rails](/docs/rails) to apply rules to connected Actions. Use
-[Approvals](/docs/approvals) to decide requests waiting for review and
-[Activities](/docs/records) to see what happened on an execution.
+The [video walkthrough](/docs/application-example) shows an assistant using
+connected tools, including a payment that needs approval and a response with
+a private field withheld.

@@ -13,7 +13,7 @@ export default async function DocumentationPage({ params }: PageProps<'/docs/[[.
   const Content = page.data.body;
   const markdown = await getPageMarkdown(page);
   const markdownUrl = `/docs/markdown${slug?.length ? `/${slug.map(encodeURIComponent).join('/')}` : ''}`;
-  return <DocsPage toc={page.data.toc}><DocsTitle>{page.data.title}</DocsTitle><DocsDescription>{page.data.description}</DocsDescription><PageActions key={page.url} markdown={markdown} markdownUrl={markdownUrl} chatgptUrl={AUTHRAIL.assistants.chatgpt} claudeUrl={AUTHRAIL.assistants.claude} /><DocsBody><Content components={getMDXComponents()} /></DocsBody></DocsPage>;
+  return <DocsPage toc={page.data.toc} breadcrumb={{ enabled: false }}><DocsTitle>{slug?.length ? page.data.title : 'The authorization layer for your AI-driven decisions.'}</DocsTitle><DocsDescription>{page.data.description}</DocsDescription><PageActions key={page.url} markdown={markdown} markdownUrl={markdownUrl} chatgptUrl={AUTHRAIL.assistants.chatgpt} claudeUrl={AUTHRAIL.assistants.claude} /><DocsBody><Content components={getMDXComponents()} /></DocsBody></DocsPage>;
 }
 export function generateStaticParams() { return source.generateParams(); }
 export async function generateMetadata({ params }: PageProps<'/docs/[[...slug]]'>): Promise<Metadata> {

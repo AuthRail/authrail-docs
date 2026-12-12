@@ -18,6 +18,14 @@ The Action's approver assignment determines which requests that member can
 decide. Configure the people responsible for the Action before enabling an
 approval outcome.
 
+## Assign approvers
+
+Open the reviewed Action and enable approval for actions that can wait for
+review. Select the responsible members in its approval settings and save the
+quorum. In a one-member workspace, that member confirms the request personally.
+Then use **Require approval** as an outcome in the Policy Rail or for an
+eligible Data Rail failure.
+
 ## Review and continue a request
 
 1. In AuthRail, open **Approvals** with the account named in
@@ -31,8 +39,10 @@ approval outcome.
 3. Choose **Approve** or **Reject**, or **Cancel request** when your authority
    allows it. If the setup needs several approvals, your vote contributes to
    that number, called the **quorum**.
-4. For an application-owned request, continue the saved request in the
-   originating application. Follow the linked execution to check its result.
+4. To continue hosted work, return to the assistant and ask it to check
+   the original request and continue when the saved status allows it. For
+   an application-owned request, use the SDK continuation below. Follow the
+   linked execution to check its result.
 
 <ProductShot src="/screenshots/runtime-approval-review.jpg" alt="Payment approval screen showing the request values, expiry and reviewer controls" caption="Review the request's values and deadline before deciding whether it may continue." />
 
@@ -40,6 +50,14 @@ After continuing, open the linked Action to see what the application reported
 and whether its result passed the release check. A rejected, cancelled or
 expired request stays in history without giving permission to run through that
 approval. An unclear outcome after resumption needs [recovery](/docs/recovery).
+
+## Example: review a supplier payment
+
+Suppose an Action asks to send £1,200 and the Policy Rail requires approval
+above £1,000. Open that request and check the supplier, amount, and currency
+before deciding. If the payment details need to change, have the requester
+prepare an updated request for review. After the approved request continues,
+check Activities for the reported execution and its provider reference.
 
 ## Understand the approval deadline
 

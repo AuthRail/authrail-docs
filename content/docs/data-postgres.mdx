@@ -1,0 +1,34 @@
+---
+title: "Read from PostgreSQL"
+description: "Read a typed field from PostgreSQL using a dedicated read-only user."
+icon: StackIcon
+---
+
+In a [Data Rail](/docs/facts), choose **Database → PostgreSQL**. Configure
+a public PostgreSQL address on port 5432 with TLS. Use a dedicated read-only
+user with access only to the required data. Where needed, limit access further
+with database permissions and row-level security. Enter the connection
+credential in the source setup.
+
+Bind a reviewed string input from the Action to the record parameter. For a
+supplier payment, use its supplier identifier and a query such as:
+
+```sql
+SELECT payment_limit
+FROM supplier_limits
+WHERE supplier_id = $1
+```
+
+Map `payment_limit` to a numeric fact. Check the source with an authorised
+record, review the exact source configuration, then save and publish the
+Rail. AuthRail binds the identifier as a parameter, runs the query in a
+read-only transaction, and limits duration and returned data. Design the
+query to return at most one matching row.
+
+## Check the record and the role
+
+Choose a supplier you know exists and check the returned value and type.
+Then try an authorised identifier with no matching row and confirm the Rule’s
+unavailable-information outcome. If checks fail for records that should be
+readable, confirm the dedicated user can read the selected columns and that
+its row-level permissions include the records intended for this source.

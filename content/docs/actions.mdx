@@ -1,23 +1,47 @@
 ---
 title: "Actions"
-description: "Describe the operations your agents can request."
+description: "Define the operations your agents can request and the fields your rules can check."
 icon: HandTapIcon
 ---
 
-An Action defines one operation your application or connected service can
-perform, such as looking up an invoice or sending a payment. It describes the
-input, result, and effect so that rules can check the right values.
+An Action defines an operation. For **Read invoice**, the operation takes
+an invoice identifier and returns the invoice’s status. For **Send supplier
+payment**, it might take a supplier identifier, amount, and currency, then
+return a payment reference. Review the definition so your rules refer to the
+same fields and units as the function that runs.
 
-1. Open **Actions** and choose **Add action**. Use **Create with AI** to prepare
-   an Action in a saved authoring session.
-2. Describe the operation and add the inputs and result fields it uses. Keep
-   field types and units consistent with the implementation.
-3. Review the saved version. Select that version when configuring Rails or
-   integrating the operation through an SDK.
-4. If the Action can require approval, enable approval and assign its
-   approvers. See [Approvals](/docs/approvals).
+## Define an invoice read
 
-For an application-owned operation, the SDK protects the function you write.
-For a connected tool or service, review its action and access in
-[Connections](/docs/connections). Use [Activities](/docs/records) to inspect
-what happened when someone invoked the Action.
+In AuthRail, open **Actions → Add action**. Use these values for the
+[application walkthrough](/docs/getting-started):
+
+| Field | Example |
+| --- | --- |
+| Action name | Read invoice |
+| Action ID | `invoice.read` |
+| Description | Read an invoice’s status without changing it. |
+| Inputs | `invoiceId`, text |
+| Results | `invoiceId` and `status`, both text |
+
+Save the definition, then open **Review action** and confirm the inputs,
+results, and intended effect. Once the Action is ready, choose it when
+creating a [Rail](/docs/rails). For a function implemented in your own
+application, copy the **Action version ID** from the reviewed details for
+the SDK. The Action ID helps identify the operation. The version ID tells
+Runtime which reviewed contract your application is using.
+
+## Start with AI
+
+Choose **Actions → Create with AI** and describe the real function. For
+example: “Read an invoice by its ID. Return the invoice ID and status. This
+function never writes to the billing service.” Review the proposed fields
+before creating the draft. Then review the Action itself before using it in
+a Rail. [Author with AI](/docs/authoring) explains how the session and draft
+fit together.
+
+## Set up a payment that needs approval
+
+For an Action that can wait for review, enable approval and configure its
+reviewers. Then choose **Require approval** in the Policy Rail condition that
+should hold the request. Reviewers are assigned to the Action, and the Rail
+sets when their approval is required. See [Approvals](/docs/approvals).

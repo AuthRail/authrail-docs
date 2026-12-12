@@ -68,6 +68,16 @@ in AuthRail. When the saved status allows continuation, use
 original request avoids submitting the same business operation again.
 See [Execution and recovery](/docs/recovery) when the outcome is unknown.
 
+## Call a configured model
+
+With `workspace.read` on your existing MCP connection, use
+`authrail_list_available_models` to find the
+[saved models available to your connection](/docs/models#call-a-model-from-a-connected-assistant).
+Call `authrail_invoke_model` with the returned `name` and your text
+`input`. Use `maxOutputTokens` to request an output limit. To perform a
+business operation with the result, request the reviewed Action through
+the tool flow above.
+
 ## Expose a tool your application provides
 
 In **Connections**, add your public HTTPS MCP server and grant it the narrow

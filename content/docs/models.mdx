@@ -1,55 +1,57 @@
 ---
 title: "Models and routing"
-description: "Call configured models from your application and track usage and estimated cost."
+description: "Choose which models your deployments can call and see usage in Analytics."
 icon: PlugsConnectedIcon
 ---
 
-Say your application uses Claude to review payout requests and you want to
-try Gemini. With AuthRail, the application calls a saved name such as
-`payout-review`. Change the model behind that name in AuthRail and your
-application keeps making the same call. Use Analytics to compare the usage,
-latency, and estimated cost of the two models.
+Say your finance agent uses Claude to review payout requests and you want
+to try Gemini. Save the model in AuthRail under a name such as
+`payout-review`. Your code keeps calling `payout-review` after you change
+the provider or model behind it. You can compare token usage, response
+time, and estimated cost in Analytics without redeploying the application.
 
 ## Configure a model
 
-1. Connect the provider account that should handle the requests. Use your
-   organisation’s credentials for that account.
-2. Choose one model and save the configuration under the name your application
-   will call, such as `payout-review`.
-3. Grant the application access to that configuration. The application
-   authenticates to AuthRail with its own credential.
-4. Call the saved name. AuthRail checks the application’s access, calls the
-   selected provider and model, and returns the response or provider-call
-   failure.
+1. Open **Models → Add model**. Enter the **Configuration name** callers will
+   use, such as `production-model`. Start with a lowercase letter and use
+   2–64 lowercase letters, numbers, or hyphens. The name must be unique within
+   your organisation. Archived configurations keep their names.
+2. Choose the **Provider** and **Model**. Enter the **Provider API key** for
+   the account AuthRail should use. AuthRail stores that key with the model
+   configuration.
+3. Use **Deployments with access** to choose who can call the model, then
+   select **Save model**. For example, grant the finance agent’s test
+   deployment access while you compare replies.
 
-If different applications need different models or access, give them
-separate configurations. Changing the model behind one name affects the
-applications using that name.
+The provider key is the only credential you enter on the Models page.
+The SDK’s existing sidecar connection identifies the calling deployment.
+A connected assistant uses its existing AuthRail MCP connection. The caller
+sends the saved name and input. AuthRail looks up that name in the calling
+organisation, checks the deployment’s access, and routes to the saved
+provider and model.
 
-The routing catalogue spans OpenAI, Anthropic (Claude), Google (Gemini),
-DeepSeek, xAI (Grok), Amazon Bedrock (including Meta Llama and Amazon Nova),
-Azure OpenAI, Mistral, Cohere, Groq, Together AI, Fireworks, DeepInfra and
-Cerebras. Choose from the models listed for your connection and provider
-account. Adding options to the catalogue leaves saved configurations in place.
+Changing the provider or model behind a name affects every deployment
+that uses that name. Use different names when two deployments need
+different models or access.
 
-## Call a configured model
+The catalogue includes OpenAI, Anthropic (Claude), Google (Gemini), DeepSeek,
+xAI (Grok), Mistral, and Groq. The picker includes recent and earlier
+models. Each provider account must have access to the chosen model.
+Adding a catalogue entry leaves your saved route as it was.
 
-In your application, call `payout-review` where you prepare the review.
-For example, pass a payment summary and ask for a list of discrepancies to
-show the reviewer. The SDK receives the model’s reply. Your application can
-use it in its workflow and decide when to request the separately governed
-payout Action. These examples show the call shape with an authenticated
-Models client.
+## Call a model from the SDK
+
+Use the client you set up in [Integrate the SDK](/docs/build-your-app#connect-the-client).
+When you prepare a payout review, pass a payment summary or a prompt asking
+for discrepancies to check. The SDK returns the model’s reply for your
+workflow to use.
 
 <Tabs items={['Node.js', 'Go', 'Python']} groupId="sdk-language" persist>
 
 <Tab value="Node.js">
 
 ```ts
-const response = await models.invoke({
-  model: "payout-review",
-  input: reviewPrompt,
-});
+const response = await client.models.invoke("payout-review", reviewPrompt);
 ```
 
 </Tab>
@@ -57,10 +59,7 @@ const response = await models.invoke({
 <Tab value="Go">
 
 ```go
-response, err := models.Invoke(ctx, authrail.ModelRequest{
-    Model: "payout-review",
-    Input: reviewPrompt,
-})
+response, err := client.Models.Invoke(ctx, "payout-review", reviewPrompt)
 if err != nil {
     return err
 }
@@ -71,40 +70,51 @@ if err != nil {
 <Tab value="Python">
 
 ```python
-response = await models.invoke(
-    model="payout-review",
-    input=review_prompt,
-)
+response = await client.models.invoke("payout-review", review_prompt)
 ```
 
 </Tab>
 
 </Tabs>
 
-Use `models.Stream` in Go or `models.stream` in Node.js and Python with the
-same input and saved name to read the response incrementally.
+## Call a model from a connected assistant
+
+Once your [assistant is connected](/docs/mcp), grant its deployment access
+to the model under **Deployments with access**. Then ask your assistant to
+list the models it can use. Choose a name from the list and ask it to send
+the input and show the reply.
+
+> List the models I can use through AuthRail. Send this payout summary to
+> `payout-review` and show me the discrepancies it finds.
+
+An MCP client uses `authrail_list_available_models` to discover the names
+it can use. It calls `authrail_invoke_model` with the returned `name` and
+the text `input`. AuthRail checks the connection’s access again on each
+invocation. If a model is missing from the list, check that you granted
+the connected assistant’s deployment access in Models.
 
 ## Choose who routes the call
 
 | | AuthRail-hosted routing | Customer-owned routing |
 | --- | --- | --- |
 | Model selection | Change the saved configuration in AuthRail. | Change the configuration in your application or gateway. |
-| Provider credentials | Manage them on the AuthRail provider connection. | Keep them in your own environment. |
-| Application integration | Call the saved model through the AuthRail SDK or HTTP API. | Call your router or provider directly. |
+| Provider credentials | Manage them on each saved AuthRail model configuration. | Keep them in your own environment. |
+| Calling the model | Call the saved name from the SDK or a connected assistant. | Call your router or provider directly from your app. |
 | Usage and cost | AuthRail records the routed calls for Analytics. | Your application or gateway collects model usage. |
 
-Analytics records the application and model that handled each routed call,
-provider-reported token usage, latency, and estimated cost. Use the provider
-invoice for billed totals. Direct provider calls and an external assistant’s
-internal inference stay outside these totals.
+Analytics records the caller, provider, model, provider-reported token
+usage, latency, and estimated cost for each routed call. The estimate applies
+text list rates to reported usage. Use the provider invoice for billed
+totals. Direct provider calls and the assistant’s own model usage stay
+outside these totals.
 
 ## Read a response as it arrives
 
-Use streaming when your application can show or process response chunks
-as the model produces them. Pass the same saved name and input you would
-pass to the regular invocation. Stop and handle the error if the provider
-fails partway through. For example, if a payout review is cut off, show it
-as incomplete rather than treating the partial reply as the final review.
+Use `client.Models.Stream` in Go or `client.models.stream` in Node.js
+and Python to show or process text as it arrives. Pass the same saved
+name and input you would pass to `Invoke`. The final usage event marks
+the stream as complete. If the stream ends early, show the partial
+reply as an incomplete review.
 
 ## Change the model and check the result
 
@@ -115,11 +125,13 @@ compare the measured latency and reported token usage. Calls keep their
 original provider attribution even when the saved name points somewhere new.
 
 If a call fails after switching, check that the provider account can use the
-selected model and that the application still has access to the configuration.
-Each configuration points to one model, so a failure surfaces to the caller.
+selected model and that the caller still has access. AuthRail returns the
+failure for the selected model to the caller.
 
 ## Authorize the resulting business Action
 
-Your application owns its prompts, workflow and tool handling. For a payout, your app can use a model response during preparation, then pass the actual payout request through your [Action integration](/docs/build-your-app). In Go, `authrail.Enforce` checks the request before your payment function runs and supports [human approval](/docs/approvals) when required.
-
-[MCP](/docs/mcp) helps assistants work with AuthRail and helps developers integrate their business tools. Applications invoke configured models through the SDK or HTTP API.
+Your application or assistant can use the model’s reply to prepare a
+payout. When it’s ready to send the payment, it requests the separate payout
+Action. The [SDK integration](/docs/build-your-app) or
+[hosted Action](/docs/hosted-actions) checks the payment request and asks for
+[human approval](/docs/approvals) when the rules require it.

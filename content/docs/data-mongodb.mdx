@@ -1,0 +1,37 @@
+---
+title: "Read from MongoDB"
+description: "Use a read-only MongoDB account to retrieve a field from a matching document."
+icon: StackIcon
+---
+
+Use MongoDB to look up a document using an identifier the Action already
+supplies. For example, a payment review Action can use its `supplierId` to
+read the applicable payment limit from the supplier's document.
+
+## Set up access
+
+Use a public MongoDB hostname on port 27017 with verified TLS. Create a
+dedicated user with the built-in `read` role on the selected database. A
+separate database with only the required data can help keep that grant narrow.
+
+In the [Data Rail](/docs/facts), select **Database → MongoDB** and enter the
+direct connection URL. For example,
+`mongodb://read_user:password@db.example.com:27017/finance`. If the user
+authenticates against a different database, append `?authSource=admin`
+with its actual authentication database. AuthRail connects to one configured
+host. Use a direct MongoDB address with a matching certificate.
+
+## Select the document and field
+
+Set **Collection** to `suppliers` and **Lookup field** to `supplierId`.
+Choose **Text** if the stored identifier is a string. If the Action supplies
+the hexadecimal text of a MongoDB `ObjectId`, select **ObjectId** and set
+the lookup field to `_id`.
+
+For **Returned field**, enter a field such as `limits.payment` and choose
+the type stored in the document. AuthRail constructs a bounded lookup from
+the selected field and projects the single value. Use a unique identifier.
+An ambiguous match or a value with the wrong type cannot be used by a rule.
+
+Check the source against a known identifier and confirm the
+unavailable-information outcome with a missing identifier before publishing.

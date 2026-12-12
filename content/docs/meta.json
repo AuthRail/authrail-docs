@@ -22,6 +22,8 @@
     "facts",
     "data-api",
     "data-postgres",
+    "data-mysql",
+    "data-mongodb",
     "data-mcp",
     "---Build with AuthRail---",
     "build-your-app",

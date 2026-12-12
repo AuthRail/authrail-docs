@@ -19,7 +19,7 @@ three things before creating the Rail:
 | What you need | Supplier payment example |
 | --- | --- |
 | An input on the reviewed Action that identifies the record | `supplierId` on **Send supplier payment** |
-| A source that owns the answer | The finance API, a PostgreSQL database, or an MCP tool |
+| A source that owns the answer | The finance API, a PostgreSQL, MySQL, or MongoDB database, or an MCP tool |
 | The field the source returns and the type the rule expects | A numeric `paymentLimit`, shown in the rule as **Supplier payment limit** |
 
 The payment amount comes from the request. The limit comes from your source.
@@ -32,7 +32,8 @@ minor units, configure your comparison so both values use minor units.
    reviewed Actions that need the information.
 2. For each Action, choose an existing reviewed source or define a new one.
    Use the setup guide for your source: [API](/docs/data-api),
-   [PostgreSQL](/docs/data-postgres), or [MCP](/docs/data-mcp).
+   [PostgreSQL](/docs/data-postgres), [MySQL](/docs/data-mysql),
+   [MongoDB](/docs/data-mongodb), or [MCP](/docs/data-mcp).
 3. Choose the Action input that identifies the record. Give the information a
    name you will recognise in the rule editor, then set its returned field
    and type.
@@ -73,3 +74,11 @@ Choose **Require approval** if an eligible person can review without the
 value, and make sure the Action has approval enabled and reviewers
 assigned. A malformed or untrusted result is a separate problem and
 cannot use the unavailable-information approval path.
+
+
+## Replace an application reader
+
+If an existing Rail uses an application-function reader, create and check an
+API, database or MCP source that returns the same value. Update each Action’s
+binding, publish a new Rail version, and select it for the deployment before
+upgrading the SDK. Previous source and Rail versions remain in history.

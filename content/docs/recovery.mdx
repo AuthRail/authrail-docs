@@ -40,6 +40,34 @@ This process is called **reconciliation**. It updates the original attempt
 rather than performing the payment again. A timeout, HTTP error or recollection
 from a chat does not establish that no payment happened.
 
+## Check the receipt from application code
+
+After a restart, reload the original execution context from your application’s
+protected task storage. With that context, read the retained receipt using
+`client.executionStatus(recovery)` in Node.js,
+`client.ExecutionStatus(ctx, recovery)` in Go, or
+`await client.execution_status(recovery)` in Python.
+
+The response includes the Action state, whether the requested attempt remains
+the current one, and the last receipt for that exact attempt. Use
+`lastReceipt` when inspecting an older attempt. A missing receipt is an
+incomplete record. Query the provider under the original idempotency key
+before drawing conclusions about the effect. Fetch an application-owned
+result from your own authorized result store.
+
+To make the checked result available after an application restart, save it
+before returning it to the caller. Pass `releasedResultCheckpoint` in Node.js,
+use `WithReleasedResultCheckpoint` on the Go client, or pass
+`released_result_checkpoint` in Python. The SDK calls the checkpoint after
+the result check allows release. Store the result under the exact Action
+and attempt IDs and check your application’s current access when serving
+it. If saving fails, check the original attempt and result store before
+deciding how to recover the response.
+
+For a hosted request through MCP, use `authrail_get_business_request` with
+the original request ID. It returns the saved status and any result AuthRail
+has authorized for release. Apply the request’s next step to that same ID.
+
 ## Save recovery information before calling the provider
 
 The SDK gives the Enforce callback an execution context identifying its attempt

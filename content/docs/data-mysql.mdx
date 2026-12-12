@@ -1,0 +1,36 @@
+---
+title: "Read from MySQL"
+description: "Use a read-only MySQL account to look up a record for an Action."
+icon: StackIcon
+---
+
+Use MySQL when the information your rules need lives in a database table
+or view. For example, submitting a supplier payment might require the limit
+recorded for that supplier.
+
+## Set up access
+
+Use a public MySQL hostname on port 3306 with a TLS certificate for that
+hostname. Create a dedicated user with SELECT on the required table or view.
+Give it access only to the data needed for the rule. AuthRail checks the
+account's grants and opens a read-only transaction for the lookup.
+
+In the [Data Rail](/docs/facts), select **Database → MySQL** and enter the
+connection URL. Use a URL such as
+`mysql://read_user:password@db.example.com:3306/finance` with your actual
+hostname, database and credentials. AuthRail encrypts the URL when you save it.
+
+## Select the record and value
+
+Set **Table** to `supplier_limits` and **Lookup column** to `supplier_id`.
+Under **Find the record using**, choose the Action's `supplierId` input.
+For **Returned field**, enter `payment_limit` and choose **Number**.
+
+AuthRail builds the read from those settings and binds the Action's identifier
+as a value. Use a unique lookup column so AuthRail can distinguish a matching
+record from ambiguous data. If there are multiple matches, the source cannot
+supply a trusted value to the rule.
+
+Use **Check connection** with an identifier you can verify. Check the
+configured unavailable-information outcome with a missing identifier. Review
+the exact source before using it in a published Rail.

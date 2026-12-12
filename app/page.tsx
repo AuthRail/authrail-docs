@@ -15,7 +15,7 @@ export default function HomePage() {
       <header className="landing-nav">
         <Link href="/" className="landing-brand" aria-label="AuthRail home"><Brand /></Link>
         <nav aria-label="Main navigation">
-          <a className="landing-github" aria-label="AuthRail documentation on GitHub" href={AUTHRAIL.repositories.docs}><GithubLogoIcon size={19} aria-hidden="true" /><span>GitHub</span></a>
+          <a className="landing-github" aria-label="AuthRail organisation on GitHub" href="https://github.com/AuthRail"><GithubLogoIcon size={19} aria-hidden="true" /><span>GitHub</span></a>
           <Link className="landing-get-started" href="/docs">Get started</Link>
         </nav>
       </header>

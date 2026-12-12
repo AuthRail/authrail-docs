@@ -24,10 +24,10 @@ check a function and inspect its decisions.
 The sidecar runs separately beside your application. Download its executable
 and checksums from the
 <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>version {AUTHRAIL.releases.sidecarVersion} release</a>,
-then follow [Docker](/docs/docker) or [native setup](/docs/native). The
-[compatibility reference](/docs/compatibility) explains which capabilities are
-included in the published versions. Its advanced release details help with
-upgrades and support.
+and use that release’s setup instructions. For the current source build,
+follow [container setup](/docs/docker) or [native setup](/docs/native).
+Use [Compatibility](/docs/compatibility) to check which setup path and
+Rail capabilities apply to your build.
 
 ## Repositories and guides
 
@@ -40,10 +40,9 @@ upgrades and support.
 | <a href={AUTHRAIL.repositories.mcp}>AuthRail MCP</a> | Delegated management tools and customer-side protected connector source. |
 | <a href={AUTHRAIL.repositories.docs}>Documentation</a> | This website's guides and source. |
 
-The application in the [video walkthrough](/docs/application-example) is a local
-reference application for people with repository access. It has no hosted
-version, and its example provider bindings do not make every provider operation
-available through the public SDKs.
+The [video walkthrough](/docs/application-example) uses a local reference
+application. To repeat the core workflow with your own tools, use one of
+the integration guides below.
 
 ## Integration references
 
@@ -61,6 +60,14 @@ installation and operation.
 <a href={AUTHRAIL.references.openappa}>OpenAPPA</a> is an external reference for
 tool-call and tool-result interception patterns. AuthRail has its own SDKs,
 Rails, approvals and recovery contracts, which are described in these guides.
+
+## Find the guide for your setup
+
+If you run a function in your own service, start with
+[Run an Action from your application](/docs/getting-started). For a connected
+assistant, follow [Run an Action from an assistant](/docs/hosted-actions).
+Use [Compatibility](/docs/compatibility) when choosing packages for an
+existing sidecar installation.
 
 ## Reporting a problem
 

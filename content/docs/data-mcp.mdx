@@ -1,27 +1,51 @@
 ---
 title: "Read from an MCP tool"
-description: "Use a reviewed read tool to obtain a typed fact for an Action."
+description: "Use a reviewed tool on an MCP server to supply information for a decision."
 icon: PlugsConnectedIcon
 ---
 
-Use an MCP reader when a fact already comes from a tool on your own MCP
-server. In a [Data Rail](/docs/facts), select the Action and create a source
-of type **MCP**.
+Suppose your finance team exposes a `read_supplier_limit` tool on its MCP
+server. Use that tool as a Data Rail source when a rule needs a payment limit.
+AuthRail calls the reviewed tool with the supplier ID from the Action and
+reads the configured field from the result.
 
-1. Configure the HTTPS server address and, if needed, a restricted bearer
-   credential. Select the reviewed read tool.
-2. Map the reviewed Action input to the tool input. For example, send the
-   Action’s supplier identifier in the tool’s `supplierId` field.
-3. Name the fact and map its returned field and type. Check the source and
-   review the configuration before publishing.
+This connection goes from AuthRail to your data tool.
+[Connect an assistant](/docs/mcp) covers the separate connection from an
+assistant to AuthRail.
 
-This source connects AuthRail to your data tool. [Connect an assistant](/docs/mcp)
-covers the separate connection an assistant makes to AuthRail. ## Check the tool result
+## Map the Action to the tool
 
-Try a known supplier ID and confirm that the tool returns the field and type
-you mapped. For example, if the tool returns `{"paymentLimit":5000}`, select
-`paymentLimit` and a numeric type. If the server’s tool changes, check the
-current input and result schema before relying on it again.
+1. In the [Data Rail](/docs/facts), select the Action and define an **MCP**
+   source. Configure the server’s HTTPS address and a bearer credential if
+   it needs one.
+2. Select the reviewed read tool. If the tool expects `supplierId`, map the
+   Action’s reviewed supplier identifier to that input.
+3. Choose the returned field and its type. Name the value **Supplier payment
+   limit** if that is how reviewers should see it in their rules.
 
-Review what the remote tool actually does and give it read-only access. AuthRail checks
-the tool’s reviewed schema and read-only annotation.
+For example, the tool can accept and return these values:
+
+```json
+{"supplierId":"supplier_123"}
+```
+
+```json
+{"paymentLimit":5000}
+```
+
+Set the returned field to `paymentLimit` and the type to number. Review what
+the remote tool does and give it read-only access. AuthRail checks the reviewed
+schema and read-only annotation.
+
+## Check the tool before applying the rule
+
+Try a known supplier and compare the value with the record in the source
+system. Check the actual result field the tool returns. For example, if
+the result contains the limit inside another object, choose the
+corresponding field path in the source settings.
+
+If the check fails before the tool runs, verify the server address, its
+credential, and the reviewed tool. If the server changes the tool
+contract, review its new input and result schema before relying on it
+again. After a successful check, publish the Rail and test the Policy
+Rail or Action that uses the value.

@@ -1,11 +1,13 @@
 ---
 title: "Author with AI"
 description: "Use saved conversations to prepare Policies, Actions, and Policy Rail rules."
-icon: FileTextIcon
+icon: ChatsCircleIcon
 ---
 
-Use authoring when you want to describe your intent and review a structured
-proposal. Open the authoring session from the item you are preparing.
+An authoring session is a saved conversation you can use to draft a Policy,
+describe an Action, or write the rules for a Policy Rail. Tell AuthRail
+what you want in your own words. It can ask about missing details and
+prepare a proposal for you to review.
 
 | Item | Start here | Review before applying |
 | --- | --- | --- |
@@ -15,10 +17,16 @@ proposal. Open the authoring session from the item you are preparing.
 
 ## Work through a proposal
 
-For example, ask for a rule that requires approval when a supplier payment
-exceeds a limit. Identify where the limit comes from and which reviewed
-Action should use it. Answer questions about ambiguous requirements and
-inspect the resulting conditions and outcomes.
+For a Policy Rail, open **Discuss with AI** on the draft for the reviewed
+Action. Describe a rule with enough context to check the result:
+
+> On Send supplier payment, require approval when the requested amount
+> exceeds the limit from our Supplier payment limit Data Rail. Use the
+> same currency and units for both values. Block amounts of zero or less.
+
+Check the proposal against the Action’s fields, the Data Rail, and the
+people responsible for approvals. Answer any questions about cases the
+proposal can’t resolve.
 
 If a proposed payment rule treats a missing limit as zero, correct it in the
 session. Specify how an unavailable limit should be handled and which Data
@@ -29,4 +37,6 @@ Rail provides it, then check the revised rule for the selected Action.
 Applying a proposal updates the draft or creates a draft Action. Review
 and publish through the normal [Action](/docs/actions), [Policy](/docs/policies-controls),
 or [Rail](/docs/rails) flow. A saved conversation retains its history. As it
-grows, saved summaries keep earlier decisions available for later replies.
+grows, saved summaries carry earlier decisions into later replies. If you
+complete a session without applying its proposal, the existing draft stays
+as it was.

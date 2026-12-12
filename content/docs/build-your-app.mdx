@@ -10,6 +10,11 @@ what the agent can see afterward. The SDK calls the sidecar for those checks,
 then runs the invoice reader in your application. You keep the reader’s
 connection and credentials where they already belong.
 
+If you’re using a coding agent to write the integration, give it
+[AuthRail MCP](/docs/mcp#give-your-coding-agent-authrail-mcp) so it can look up
+SDK guidance and the reviewed Action. If the app itself should request
+AuthRail-hosted tools, see [Integrate with MCP](/docs/integrate-mcp).
+
 ## Connect the client
 
 Install the SDK for your language. Use the reviewed Action version from
@@ -208,6 +213,14 @@ handler. `invoice_service` is your application's existing reader.
 </Tab>
 
 </Tabs>
+
+## Use the checked values
+
+Pass the inputs supplied by the wrapper to your function. If a Guard changed
+a field before the call, using an earlier copy of the input would skip that
+change. Return the result from the wrapper for the same reason. A Guard
+may have removed information or withheld the result after the function ran.
+That is different from a call blocked before the function started.
 
 ## Handle the decision
 

@@ -1,0 +1,78 @@
+---
+title: "Policy Rails"
+description: "Set when an Action can run, when to block it, and when to ask for approval."
+icon: ShieldCheckIcon
+---
+
+A Policy Rail turns a rule into a decision for a reviewed Action. A rule
+contains the conditions to check and the outcome to apply when they match.
+Write it directly from your business requirements or base it on a published
+[Policy](/docs/policies-controls).
+
+## Create a rule that requires review
+
+Suppose your sales team lets an agent create small estimates, asks a reviewer
+to approve larger ones and only permits USD estimates in this application.
+Set the approval threshold for your actual business process. The
+example uses 250 USD. Start with the reviewed estimate Action. If your
+team already has a written Policy that covers it, select its published
+version when you create the Rail.
+
+### 1. Select the Actions and rule source
+
+In AuthRail, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
+
+### 2. Write the rules
+
+Under **Build rules yourself**, add a rule for the Action. Choose **When** it matches and **Then** whether to allow, block, or require approval. Add a reason that explains the business decision. For an estimate Action with numeric `amount` and text `currency`, your rules could be:
+
+| When | Then |
+| --- | --- |
+| Currency is other than USD, or amount is zero or less. | Block the Action. |
+| Currency is USD and amount is greater than zero and at most 250. | Allow the Action. |
+| Currency is USD and amount is greater than 250. | Require approval. |
+
+Use the reviewed fields and their types. For rules with several conditions, choose whether all or any must match. You can compare a field with a fixed value or with another compatible field. To use information from another system, connect a published [Data Rail](/docs/facts) for that Action.
+
+Use **Discuss with AI** to work in a saved authoring session. Review a proposal against the Action and, if selected, the published Policy. Applying the proposal updates the draft. You can complete a session without applying it. The full conversation stays with the session, and saved summaries carry earlier context into later replies.
+
+If deterministic checks need help interpreting request text, enable
+**Contextual AI** on the Policy Rail for an Action with approval enabled and
+approvers configured. It uses the saved rules and reviewed request inputs.
+If it remains uncertain, the request goes to the Action's approvers.
+
+### 3. Review and publish
+
+Review each Action’s rules. If any outcome requires approval, set up its
+[approvers](/docs/approvals). Publish the reviewed Rail version and select it
+on the deployment.
+
+Try safe requests at the boundary. In this example, 250 USD matches the allow
+rule and 251 USD requires approval. An amount of zero should match the block
+rule. Open the corresponding [Activities](/docs/records) to check which rule
+matched. If you use [Observe](/docs/modes), those decisions show what Enforce
+would do while the application continues to perform the operation.
+
+## Check several rules together
+
+Use **any condition** for the block rule: an unsupported currency or a
+nonpositive amount is enough to stop the request. Use **all conditions**
+for allow and approval: specify the currency and the amount range together.
+
+| Request | Expected decision |
+| --- | --- |
+| 250 USD | Allow. |
+| 251 USD | Require approval. |
+| 100 EUR | Block because the currency is unsupported. |
+| 0 USD | Block because the amount is invalid. |
+
+Write a reason that identifies the business requirement, such as “Estimates
+in this deployment must use USD.” In Activities, check that the matched
+conditions explain the decision for each request.
+
+## Use information from another system
+
+Attach a published [Data Rail](/docs/facts) for the same Action when a rule
+needs a supplier limit, account status, or another value from a source.
+A payment rule can compare the request’s amount with the returned limit.
+Check how the Data Rail handles a missing value before using it in the rule.

@@ -1,17 +1,31 @@
 ---
 title: "Read from PostgreSQL"
-description: "Read a typed field from PostgreSQL using a dedicated read-only user."
+description: "Connect a read-only PostgreSQL account and select the value your rule needs."
 icon: StackIcon
 ---
 
-In a [Data Rail](/docs/facts), choose **Database → PostgreSQL**. Configure
-a public PostgreSQL address on port 5432 with TLS. Use a dedicated read-only
-user with access only to the required data. Where needed, limit access further
-with database permissions and row-level security. Enter the connection
-credential in the source setup.
+Use PostgreSQL when the information your rule needs already lives in a
+database. For this example, the Action supplies `supplierId` and the
+database supplies that supplier’s payment limit.
 
-Bind a reviewed string input from the Action to the record parameter. For a
-supplier payment, use its supplier identifier and a query such as:
+## Prepare database access
+
+Use a PostgreSQL server reachable at a public address on port 5432 with
+a valid TLS certificate. Create a dedicated read-only user for AuthRail.
+Limit that user to the rows and columns the source should read. For
+example, grant it access to a view that exposes only supplier identifiers
+and payment limits. If you use row-level security, include only the
+records the source needs.
+
+The account needs to pass AuthRail’s read-only checks. A role that can
+bypass row-level security, create databases or roles, or write to
+application tables is not suitable. Enter the connection credential in
+the source setup.
+
+## Write the lookup
+
+In the [Data Rail](/docs/facts), select **Database → PostgreSQL**. Map the
+reviewed Action’s text input `supplierId` to the query’s `$1` parameter.
 
 ```sql
 SELECT payment_limit
@@ -19,16 +33,23 @@ FROM supplier_limits
 WHERE supplier_id = $1
 ```
 
-Map `payment_limit` to a numeric fact. Check the source with an authorised
-record, review the exact source configuration, then save and publish the
-Rail. AuthRail binds the identifier as a parameter, runs the query in a
-read-only transaction, and limits duration and returned data. Design the
-query to return at most one matching row.
+Map `payment_limit` to a numeric value named **Supplier payment limit**.
+The query should identify at most one record. Use a unique supplier ID
+or the view’s equivalent unique key. A query that happens to return the
+first row can hide duplicate records, so check why multiple rows match.
 
-## Check the record and the role
+AuthRail binds the ID separately from the query and runs the read inside
+a read-only transaction. It also applies the configured timeout and
+limits a returned record to 32 KB. Select the value the rule needs
+rather than returning a whole supplier record.
 
-Choose a supplier you know exists and check the returned value and type.
-Then try an authorised identifier with no matching row and confirm the Rule’s
-unavailable-information outcome. If checks fail for records that should be
-readable, confirm the dedicated user can read the selected columns and that
-its row-level permissions include the records intended for this source.
+## Check the source with two records
+
+Use a supplier you know exists and verify the value and type. Then try
+an identifier with no matching row and confirm the unavailable-information
+outcome you selected. If a known record cannot be read, separate connection and query problems.
+For a connection failure, check the public address, port, and TLS hostname.
+For a query failure, connect with the dedicated role and verify that it
+can read the selected columns and see the intended row. If multiple rows
+match, fix the record key before publishing. Review the source and publish
+the Rail once the checks match your expectations.

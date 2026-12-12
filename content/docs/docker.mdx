@@ -39,12 +39,23 @@ Check that the container can read its mounted credentials and public key,
 and that the deployment has an active Rail selection. Keep the named state
 volume when recreating the container.
 
+## Preserve the sidecar’s state
+
+Keep the same named volume when you restart or replace the sidecar
+container. The state is used for the signed configuration and retained
+reporting work. When you update the image, check that the replacement
+can read the existing configuration and state before you put the
+protected application back into service.
+
 ## Connect your application container
 
-The sidecar’s decision listener binds to loopback. The Compose example shares
-that network namespace with the protected application. Use
-`network_mode: service:sidecar` on the application service and call
-`http://127.0.0.1:7078` from its SDK. Keep the sidecar listener private.
+The sidecar’s decision listener binds to loopback. In Compose, add
+`network_mode: service:sidecar` to the protected application service
+so its SDK can reach `http://127.0.0.1:7078`. A separate container’s
+loopback address points to that container itself. If the SDK gets
+connection refused while the sidecar is healthy, check that the
+application shares the sidecar’s network namespace. Keep the listener
+private to the executor.
 
 For another container platform, supply the same HTTPS control plane address,
 credential and key mounts, private loopback access, and persistent state.

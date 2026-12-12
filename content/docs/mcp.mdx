@@ -4,10 +4,19 @@ description: "Link an MCP-capable assistant to AuthRail and grant the access it 
 icon: PlugsConnectedIcon
 ---
 
-MCP, the Model Context Protocol, lets an assistant discover and call tools
-provided by a service. AuthRail exposes tools for working with the workspace,
-including preparing rules, finding SDK guidance, inspecting records, and
-requesting reviewed business operations when authorised.
+Add AuthRail MCP to an assistant you already use, such as ChatGPT or
+Claude, or give it to the coding agent helping you build your application.
+Both can ask AuthRail for information and use the tools you grant them.
+What you grant depends on the job.
+
+| Who needs MCP | What you give them |
+| --- | --- |
+| An assistant you use for everyday work | Connect AuthRail to the assistant. Let it inspect the workspace or request reviewed business Actions, depending on its access. |
+| A coding agent building your app | Connect AuthRail to the coding agent. Give it the integration guidance and workspace tools it needs to help wire up your application. |
+| The agent inside an app you are building | [Connect your application as an MCP client](/docs/integrate-mcp) if the running agent needs to discover or request AuthRail tools. |
+
+MCP stands for Model Context Protocol. An MCP client uses it to discover
+the tools a server offers and call the ones it has permission to use.
 
 ## Connect and choose access
 
@@ -31,13 +40,21 @@ one. If the workspace is correct but a tool is missing, check the consent
 and whether the tool is reviewed for the deployment in question. Provider
 access and assistant consent each have to cover the operation.
 
-## Use AuthRail while building an application
+## Give your coding agent AuthRail MCP
 
-Ask the assistant for **AuthRail SDK integration guidance** for Node.js, Go
-or Python. With your development tools and permission, it can help add the
-wrapper around the real function. The application still needs to supply its
-authenticated caller and resource and run its own sidecar where required.
-See [Integrate the SDK](/docs/build-your-app).
+Connect AuthRail to your coding agent using the same server URL and OAuth
+flow. Grant the workspace access it needs for the integration. Then ask it
+to find the right SDK guidance and inspect the Action you want to connect.
+
+> Use AuthRail MCP to find the Go SDK integration guidance. Find our reviewed
+> Read invoice Action and show how to wrap the existing invoice handler.
+> Use the caller and invoice lookup already in the application.
+
+The coding agent can use that guidance with its own access to your
+repository. The finished application still needs its own integration.
+Wrap a function you run with the [SDK](/docs/build-your-app), or
+[connect the app as an MCP client](/docs/integrate-mcp) so the agent inside
+it can request reviewed tools at runtime.
 
 ## Review, change, or revoke access
 

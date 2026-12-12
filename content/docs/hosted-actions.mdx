@@ -19,12 +19,11 @@ a payment or changing provider data.
    read, and block other identifiers. Review and publish the Rail.
 4. In that Agent’s **Deployments → Configure**, select the published Rails
    and set up **Assistant execution**. Check that the deployment is ready.
-5. Ask the assistant to find the reviewed invoice tool and read the permitted
-   invoice. Open **Activities** and follow the execution’s decision and result.
-
-Connecting the assistant grants workspace access within its consent. Reviewing
-the provider operation makes it discoverable to authorised callers. Runtime
-still checks the individual request before executing it.
+Before you make the call, check the three places that affect it: the
+assistant’s granted access, the provider account’s reviewed tool, and the
+Rail versions selected for the deployment. The assistant can discover a
+reviewed tool and still get a block decision when it submits an invoice
+outside the allowed set.
 
 ## Ask the assistant to read the invoice
 
@@ -48,6 +47,15 @@ the values and decide there. The assistant can check the original request and
 continue it when AuthRail permits. Use the original request when checking status
 after a disconnect or an uncertain response. See [Approvals](/docs/approvals)
 and [Execution and recovery](/docs/recovery).
+
+## Diagnose a missing result
+
+| What you see | What to check |
+| --- | --- |
+| The assistant can’t find the read tool | Verify the account, tool review, deployment access, and assistant consent. |
+| The tool was found, but the request was blocked | Open the call decision and read the reason for that invoice. |
+| The request is still executing | Check the status of the original request. |
+| The read ran but the reply was withheld | Open the result decision. It can show why the data couldn’t be returned to the assistant. |
 
 ## How AuthRail sends the request
 

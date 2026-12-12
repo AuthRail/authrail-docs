@@ -1,39 +1,80 @@
 ---
 title: "Policies"
-description: "Write, review, and publish organisational rules for agents."
+description: "Write the rules your organisation wants agents to follow and publish versions your team can use."
 icon: ShieldCheckIcon
 ---
 
-A Policy sets out how your organisation expects people and agents to work.
-Use it to record what is permitted, who can make exceptions, and when a
-decision needs review. For instance, a payments Policy might include:
+A Policy is a written rule or set of rules that guides how your organisation
+works. It can say which operations agents may request, what information
+they may use, and which decisions a person must review.
+
+For example, the organisation’s **Supplier payments** Policy could say:
 
 > The finance agent may request supplier payments. A finance approver must
-> review a payment if the amount exceeds the supplier’s approved limit.
-> Block a payment if the amount is zero or less.
+> review any payment above the supplier’s approved limit. Block payments
+> whose amounts are zero or less.
 
-## Write and publish the Policy
+The written Policy gives the team a common rule. A [Policy Rail](/docs/policy-rails)
+applies specific conditions and outcomes from that rule when an Action runs.
 
-1. In AuthRail, open **Policies → Create policy**. Give it a clear name,
-   such as **Supplier payments**, and write the rule in a section a reviewer
-   can find. You can start in the editor, use the Library, or work in a
-   saved [authoring session](/docs/authoring).
-2. Check that the draft identifies the work, the limit, and who is
-   responsible for approvals. Resolve any ambiguity about currency or how
-   to find the supplier’s limit.
-3. Review and publish the version with the appropriate authority. Keep the
-   version you want to use when configuring the rule.
+## Choose a starting point
 
-## Apply the Policy to an Action
+Open **Policies → Create policy** to write a new Policy from your own
+requirements. If you already know the rule, start in the editor. Put the
+operative rule in a named section so reviewers and anyone building a Rail
+can find the relevant text.
 
-Create a [Policy Rail](/docs/rails) for **Send supplier payment** and choose
-the published Policy. Add a condition that compares the payment amount with
-the limit from a [Data Rail](/docs/facts). Set the outcome to **Require
-approval** when the payment exceeds the limit and add a separate rule that
-blocks amounts of zero or less.
+Use the **Policy Library** when an existing template gives you a useful
+starting point. Open the template and read its scope, then choose **Add to
+Policies** to bring it into your organisation. Adapt the copy before
+publishing. For a payment policy, replace sample roles, limits, and
+exceptions with your own. Library changes and your organisation’s
+published versions have separate lifecycles.
 
-If the organisation changes the rule, publish the updated Policy and review
-the affected Rail. Select the new Policy version where it applies, publish
-the updated Rail, and update the deployment’s selection. A Policy Rail can
-also use standalone business requirements when a published Policy isn’t
-needed.
+Use an [authoring session](/docs/authoring) if you want to explain the
+requirements in your own words and work through a draft. Check the
+proposal for rules it may have added and for questions it left unresolved.
+
+## Review and publish a version
+
+Before publishing, have the appropriate person check who and what the rule
+covers. For supplier payments, answer these questions in the Policy: who
+can request payment, how the supplier limit is determined, who reviews
+exceptions, and how currency or invalid amounts are handled.
+
+Read the draft from the reviewer’s perspective: could they identify the
+supplier limit and know whether an exception needs approval? Once the
+wording is ready, complete the review and publish the version. Select
+that version when a Rail should use the Policy as its source.
+
+## Review policy conflicts
+
+Open **Policies → Findings** to review possible conflicts between written
+policies. Open a pending finding and read the explanation and the two
+linked policy versions. Compare what each policy says and who or what it
+covers. Different rules can both be correct if they apply to different
+teams, operations, or circumstances.
+
+For example, one policy might allow supplier payments up to £1,000
+without review, while another requires approval for every supplier
+payment. If both apply to the same payments, confirm the conflict.
+If the second policy only applies to new suppliers, check whether that
+scope explains the difference. If it does, dismiss the finding and
+record the reason.
+
+Confirming a finding records your review. To resolve a real conflict,
+agree which rule should apply and update the relevant Policy. Review
+and publish the corrected version, then check any Policy Rails that use
+the older version and update the affected deployments.
+
+## Apply the Policy and handle a change
+
+In a Policy Rail for **Send supplier payment**, compare the requested
+amount with the supplier limit supplied by a [Data Rail](/docs/facts).
+Require approval above the limit and block amounts of zero or less. Read
+the conditions back against the published rule before using them.
+
+When the rule changes, publish the updated Policy, review the affected
+Rail against that version, and select the updated published Rail on the
+deployment. Existing deployments keep the versions they selected until
+you update their configuration.

@@ -4,7 +4,10 @@ description: "Install the Python SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Install the core Runtime adapter in your application:
+Use the Python SDK in the async application that calls your service.
+For example, an async invoice handler can look up the caller’s invoice,
+then use the SDK to check access and return the result. Install the SDK
+in the same environment as that handler:
 
 ```sh
 python -m pip install authrail==0.1.1
@@ -20,6 +23,11 @@ requests that need continuation.
 published adapter supports. For model calls, use the Python tab in
 [Models and routing](/docs/models#call-a-configured-model).
 
+For a first check, use a local invoice reader behind an async callback.
+The Python tab shows where to await the checked call and where to return
+its result. Keep the client and provider connection in the process that
+runs that callback.
+
 ## Use the async client in your application
 
 Create the async client in the application process and close it during
@@ -27,6 +35,9 @@ shutdown. Await the Enforce call inside your async handler. Pass the
 application’s authenticated caller and resolved resource, then return the
 checked result.
 
-If a request waits for approval, save the continuation with the application
-task. The Python tab in [Approvals](/docs/approvals) shows how to load it and
-resume with the original callback.
+In an async service, reuse the client for requests in its application
+lifecycle. For a short script, close it with `await client.aclose()`
+in a `finally` block. If an `EnforceBlockedError` includes an approval
+continuation, save it with the application task. The Python tab in
+[Approvals](/docs/approvals#save-the-checked-call-then-resume-it) shows
+how to resume with the original callback.

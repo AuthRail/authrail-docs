@@ -4,7 +4,13 @@ description: "Install the Go SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Install the core Runtime adapter in your application:
+Use the Go SDK in the service that owns the protected handler. For
+example, your HTTP handler can identify the employee from its request
+context and look up the invoice before it calls the wrapped reader.
+Create the SDK client when your service starts and share it across
+handlers that use that deployment.
+
+Install the core Runtime adapter in your Go module:
 
 ```sh
 go get github.com/AuthRail/authrail-sdk-go@v0.1.1
@@ -20,12 +26,20 @@ requests that need continuation.
 published adapter supports. For model calls, use the Go tab in
 [Models and routing](/docs/models#call-a-configured-model).
 
+Use the Go tab for the typed callback that calls your invoice service.
+The callback receives the checked input and an execution context. For a
+write, carry its provider idempotency key through to the service where
+the provider supports one.
+
 ## Use the SDK in an HTTP handler
 
 Set up the SDK client when your service starts. Pass the request’s
 `context.Context` to `authrail.Enforce` and pass the same context into your
 business callback. Read the result only after checking the returned error.
 
-A call that needs approval returns `ApprovalRequired`. Save its
-continuation with the original task before returning a pending status to
-your caller. The Go tab in [Approvals](/docs/approvals) shows how to resume it.
+Use `errors.As` to check whether an error is an `ApprovalRequired` or
+`EnforceBlockedError`. For approval, save the continuation with the
+original task before returning a pending status to your caller. For a
+block, check the phase before deciding how to report it. Use the Go tab
+in [Approvals](/docs/approvals#save-the-checked-call-then-resume-it) for
+the continuation code.

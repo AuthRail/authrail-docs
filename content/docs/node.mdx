@@ -4,7 +4,13 @@ description: "Install the Node.js SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Install the core Runtime adapter in your application:
+Use the Node.js SDK in the server process that calls your business
+service. It works in JavaScript and TypeScript projects. For example,
+put the SDK in the server route that calls your invoice reader. That
+route can get the authenticated employee and account from server code
+before it asks AuthRail for a decision.
+
+Install the core Runtime adapter in that project:
 
 ```sh
 npm install @authrail/sdk-node@0.1.1
@@ -20,6 +26,11 @@ requests that need continuation.
 published adapter supports. For model calls, use the Node.js tab in
 [Models and routing](/docs/models#call-a-configured-model).
 
+For a first check, run the invoice Action in a server-side test
+handler. In the Node.js tab, inspect the returned result and the call and
+result decisions. When you switch from the test reader to your real
+service, keep the invocation inside the callback passed to Enforce.
+
 ## Use the client in a request handler
 
 Create the client in the protected server process. Resolve the principal
@@ -27,6 +38,9 @@ from your authentication middleware and the invoice from your service
 before calling the shared SDK example. Keep the signing key and adapter
 token on the server.
 
-When the Enforce wrapper returns an approval continuation, save it with
-the task so another request or worker can resume it. Keep that state private
-and handle a blocked result separately from a blocked call.
+If the wrapper throws `EnforceBlockedError`, check its phase. A call
+block stopped the protected function before execution. A result block
+may follow a completed operation. If the error includes an
+`approvalContinuation`, save it privately with the task and use the
+[Node.js approval example](/docs/approvals#save-the-checked-call-then-resume-it)
+to resume it after review.

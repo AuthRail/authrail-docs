@@ -5,11 +5,11 @@ icon: PlugsConnectedIcon
 ---
 
 Start with a function in your application that accepts an `invoiceId` and
-returns the invoice’s ID and status. You can use an in-memory record such as
-`invoice_123` with status `open`. The function stays in your application. In this example, invoice
-`invoice_123` should return a status and invoice `invoice_456` should be
-blocked before the reader runs. Start in a test environment where both calls
-are safe to try.
+returns the invoice’s ID and status. Use two records in a test environment: `invoice_123` with status `open`
+and `invoice_456` with status `paid`. Both should exist so you can tell
+the difference between a blocked request and an invoice the application
+couldn’t find. The rule will allow the first read and block the second
+before the reader runs.
 
 ## Define the operation and its rule
 
@@ -17,8 +17,11 @@ are safe to try.
 2. Choose **Actions → Add action**. Create **Read invoice** with Action ID
    `invoice.read`, a text input `invoiceId`, and text results `invoiceId` and
    `status`. Review the definition and keep its reviewed version for the SDK.
-3. Create a [Policy Rail](/docs/rails) for **Read invoice**. Allow
-   `invoice_123` and block other invoice IDs for this example. Save and publish.
+3. Create a [Policy Rail](/docs/policy-rails) for **Read invoice**. Add
+   a rule for `invoiceId` equal to `invoice_123` with outcome **Allow**.
+   Add a rule for `invoiceId` not equal to `invoice_123` with outcome
+   **Block**. Use a reason such as “This deployment can read the sample
+   invoice only.” Save and publish.
 4. On the Agent’s application deployment, open **Configure**, select the
    published Rail and choose the mode. Observe is useful for seeing advisory
    decisions. Enforce gates the function and result. A deployment with the
@@ -46,13 +49,20 @@ than calling the invoice service directly.
 | `{"invoiceId":"invoice_123"}` | The reader returns the allowed invoice and its checked status. |
 | `{"invoiceId":"invoice_456"}` | The call is blocked and the reader is never invoked. |
 
+For the blocked request, put a temporary log inside your invoice reader
+or inspect its existing logs. That gives you a way to check whether it ran.
+For the allowed request, compare the checked reply with the invoice record
+you expected. Reuse the same setup for these two tests so the invoice ID
+is the change your Policy Rail is responding to.
+
 ## Check the decisions
 
-In Enforce, request `invoice_123` through the protected function and verify
-the returned result. Try a different identifier and confirm the function does
-not run. In Observe, inspect what would have been allowed or blocked while
-the function continues to run.
+Open **Activities** and locate the two executions. For the allowed invoice,
+check the call decision, the execution event, and the result. For the other
+invoice, check the block reason and confirm the application didn’t enter
+the reader. In Observe the reader may run for both inputs, so compare its
+execution with the advisory decision.
 
-Open **Activities**, locate the execution, and expand the related events. The
-call decision explains whether the request could run. The execution and result
-events show what the application reported and what could be returned.
+If the two requests produce the same unexpected decision, check the
+deployment’s selected Rail versions and the exact Action version you passed
+to the SDK before changing the invoice code.

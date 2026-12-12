@@ -12,10 +12,19 @@ latency, and estimated cost of the two models.
 
 ## Configure a model
 
-1. Connect a provider using credentials for your organisation's provider account.
-2. Choose a supported model from the catalogue and save a named configuration.
-3. Grant the application access to that configuration. Authenticate the application to AuthRail using its own credential.
-4. Call the configuration by name. AuthRail checks application access and routes the request to the selected model. If the provider call fails, AuthRail returns the error.
+1. Connect the provider account that should handle the requests. Use your
+   organisation’s credentials for that account.
+2. Choose one model and save the configuration under the name your application
+   will call, such as `payout-review`.
+3. Grant the application access to that configuration. The application
+   authenticates to AuthRail with its own credential.
+4. Call the saved name. AuthRail checks the application’s access, calls the
+   selected provider and model, and returns the response or provider-call
+   failure.
+
+If different applications need different models or access, give them
+separate configurations. Changing the model behind one name affects the
+applications using that name.
 
 The routing catalogue spans OpenAI, Anthropic (Claude), Google (Gemini),
 DeepSeek, xAI (Grok), Amazon Bedrock (including Meta Llama and Amazon Nova),
@@ -88,6 +97,14 @@ Analytics records the application and model that handled each routed call,
 provider-reported token usage, latency, and estimated cost. Use the provider
 invoice for billed totals. Direct provider calls and an external assistant’s
 internal inference stay outside these totals.
+
+## Read a response as it arrives
+
+Use streaming when your application can show or process response chunks
+as the model produces them. Pass the same saved name and input you would
+pass to the regular invocation. Stop and handle the error if the provider
+fails partway through. For example, if a payout review is cut off, show it
+as incomplete rather than treating the partial reply as the final review.
 
 ## Change the model and check the result
 

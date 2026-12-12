@@ -35,11 +35,18 @@ export AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE=/private/authrail/application-public.pe
 ./authrail-sidecar
 ```
 
-The process runs in the foreground. Check readiness on the host with
-`curl --fail http://127.0.0.1:7078/health`. A healthy process and a loaded
-bundle do not establish SDK coverage by themselves. Make a test call through
-the protected function and look for its decision in [Activities](/docs/records).
-Retain the private state directory when you restart.
+The process runs in the foreground. From another terminal on the host,
+run:
+
+```sh
+curl --fail http://127.0.0.1:7078/health
+```
+
+Check that the expected bundle is valid and that its mode matches your
+deployment. If the process responds but no bundle loads, confirm that
+the token belongs to the deployment where you selected the published
+Rails. Make a test call through the SDK and look for the decision in
+[Activities](/docs/records).
 
 ## Run it alongside your application
 

@@ -29,8 +29,10 @@ installation or an upgrade.
 | Async Python functions and scripts | [Python SDK](/docs/python), using Python 3.11 or newer. |
 | An agent running inside NVIDIA OpenShell | [OpenShell integration](/docs/openshell), with the protected application and SDK outside the sandbox. |
 
-Run the sidecar with [Docker](/docs/docker), the recommended setup, or use a
-[native binary](/docs/native). Both run the same local decision process.
+Choose [container setup](/docs/docker) when the protected application
+runs alongside a sidecar container. Use the [native setup](/docs/native)
+when you run the sidecar as a host process. Match the setup guide to
+the binary or image revision you actually install.
 
 ## Install the SDK and sidecar
 
@@ -129,6 +131,12 @@ A missing handler or unavailable required isolation cannot be treated as a
 passing Enforce check.
 
 </details>
+
+When moving to a new sidecar image, keep its state and record the image
+digest or build identity. Test the actual call and result path with the
+SDK version your application installs. Include an approval case if your
+deployment uses approval. A package version or successful startup alone
+cannot show that the selected Rail features work on that path.
 
 ## Release identities for upgrades and support
 

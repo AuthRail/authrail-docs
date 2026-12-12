@@ -4,7 +4,11 @@ description: "Learn how AuthRail governs what agents can do in your applications
 icon: BookOpenIcon
 ---
 
-Your finance agent can look up invoices and request supplier payments. It
+AuthRail is an authorization layer for AI agents and applications. It lets
+you define which operations an agent can request, apply rules to those
+requests, and see the decisions and results in Activities.
+
+For example, your finance agent can look up invoices and request supplier payments. It
 should be able to read an invoice it has access to, but a payment above the
 supplier’s limit needs a person’s approval. With AuthRail, you give the agent
 access to the operations it needs and apply a rule to the payment. When the
@@ -26,14 +30,15 @@ in the supplier payment example.
 ## Try it with an invoice read
 
 Start with a read so you can see a decision without changing a record or
-moving money. Choose the guide for where the function runs:
+moving money. Choose the guide for the way you use AuthRail:
 
 | If you have… | Follow this guide |
 | --- | --- |
 | An assistant that should use a business service connected to AuthRail | [Run an Action from an assistant](/docs/hosted-actions). Connect the assistant, review its access to an invoice tool, and make a request. |
 | An application with its own invoice function | [Run an Action from your application](/docs/getting-started). Set up the Action and rule, then call the function through the SDK. |
+| A coding agent helping you build the app | [Give your coding agent AuthRail MCP](/docs/mcp#give-your-coding-agent-authrail-mcp). It can look up the integration and help you add it to your code. |
 
-In either guide, finish in **Activities**. You’ll see the permission decision
+After your first Action runs, open **Activities**. You’ll see the permission decision
 and, if the operation ran, its execution and result events.
 
 ## Watch the walkthrough

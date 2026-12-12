@@ -4,13 +4,11 @@ description: "See how Agents, Actions, Connections, Policies, Rails and Runtime 
 icon: SquaresFourIcon
 ---
 
-Say a finance agent asks to send a supplier £1,200. The supplier’s payment
-limit is £1,000, so someone in Finance needs to approve it. The examples below
-follow the same payment from setup to the result you see in Activities.
+AuthRail brings the identity of an AI system, the operations it can request,
+and the rules for those operations into one place. The concepts below explain
+what you configure and how those settings affect a request.
 
-<Tabs items={['Agent', 'Connection', 'Action', 'Policy', 'Rails', 'Runtime']}>
-
-<Tab value="Agent">
+## Agent
 
 An **Agent** is the application or assistant requesting work. You might
 register your company’s payment application as **Finance assistant**, or link
@@ -20,9 +18,7 @@ settings for the connection that will run the work.
 
 [Register or link an agent](/docs/agents)
 
-</Tab>
-
-<Tab value="Connection">
+## Connection
 
 A **Connection** gives AuthRail access to an account, MCP server, or A2A
 agent. For a hosted payment, connect the payments account and review the
@@ -32,9 +28,7 @@ and use the SDK to check the call.
 
 [Connect a service](/docs/connections)
 
-</Tab>
-
-<Tab value="Action">
+## Action
 
 An **Action** defines an operation. **Send supplier payment** can accept a
 supplier ID, amount, and currency and return a provider reference. The
@@ -43,9 +37,7 @@ request supplies its own values to that same definition.
 
 [Define an Action](/docs/actions)
 
-</Tab>
-
-<Tab value="Policy">
+## Policy
 
 A **Policy** records your organisation’s rules for how work should be done.
 Your payments Policy could say that Finance must approve transfers above a
@@ -54,21 +46,18 @@ condition and outcome on a Policy Rail for the payment Action.
 
 [Write and publish a Policy](/docs/policies-controls)
 
-</Tab>
+## Rails
 
-<Tab value="Rails">
-
-**Rails** are the checks you apply to an Action. A **Data Rail** reads the
-£1,000 limit. A **Policy Rail** requires approval because £1,200 is above it.
+**Rails** are the checks you apply to an Action. A **Data Rail** reads information
+from a source. A **Policy Rail** uses the request and any facts it needs to
+decide whether to allow, block, or require approval.
 A **Guard Rail** can withhold a private field before the result returns to
 the agent. Publish the versions you reviewed, then select them on the
 deployment.
 
 [Set up Rails](/docs/rails)
 
-</Tab>
-
-<Tab value="Runtime">
+## Runtime
 
 **Runtime** checks the payment request against the Rails selected on the
 deployment. In **Enforce**, the payment waits for approval before it can
@@ -77,13 +66,19 @@ what the Rails would have decided.
 
 [Choose a Runtime mode](/docs/modes)
 
-</Tab>
+## Deployment
 
-</Tabs>
+A **deployment** is the configuration used for an Agent’s requests. It
+selects the published Rail versions and the connection that runs the
+work. This is where you check whether a deployment is using the rule you
+just published. An older deployment can keep its original rule while
+you review a new one in a test deployment.
 
-## What happened to the payment?
+[Configure a deployment](/docs/configuration)
 
-When the request needs approval, the reviewer sees the exact payment values
+## Requests, decisions, and outcomes
+
+When a request needs approval, the reviewer sees the exact values
 and can approve or reject it. If execution goes ahead, the payment provider
 can still accept the transfer, reject it, or fail to return a clear answer.
 Use [Activities](/docs/records) to follow the decision and the execution as

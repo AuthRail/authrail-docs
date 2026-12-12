@@ -4,30 +4,31 @@ description: "Understand Action outcomes and model usage across applications."
 icon: ClockCounterClockwiseIcon
 ---
 
-Use Analytics to understand patterns across applications. Use
-[Activities](/docs/records) to investigate a particular execution and
-[Approvals](/docs/approvals) to review work that is waiting for a person.
+Suppose blocks increased after you updated a payments Rail. Use
+Analytics to see which Agent, Action, and time window account for the
+change. Then open [Activities](/docs/records) to find the rule that
+matched on particular requests.
 
-## Understand Action outcomes
+## Investigate a change in decisions
 
-Choose a time range and narrow the view by Rail, agent, connector or result.
-Use the Decisions, Approvals, Execution results and Latency views to
-investigate different parts of the request lifecycle. A blocked
-request shows where a rule stopped work. A pending approval shows work
-waiting for review. A completed execution describes the reported result.
-To investigate an increase in blocks, filter by the affected agent and compare
-the Decisions and Execution results views over the same period. Open Activities
-to see the decision and execution behind an individual request. Compare latency
-using the same filters and time window. A missing measurement means there is
-no data for that measurement.
+1. Choose a time window that covers the old and new behaviour.
+2. Filter by the affected Agent or Rail. In **Decisions**, check how
+   many requests were blocked. Compare that with the Action request
+   count and **Execution results**.
+3. If approvals went up instead, use **Approvals** to see the increase,
+   then open a few executions to check which requirement held the work.
 
-## Choose what to compare
+One Action request can have several events. For example, the request can
+produce a call decision, an approval, an execution report, and a result
+decision. Use the request count when comparing how often an Action was used.
 
-Use the same time window and filter when comparing two Agents. Start with
-request counts, then look at the proportion blocked or sent for approval.
-A high approval count can be expected for an Agent doing sensitive work.
-Compare it with the Action mix and inspect individual decisions before
-changing a rule.
+## Compare latency
+
+Use the same filters and time range when comparing two Agents or
+deployments. In **Latency**, compare the reported times and how many
+samples were measured. Missing measurements are unknown. They do not
+count as zero-duration requests. Use Activities to inspect outliers
+where you have the individual execution reference.
 
 ## Understand model usage and cost
 

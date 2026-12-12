@@ -44,10 +44,21 @@ out of the agent’s environment.
 | `AUTHRAIL_STATE_FILE` | Private persistent state path. Retain it across restarts. The container recipe supplies its own state mount. |
 | `AUTHRAIL_HEALTH_ADDR` | Local listener address. The default is `127.0.0.1:7078`. |
 
-The current sidecar validates its API and deployment binding when it starts.
-The SDK connects to the local sidecar and uses the application’s private
-signing key. Use [container setup](/docs/docker) or [native setup](/docs/native)
+The sidecar uses its deployment token to identify the organisation and
+deployment when it starts. The SDK connects to that sidecar and signs
+requests using the application’s private key. When configuring a separate
+test installation, issue its deployment token and make sure the SDK
+uses that test deployment’s local sidecar. Use [container setup](/docs/docker) or [native setup](/docs/native)
 for startup commands, and [Compatibility](/docs/compatibility) to check your build.
+
+## Verify which identity is connected
+
+After startup, use the sidecar health response to check that it loaded
+a valid configuration. Run a request through the SDK and confirm in
+Activities that the decision belongs to the intended Agent and
+deployment. If the application can reach the listener but can’t make a
+check, verify the local adapter token and the matching public and
+private signing keys.
 
 ## Rotate and recover
 

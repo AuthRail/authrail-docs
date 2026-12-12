@@ -4,19 +4,10 @@ description: "Check the connection, follow a request and diagnose the sidecar ru
 icon: ListChecksIcon
 ---
 
-When a request stops unexpectedly or its decision has not appeared in AuthRail,
-start with the application's connection and follow the request from there.
-The deployment page tells you whether its sidecar is communicating; the Action
-explains the business decision; local logs help the operator find a process or
-delivery problem.
-
-A **deployment** is one configured installation of your AI application. Its
-**sidecar** runs beside it to evaluate the selected Rails. **Connection health** describes the sidecar and its reporting.
-
-When a request stops appearing in Activities, start with the deployment that
-handled it. Confirm whether the sidecar is connected and has loaded the
-selected Rails, then follow the request from the application logs to its
-execution. This helps separate a rule decision from a reporting delay.
+If an SDK request fails or its decision is missing from Activities, start
+with the deployment that handled it. Check whether the sidecar has loaded
+the expected Rails. Then use the request’s reference to compare its
+decision, its execution, and any report still waiting to be delivered.
 
 ## Check the connection
 
@@ -47,29 +38,17 @@ than treating the older list as a current view.
 
 ## Read the sidecar's local output
 
-The sidecar's output is useful when the process or delivery path needs
-investigation. Guided native setup writes `sidecar.log` in its private setup
-directory; a foreground process uses its terminal, and an operated service
-uses its service manager's output.
-
-For guided Docker setup, replace `YOUR_SIDECAR_CONTAINER` with the container
-name printed by setup:
+For the [Compose deployment](/docs/docker), run this command from the
+sidecar checkout:
 
 ```sh
-docker logs --tail 50 --follow YOUR_SIDECAR_CONTAINER
+docker compose -f docker/compose.yaml logs --tail 50 --follow sidecar
 ```
 
-For the native quickstart, use your own `--directory` location:
-
-```sh
-tail -n 50 -f "$HOME/.local/share/authrail/my-deployment/sidecar.log"
-```
-
-Native Runtime 0.2.0 and the separately published 0.2.0 image write structured
-`decision` and `execution_report` events, with references to the related Action.
-The guided Docker installer selects Runtime 0.1.0, whose output does not include
-this event stream. Use its local health and central Action records instead;
-[compatibility](/docs/compatibility) explains the version difference.
+For a native process, use the terminal or the process manager that
+captures its output. If your installation uses an older guided installer,
+check its release instructions for the private log location. See
+[Compatibility](/docs/compatibility) to identify the installed build.
 
 Press **Ctrl+C** when you finish following the output; this stops the log viewer
 while the sidecar keeps running. Local logs omit business arguments, source
@@ -122,6 +101,11 @@ Connection log. Deleting diagnostic logs leaves Actions, decisions, approvals
 and execution receipts under their own retention rules.
 
 </details>
+
+For an application-owned execution, the sidecar log can show whether the
+request reached evaluation or whether a report is still queued. Match the
+saved request or Action reference to Activities before drawing a conclusion
+from a similar request in the same time window.
 
 ## Diagnose the symptom you are seeing
 

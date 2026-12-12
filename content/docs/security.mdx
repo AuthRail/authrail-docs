@@ -16,11 +16,6 @@ let the agent request work through that route. This guide helps the application
 developer and operator check that arrangement before relying on Enforce and
 when adding tools or changing access.
 
-Before giving an agent access to a payment tool, trace the route all the way
-to the payment provider. Identify the process that has the credential and
-the exact function that can send the payment. Put Runtime around that
-function and verify what the agent can reach through other routes.
-
 ## Review one action from request to effect
 
 Choose a concrete task, such as refunding a payment or sending a support reply.
@@ -41,10 +36,15 @@ Walk through its routes and identities in a safe system:
    the resulting Actions with the application's saved history or provider
    records, including attempts through the alternative routes you listed.
 
-The useful outcome is an explanation of where permission is applied and why
-the agent cannot reach the same effect elsewhere. If a route remains open,
-record that gap and treat that route as advisory. A sidecar connection by
-itself does not establish interception of every tool.
+Record the path that applied the rule and the routes you tested.
+If the agent can still make an equivalent refund directly, restrict
+that route before relying on Enforce for the operation. A sidecar
+connection alone only tells you the sidecar is connected.
+
+For a hosted tool, review who has access to its Connection and which
+deployments can use the reviewed operation. For an SDK-protected tool,
+check who can reach the function or get its provider credential outside the
+wrapper. Review those routes when you add a new agent or connection.
 
 ## Put each credential with its owner
 

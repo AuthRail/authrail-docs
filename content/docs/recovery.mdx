@@ -15,10 +15,10 @@ cannot tell you what happened after a lost response. Use this guide when an
 application crashes, reporting is interrupted or an Action shows **Outcome
 unknown**.
 
-If a payment service stops responding after your application sends a
-request, keep the original attempt and look it up. Your next step depends on
-whether the provider already performed the payment. The steps below show
-which records to use when that answer is unclear.
+First establish whether the request ran through a connected provider
+or your own SDK callback. For a hosted request, recover it through the
+original saved request. For an SDK callback, keep the execution context
+with your task so your application can investigate its own provider call.
 
 ## Investigate the original attempt
 
@@ -196,6 +196,15 @@ That is a new intent needing its own decision, so a prior denial does not impose
 a blanket ban on later requests. The application still needs to distinguish
 that new instruction from splitting work to evade a rule or repeating a write
 whose effect remains unknown.
+
+### When the request came through an assistant
+
+Read the saved request status using the original reference. If approval
+already exists, use the saved continuation for that request. If the outcome
+is unknown, inspect the execution record or original provider reference.
+For a delegated A2A task, check the original task before asking the agent to
+start new work. A cancellation request and a confirmed cancellation are
+separate events.
 
 ## When a result was withheld
 

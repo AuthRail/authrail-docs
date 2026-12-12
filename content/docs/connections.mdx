@@ -15,23 +15,6 @@ govern requests for those operations.
 | **MCP servers** | The server address, access settings, and the tools you review for use. |
 | **A2A agents** | The agent's Agent Card, access settings, and the skills you review for delegation. |
 
-## Set up and review access
-
-1. Open **Connections** and add a connection from the available choices.
-2. Select the account or configure the server or agent. Provide the required
-   access through the connection setup.
-3. Review the operations, tools, or skills you intend to use. Connect the
-   relevant Actions and confirm the scope of their rules.
-
-Review the connection when credentials, permissions, tools or skills change.
-For a delegated A2A task, use the original task reference to check its state
-during [recovery](/docs/recovery).
-
-An application can also own its provider connection and protect the function
-with an SDK. See [Building your own application](/docs/build-your-app).
-[AuthRail MCP](/docs/mcp) describes the other direction, where an assistant
-connects to AuthRail.
-
 ## Choose the connection for the work
 
 If the finance agent should read a provider invoice, choose the provider
@@ -43,12 +26,27 @@ and can report the state of its task.
 For application-owned functions, the application can keep its provider
 integration and use the [SDK](/docs/build-your-app) to govern the call.
 
+## Check the account and operation together
+
+An account connection lets AuthRail reach the provider using the access you
+gave it. Review the operation separately. For example, an invoice reader
+may only need the account’s invoice read permission. Select the reviewed
+read operation for the deployment that needs it and check which account that
+deployment will use. Revisit the review if the account or connection access
+changes.
+
 ## Connect a provider account
 
-Choose the provider from **Add connection**. Complete its sign-in or credential
-setup using the account you intend to use. For example, connect a test account
-for a payments integration. Review the operations you intend to expose and
-which deployments may use them. Revisit the review if account access changes.
+Choose the provider from **Connections → Add connection**. Complete its
+sign-in or credential setup with the account you intend to use. If you
+start with a test payments account, name it so a reviewer can distinguish it
+from production.
+
+Review each operation you intend to expose on that account. Start with
+invoice reads if that is all the Agent needs. Confirm which deployment can
+use the reviewed operation, then make a read through that deployment to
+verify the account and tool together. Revisit the review when the provider
+credential or granted access changes.
 
 ## Connect a custom MCP server
 

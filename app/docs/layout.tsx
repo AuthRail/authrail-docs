@@ -10,6 +10,7 @@ function navigationTree() {
   const children: Node[] = [];
   let section: Folder | undefined;
   let rails: Folder | undefined;
+  let data: Folder | undefined;
 
   for (const item of tree.children) {
     if (item.type === 'separator') {
@@ -19,6 +20,7 @@ function navigationTree() {
       };
       children.push(section);
       rails = undefined;
+      data = undefined;
       continue;
     }
 
@@ -29,11 +31,20 @@ function navigationTree() {
         index: item, collapsible: true, children: [],
       };
       entries.push(rails);
+    } else if (rails && item.type === 'page' && item.url === '/docs/facts') {
+      data = {
+        type: 'folder', $id: 'data-rail-sources', name: item.name, icon: item.icon,
+        index: item, collapsible: true, children: [],
+      };
+      rails.children.push(data);
+    } else if (data && item.type === 'page' && item.url.startsWith('/docs/data-')) {
+      data.children.push(item);
     } else if (rails && item.type === 'page' &&
-      (item.url === '/docs/facts' || item.url.startsWith('/docs/data-'))) {
+      (item.url === '/docs/guard-rails' || item.url === '/docs/policy-rails')) {
       rails.children.push(item);
     } else {
       rails = undefined;
+      data = undefined;
       entries.push(item);
     }
   }

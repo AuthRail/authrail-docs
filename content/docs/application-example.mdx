@@ -4,10 +4,10 @@ description: "See how AuthRail checks requests and results in a connected agent 
 icon: PlugsConnectedIcon
 ---
 
-This recording shows an assistant using business tools with AuthRail. It can
-read information, ask to make changes and return useful results, while the
-organisation's Rails determine which requests may proceed and which information
-may reach the assistant.
+The recording follows an assistant that reads payment information, asks
+to make changes, and shows a result. Watch how AuthRail treats each step:
+it can allow a read, hold a write for approval, and check the information
+that goes back to the assistant.
 
 The example runs locally, with Stripe in test mode and application release
 records stored in a local sample ledger. The release tools do not deploy to a
@@ -22,6 +22,14 @@ Follow one request from the assistant to the recorded decision. A read and a
 write can reach the same provider but follow different rules. When the demo
 holds a request for review, look at which values the reviewer sees. When a
 result is withheld, look at what the application can still return safely.
+
+## Match the walkthrough to your setup
+
+If you already use an assistant, follow
+[Run an Action from an assistant](/docs/hosted-actions) to configure a
+reviewed tool. If the function runs in code you maintain, follow
+[Run an Action from your application](/docs/getting-started).
+Both routes give you a decision to inspect in Activities.
 
 ## Understanding the decisions
 

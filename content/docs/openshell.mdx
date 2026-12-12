@@ -36,12 +36,11 @@ Agent in OpenShell → your application → business system
                    AuthRail SDK and sidecar
 ```
 
-The SDK follows the language of your application. An agent in the sandbox can
-call a service written in Node.js, Go or Python; it does not need to use the same
-language as the service. The existing OpenShell-specific reference implementation
-is Node.js. Go and Python use their own SDK integration and require your service
-to implement the sandbox identity, authentication and recovery boundary described
-below; there is no automatic OpenShell wrapper for those languages.
+Pick the SDK for the application hosting the business function. For
+example, an agent running in OpenShell can call a Go service that uses
+the Go SDK. The OpenShell reference implementation uses Node.js. For
+a Go or Python service, follow the corresponding SDK guide and apply
+the sandbox identity and access setup below.
 
 ## 1. Protect your application's function
 
@@ -127,6 +126,11 @@ Your application owns an authenticated continuation workflow for its users or
 operators. Keep approval and recovery records across restarts, and prevent repeated
 requests from creating repeated effects. These responsibilities apply whether
 your application uses Node.js, Go or Python.
+
+In a test environment, check that the agent can use the authenticated
+application route and that a request reaches the selected Rails. Test
+access to the downstream service separately. That check tells you
+whether the agent has another path around the protected application.
 
 ## Check the complete access path
 

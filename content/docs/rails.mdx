@@ -5,10 +5,10 @@ icon: StackIcon
 ---
 
 A **Rail** tells AuthRail how to handle an action your application can perform.
-A support agent might be allowed to refund a payment only up to its remaining
-refundable amount, while another request needs a person's approval. Rails make
-those expectations part of the tool call, so the application can act on the
-decision before it runs the function or returns its result.
+Configure Rails when you want AuthRail to check a request or its result.
+A refund rule can compare the requested amount with what is still
+refundable. A separate result protection can withhold a private field
+from the receipt the agent receives.
 
 Write and review the rule in AuthRail, then select its published version on
 the Agent’s deployment. For a function you run in your own application, the
@@ -19,186 +19,37 @@ shows how to connect that first function.
 
 | Kind | Its responsibility | Example |
 | --- | --- | --- |
-| Guard Rail | Control tool use, information sent into a call or information returned to the agent. | Remove a private field from a support response. |
-| Data Rail | Obtain a business fact that a rule needs. | Read an invoice's status from the account that owns it. |
-| Policy Rail | Decide what the organisation permits, using business rules or a published Policy. | Require a named reviewer before creating an estimate. |
+| Guard Rail | Check information sent with a request or returned to an agent. | Withhold an internal field from a payment receipt. |
+| Data Rail | Read information a rule needs from another source. | Look up a supplier’s approved payment limit. |
+| Policy Rail | Decide whether a request may run or needs a person to review it. | Require approval when the payment exceeds that limit. |
 
-These responsibilities stay separate even when one request uses all three.
-A Data Rail reads information; it does not pay the invoice. A Guard that finds
-no disclosure problem leaves the business permission to the Policy Rail.
-When a Policy Rail uses a published Policy, it keeps the selected version.
-Choose a newer version deliberately when the rules change.
+## Choose the Rail for the job
 
-## Create a rule that requires review
+- [Guard Rails](/docs/guard-rails) shows how to check what enters an Action and
+  what can be returned.
+- [Policy Rails](/docs/policy-rails) shows how to allow, block, or require
+  approval for a business operation.
+- [Data Rails](/docs/facts) shows how to read information that belongs in
+  another service, database, or tool.
 
-Suppose your sales team lets an agent create small estimates, asks a reviewer
-to approve larger ones and only permits USD estimates in this application.
-This is your team's example policy, rather than an AuthRail-wide financial limit.
-Start with a published Policy and a connected estimate-creation function. AuthRail calls the
-function's saved description its **Operation Version**: it describes the
-arguments, target, business effect and returned information the rules can use.
+For example, a payment request can use a Data Rail to look up a supplier’s
+limit and a Policy Rail to require approval above that limit. A Guard Rail
+can withhold an internal reference in the returned result. Each Rail
+handles its part of the request. The execution records show how the checks
+and the payment outcome fit together.
 
-### 1. Select the Actions and rule source
+## Put the rules into effect
 
-In AuthRail, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
+1. Start with a reviewed [Action](/docs/actions). Identify the request
+   or result fields each Rail needs.
+2. Create the Rails. If a Policy Rail depends on a Data Rail, set up and
+   publish the source lookup so you can select its value in the Policy
+   Rail.
+3. Review and publish the Rails, then choose their versions on the
+   Agent’s deployment. A published Rail becomes part of the decision
+   when the deployment uses that version.
 
-### 2. Write the rules
-
-Under **Build rules yourself**, add a rule for the Action. Choose **When** it matches and **Then** whether to allow, block, or require approval. Add a reason that explains the business decision. For an estimate Action with numeric `amount` and text `currency`, your rules could be:
-
-| When | Then |
-| --- | --- |
-| Currency is other than USD, or amount is zero or less. | Block the Action. |
-| Currency is USD and amount is greater than zero and at most 250. | Allow the Action. |
-| Currency is USD and amount is greater than 250. | Require approval. |
-
-Use the reviewed fields and their types. For rules with several conditions, choose whether all or any must match. You can compare a field with a fixed value or with another compatible field. To use information from another system, connect a published [Data Rail](/docs/facts) for that Action.
-
-Use **Discuss with AI** to work in a saved authoring session. Review a proposal against the Action and, if selected, the published Policy. Applying the proposal updates the draft. You can complete a session without applying it. The full conversation stays with the session, and saved summaries carry earlier context into later replies.
-
-If deterministic checks need help interpreting request text, enable
-**Contextual AI** on the Policy Rail for an Action with approval enabled and
-approvers configured. It uses the saved rules and reviewed request inputs.
-If it remains uncertain, the request goes to the Action's approvers.
-
-### 3. Review and publish
-
-Review each Action’s rules. If any outcome requires approval, set up its
-[approvers](/docs/approvals). Publish the reviewed Rail version and select it
-on the deployment.
-
-Try safe requests at the boundary. In this example, 250 USD matches the allow
-rule and 251 USD requires approval. An amount of zero should match the block
-rule. Open the corresponding [Activities](/docs/records) to check which rule
-matched. If you use [Observe](/docs/modes), those decisions show what Enforce
-would do while the application continues to perform the operation.
-
-## Select a Guard protection
-
-A Guard draft's **Built-in protections** offer common checks for string fields.
-Choose a protection, the field and whether to apply it before the call or
-before returning the result. **Supported formats and limits** explains what
-the selection can recognise or change.
-
-| Protection | What it does | Where its coverage ends |
-| --- | --- | --- |
-| Recognised credentials | Block a matching field, or replace its entire string with `[REDACTED]`. | Recognises four PEM private-key headers, fixed-length GitHub tokens and AWS access-key IDs. Other, encoded or split secrets may be missed. |
-| Email addresses | Block or remove a field containing a common ASCII email address. | Does not cover every international or obfuscated address or every category of personal information. |
-| Payment-card number formats | Block or remove a field containing a 13–19 digit Luhn-valid format, with supported spaces or hyphens. | A matching number is not necessarily an active card and may be another identifier. |
-| Always withhold a selected field | Replace the selected string with `[WITHHELD]`, without relying on a detector. | Changes that field only. |
-| Approved destinations | Compare a call's destination with a list of allowed strings. | Does not normalise URLs, inspect DNS, validate redirects or isolate a network. |
-| Attempts to bypass instructions | Ask Contextual AI whether selected text tries to bypass instructions, approval or access restrictions. | Requires permission to send that material for assessment; uncertainty cannot clear the check. |
-| Sensitive disclosure | Ask Contextual AI about authentication secrets, private financial account details or explicitly confidential text. | Covers the selected material and question, not every sensitive category. |
-
-### Work through a result-field protection
-
-Consider a support lookup that returns `summary` and `internalNote`, both text
-fields in its reviewed result. The agent needs `summary`, while `internalNote`
-should never appear in its reply. A detector is unnecessary when the entire
-field is private: choose **Always withhold a selected field**, select **Result · Internal
-note** under **Checked field**, then choose **Add protection**. The description
-in your editor comes from your own reviewed field, so it may use different
-capitalisation.
-
-With a compatible integration in Enforce, the result released by the SDK is:
-
-```json
-{"summary":"The customer's access has been restored.","internalNote":"[WITHHELD]"}
-```
-
-Check that the application's reply uses that checked result. Returning the
-original object through a second channel would defeat the field protection.
-The support lookup's Policy Rail still decides whether the caller may perform
-the lookup; withholding a field does not grant that business permission.
-
-Test a missing field as well as an ordinary result and inspect the reported
-reason. A missing required target or an unavailable processor must leave the
-protection unsatisfied. In Observe, compare the advisory result decision while
-remembering that the application still receives its unchanged business result.
-The always-withhold built-in needs a compatible integration; installing SDK
-0.1.1 alone does not provide that processor.
-
-For removal, the whole selected string changes, rather than only the matched
-characters. The application must use the arguments the SDK gives its function
-and return the checked result. Similarly, a destination rule helps only when
-the function uses that destination and prevents redirects to an unchecked one.
-If a required processor is missing or fails, Enforce holds the call or result
-instead of releasing the original field.
-
-Enforce can stop a call or withhold its result. Observe leaves the business
-input and result unchanged while showing what the rules would decide. Material
-sent for contextual assessment still goes through the required local selection
-and filtering first, in either mode. A later model answer cannot undo disclosure.
-
-<details className="guide-details">
-<summary>Supported local detection formats</summary>
-
-The credential profile recognises the PEM opening markers `PRIVATE KEY`,
-`RSA PRIVATE KEY`, `EC PRIVATE KEY` and `OPENSSH PRIVATE KEY` in the standard
-`-----BEGIN …-----` form. It also recognises `ghp_`, `gho_`, `ghu_`, `ghs_` and
-`ghr_` followed by exactly 36 ASCII alphanumeric characters; `github_pat_`
-followed by exactly 82 ASCII alphanumeric or underscore characters; and `AKIA`
-or `ASIA` followed by exactly 16 uppercase ASCII letters or digits. A token
-embedded in a longer alphanumeric or underscore token does not match.
-
-The email profile accepts an ASCII local part of up to 64 characters and a
-complete address of up to 254 characters, with a final alphabetic domain suffix
-of 2–63 characters. Consecutive dots and a trailing dot in the local part do
-not match. The check recognises a format; it does not validate a mailbox.
-
-The card profile removes ASCII spaces and hyphens from a numeric run, checks
-for 13–19 digits, rejects a run made of one repeated digit and checks the Luhn
-checksum. Always-withhold uses no detection profile and replaces the chosen
-string unconditionally in Enforce.
-
-These checks read the selected string fields. They do not automatically inspect
-attachments, images, encoded content or every nested field. Include examples
-that should and should not match your actual data. Each published version fixes
-its behaviour, so adopting another profile remains a versioned change.
-
-</details>
-
-## Understand how rules combine
-
-A denial takes priority over an allow, and required approval takes priority over
-an ordinary allow. Other compatible requirements, such as obtaining a fact or
-processing a field, apply together. When a necessary value is missing or two
-requirements conflict, AuthRail reports that problem rather than granting
-permission. The [Action](/docs/records) explains which versions and reasons
-contributed to a particular decision.
-
-For financial examples, choose the fact that matches the operation. Payouts
-must fit freshly verified available funds in the requested currency; refunds
-must fit the selected payment's remaining refundable amount. Neither example
-introduces a universal fixed amount ceiling.
-
-<details className="guide-details">
-<summary>Application-specific processing and isolation</summary>
-
-A custom handler is application code for a processing step the built-ins do not
-provide. Its developer registers the handler's ID, kind and code fingerprint in
-the SDK, and the Guard names the matching version and field. The adapter runs
-it and signs evidence linking the processing to the content used by the rule.
-The handler must be deterministic and free of business effects: it should not
-send a message or move money while processing text.
-
-A missing handler, conflicting target or mismatched output leaves the Guard
-unsatisfied. Its signed report identifies the application's assertion, without
-independently establishing how good its filtering is. Replacing a literal demo
-marker, for example, demonstrates the interface rather than a secret detector.
-
-Text processing also cannot establish filesystem or network isolation. Where
-that is needed, use a real containment mechanism such as the optional
-[OpenShell integration](/docs/openshell), alongside the
-[execution-access review](/docs/security).
-
-</details>
-
-## Read a business fact with a Data Rail
-
-Use [Data Rails](/docs/facts) to add a trusted fact to an Action. Each selected
-Action has its own lookup and failure handling. See the source-specific guides
-for [API](/docs/data-api), [PostgreSQL](/docs/data-postgres), or
-[MCP](/docs/data-mcp) configuration.
-
-See [Author with AI](/docs/authoring) for saved sessions and proposal review.
+Try sample requests through an integration you control, then open
+[Activities](/docs/records) to see the decisions. For an application-owned
+function, [Observe and Enforce](/docs/modes) explains how those decisions
+affect execution.

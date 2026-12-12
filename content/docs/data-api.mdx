@@ -1,23 +1,33 @@
 ---
 title: "Read from an API"
-description: "Map an Action input to a parameter on a reviewed HTTPS read."
+description: "Use an Action input to look up one piece of information from your API."
 icon: PlugsConnectedIcon
 ---
 
-Use an API reader when a fact lives in a service your team operates. For
-example, make a supplier’s payment limit available to a Policy Rail.
+Suppose your finance service can look up a supplier’s approved payment limit.
+Set up an API source so AuthRail can read that limit when an agent requests a
+payment. The service continues to own the limit. The rule uses the value the
+service returns for the supplier on the request.
 
-1. In a [Data Rail](/docs/facts), select the Action and define a source of type
-   **API**. Set the fixed HTTPS address and configure authentication if needed.
-2. Choose the Action’s supplier identifier as the record input and enter the
-   query parameter the API expects, such as `supplierId`.
-3. Name the fact **Supplier payment limit**. Choose its numeric type and enter
-   the returned field, such as `paymentLimit`.
-4. Set the timeout and maximum age. Check the connection, review the source,
-   and publish the Data Rail. In a Policy Rail for the same Action, compare the
-   payment amount with that fact.
+## Configure the request
 
-For a record identifier `supplier_123`, the configured read might look like:
+In the [Data Rail](/docs/facts), select the reviewed payment Action and define
+a source of type **API**. Enter the fixed HTTPS endpoint, such as
+`https://finance.example.com/suppliers/limit`, without the supplier ID in the
+address. Then select the Action input and the API query parameter:
+
+| Setting | Example |
+| --- | --- |
+| Action input that identifies the record | `supplierId` |
+| API query parameter | `supplierId` |
+| Information shown in the rule editor | Supplier payment limit |
+| Returned field and type | `paymentLimit`, number |
+
+If the API expects a parameter named `supplier`, enter `supplier` as the query
+parameter and keep the Action input set to `supplierId`. AuthRail maps the
+value between the two names.
+
+For an Action that supplies `supplier_123`, the read and response could be:
 
 ```http
 GET /suppliers/limit?supplierId=supplier_123
@@ -27,14 +37,21 @@ GET /suppliers/limit?supplierId=supplier_123
 {"paymentLimit": 5000}
 ```
 
-The endpoint must return the reviewed field and type. Use a response with
-a numeric `paymentLimit` for the connection check, then send a request that
-uses the published Rail. In the decision, check that AuthRail read the fact
-for the supplier from the request.
+Choose the authentication method your API uses and enter a credential limited
+to the lookup. AuthRail calls the configured address using HTTPS GET and
+rejects redirects. Use an endpoint whose implementation performs a read.
 
-If the check fails, verify that the configured parameter matches the API,
-the credential has read access, and the returned field has the expected
-type. A string such as `"5000"` differs from a numeric `5000`. AuthRail makes a fixed
-HTTPS GET and rejects redirects. Give the reader credentials and an endpoint
-intended for reads only. The agent supplies neither the destination nor the
-credential.
+## Check the response before publishing
+
+Run the connection check using a supplier whose limit you know. Confirm the
+mapped value is numeric. A response containing `"5000"` as text differs
+from the number `5000`. Review the source and publish the Rail. Then request
+the Action in a test environment and check which source value informed its
+decision.
+
+| What happens | What to check |
+| --- | --- |
+| The API rejects the read | Confirm the HTTPS address, authentication settings, and credential’s read permission. |
+| The service finds no supplier | Check the parameter name and the supplier ID sent by the Action. |
+| The service returns JSON but the rule has no numeric limit | Check the field path and type. |
+| The service doesn’t respond in time | Check whether the source is reachable and whether the read fits the configured timeout. Confirm the Action’s unavailable-information outcome. |

@@ -18,8 +18,12 @@ gives your team a place to manage the Agent’s deployments and see its requests
    responsible team access to the Agent and the people who review its
    requests visibility into its work.
 3. Review and confirm the Agent before using Enforce. In **Deployments**,
-   open **Configure** for the installation you’re connecting. Select its
-   published Rails and set up the application connection.
+   add or select the installation you’re connecting. Use **Configure** to
+   select the published Rails and complete the application connection.
+
+An Agent stays the same when you update a deployment’s Rails. You can
+register the application once and choose different configurations for
+different installations.
 
 If the same application runs in test and production, use the deployment
 configuration for the environment you’re connecting. Confirm which published
@@ -38,6 +42,18 @@ the assistant was granted.
 To connect and run a business tool, follow
 [Run an Action from an assistant](/docs/hosted-actions). That guide includes
 provider access and selecting the Rails for assistant execution.
+
+## Choose the deployment that will run the work
+
+Use an application deployment when your service runs the function. Connect
+the sidecar and verify that your code uses that deployment’s reviewed Rails.
+Use an assistant deployment for a connected assistant that should request
+hosted work. Review its consent, the connected tool it can use, and the
+Rail versions selected for execution.
+
+For example, a production payments deployment can use the same reviewed
+Action as a test deployment while selecting its own Rails and execution
+connection. Check the deployment name and account before running a request.
 
 ## Check an Agent’s setup
 

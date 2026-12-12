@@ -30,9 +30,20 @@ expected in Observe. An enforced block should stop the function before it
 starts. If you still see the old mode, check that the application is using
 the intended deployment and local sidecar.
 
+## Choose a mode for the outcome you need
+
+If you want to see how a rule would affect an existing application,
+start with Observe and compare several representative requests against
+their decisions. Use Enforce when the protected route has to stop a
+business operation or hold it for review. Check that callers actually
+reach the protected wrapper before relying on an Enforce deployment.
+
 ## Verify the behaviour
 
-Try an allowed and a blocked input on a read-only function. In Enforce, the
-blocked call should never reach the function. If a result is blocked after the
+Try an allowed and a blocked input on a read-only function. Record
+whether the application called the function and whether it returned a
+result. In Enforce, the blocked call should stop before the function
+runs. In Observe, the same input may produce an advisory block while
+the function runs normally. If a result is blocked after the
 function ran, investigate the execution separately. For a request waiting on
 a person, use [Approvals](/docs/approvals) to continue the original work.

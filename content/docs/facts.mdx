@@ -1,52 +1,75 @@
 ---
 title: "Data Rails"
-description: "Read trusted information for connected Actions and Policy Rails."
+description: "Bring information from an API, database, or MCP tool into a decision."
 icon: StackIcon
 ---
 
-A Data Rail retrieves a typed value an Action or Policy Rail needs. For a
-payment, it can read a supplier's limit and make that value available to the
-Policy Rail deciding whether to require approval.
+A Data Rail gives a rule information it needs from another system. A
+payment request may contain the supplier ID and amount, while the
+supplier’s payment limit lives in a finance database. The Data Rail uses
+the supplier ID to look up that limit. A Policy Rail can then compare the
+requested amount with the returned limit.
 
-## Configure a Data Rail
+## Decide what to read
 
-1. Open **Rails**, create a **Data Rail**, and select the reviewed Actions that need the information.
-2. For each Action, choose a reviewed source or set up a source. Identify which Action input locates the record. For a supplier lookup, use the supplier identifier on the request.
-3. Give the returned information a name, specify its type, and map the field returned by the source. For example, map a numerical payment limit to **Supplier payment limit**.
-4. Set the maximum information age and timeout. Choose whether unavailable information blocks the Action or requires approval. Approval requires an Action with approval enabled and eligible approvers.
-5. Review the source, save the Rail, and publish the version. A Policy Rail can use the published value for the matching Action.
+Start with the question the rule needs to answer. For a supplier payment,
+it could be “What is this supplier’s approved payment limit?” Identify
+three things before creating the Rail:
 
-Each selected Action has its own source, field mapping, and unavailable-information outcome. A publication freezes those bindings. The details show the configured source and, where applicable, the last successful connection check. That timestamp describes the previous check.
-
-| Source | What to configure |
+| What you need | Supplier payment example |
 | --- | --- |
-| API | HTTPS address, authentication, and the query parameter that receives the Action input. |
-| MCP | HTTPS address, authentication, reviewed read tool, and the tool input that receives the Action input. |
-| Database | A PostgreSQL connection and a parameterised read query with the Action input bound as `$1`. |
+| An input on the reviewed Action that identifies the record | `supplierId` on **Send supplier payment** |
+| A source that owns the answer | The finance API, a PostgreSQL database, or an MCP tool |
+| The field the source returns and the type the rule expects | A numeric `paymentLimit`, shown in the rule as **Supplier payment limit** |
 
-Use credentials limited to the intended reads. For PostgreSQL, give AuthRail a dedicated read-only user with access only to the required data and use database permissions or row-level security to narrow its reach. AuthRail encrypts connection credentials and runs bounded reads in a read-only transaction. API reads use GET and MCP reads use a reviewed tool. Choose remote endpoints and tools whose implementation performs only reads.
+The payment amount comes from the request. The limit comes from your source.
+Use matching currency and units before comparing them. If the source uses
+minor units, configure your comparison so both values use minor units.
 
-## Use the fact in a rule
+## Connect and check the source
 
-Suppose **Send supplier payment** accepts `supplierId` and `amount`. Use the
-supplier ID to look up the approved limit. Name the returned numeric value
-**Supplier payment limit**. In a Policy Rail for the same Action, compare
-`amount` with that Data Rail field and require approval when the payment is
-larger. Use comparable currency and units in both fields.
+1. Open **Rails → Create Rail → Data Rail**. Name the Rail and select the
+   reviewed Actions that need the information.
+2. For each Action, choose an existing reviewed source or define a new one.
+   Use the setup guide for your source: [API](/docs/data-api),
+   [PostgreSQL](/docs/data-postgres), or [MCP](/docs/data-mcp).
+3. Choose the Action input that identifies the record. Give the information a
+   name you will recognise in the rule editor, then set its returned field
+   and type.
+4. Choose a read timeout, maximum information age, and what to do if the
+   source cannot supply the information. Check the source with a known
+   record, review the saved source, and publish the Rail.
 
-For a request of £1,200 and a returned limit of £1,000, the approval condition
-matches. If the source times out, AuthRail follows the outcome you selected
-for unavailable information. Check both cases before using the rule on a
-real payment path.
+If two Actions use the same service but take different identifiers or
+require different failure outcomes, review each Action’s settings before
+publication. The published Rail keeps the source and mapping selected for
+each Action.
 
-## Understand freshness and retries
+## Use the information in a Policy Rail
 
-A new execution reads its own facts. AuthRail records the selected value and observation time for that request. If the same request resumes after a retry, restart, or approval wait, it can reuse a matching answer while it is fresh. An expired answer is read again. Maximum age measures time since AuthRail observed the value. The timeout limits how long a read may take.
+In a [Policy Rail](/docs/policy-rails) for the same Action, connect the
+published Data Rail and select the returned value in the condition. For
+example, require approval when the request’s amount is greater than
+**Supplier payment limit**. If the request is £1,200 and the source
+returns £1,000, that condition matches.
 
-Unavailable or stale information follows the Action's configured outcome. Malformed or untrusted information cannot use the unavailable-information approval path.
+Check the execution in [Activities](/docs/records). Look for the decision
+and the information it used. The source’s last successful connection check
+tells you when the setup last worked. The execution shows what was observed
+for that specific request.
 
-## Configure a source
+## Set freshness, timeout, and failure behaviour
 
-- [Read from an API](/docs/data-api)
-- [Read from PostgreSQL](/docs/data-postgres)
-- [Read from an MCP tool](/docs/data-mcp)
+Set the timeout based on how long the rule can wait for information.
+Set the maximum age based on how quickly the information can change.
+A payment limit that changes often may need a shorter maximum age than
+an account category that rarely changes. The maximum age applies to
+reuse of a reading for the same request. For example, with a maximum age of five minutes, a reading
+observed at 10:00 may need to be fetched again if the request resumes at
+10:06. A new execution reads its own information.
+
+Choose **Block the action** if a missing value should stop the request.
+Choose **Require approval** if an eligible person can review without the
+value, and make sure the Action has approval enabled and reviewers
+assigned. A malformed or untrusted result is a separate problem and
+cannot use the unavailable-information approval path.

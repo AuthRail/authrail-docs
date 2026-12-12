@@ -27,8 +27,10 @@ Save the definition, then open **Review action** and confirm the inputs,
 results, and intended effect. Once the Action is ready, choose it when
 creating a [Rail](/docs/rails). For a function implemented in your own
 application, copy the **Action version ID** from the reviewed details for
-the SDK. The Action ID helps identify the operation. The version ID tells
-Runtime which reviewed contract your application is using.
+the SDK. The Action ID names the operation. The version ID identifies its reviewed
+contract. Your application also supplies a request key for each intended
+operation. Two invoice reads use the same Action version but can have
+different request keys.
 
 ## Start with AI
 
@@ -38,6 +40,15 @@ function never writes to the billing service.” Review the proposed fields
 before creating the draft. Then review the Action itself before using it in
 a Rail. [Author with AI](/docs/authoring) explains how the session and draft
 fit together.
+
+## Change an Action without losing its history
+
+If your invoice service starts returning a new field, update the Action
+definition and review the resulting version. An existing Rail still refers
+to the version selected for it. Review that Rail and the SDK integration
+against the new input and result contract before switching. This matters
+when a result Guard depends on a specific field or when a Policy Rail
+assumes a number is in minor currency units.
 
 ## Set up a payment that needs approval
 

@@ -6,15 +6,15 @@ icon: TerminalIcon
 
 Use the native process when your application runs directly on a host.
 Configure the application deployment and keys as described in
-[Runtime configuration](/docs/configuration). The current sidecar source
+[Runtime configuration](/docs/configuration). Sidecar 0.3.0
 starts from environment settings. Match the guide to your installed build
 using [Compatibility](/docs/compatibility).
 
 ## Download or build the matching binary
 
-Use the binary and checksum supplied for your installation. To build the
-current source from a reviewed checkout of the
-[sidecar repository](https://github.com/AuthRail/authrail-sidecar):
+Download the [0.3.0 release archive and its checksum](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0) for your OS and architecture. Verify the checksum, extract the archive and run `./authrail-sidecar --version` from the extracted directory.
+
+To build the same version from a checkout of the [v0.3.0 source](https://github.com/AuthRail/authrail-sidecar/tree/v0.3.0), run these commands.
 
 ```sh
 go build -o authrail-sidecar ./cmd/authrail-sidecar
@@ -28,7 +28,7 @@ process or secrets manager. Configure a private writable state directory and
 the public key registered for the application.
 
 ```sh
-export AUTHRAIL_CONTROL_PLANE_URL="https://your-authrail-api.example.com"
+export AUTHRAIL_CONTROL_PLANE_URL="https://api.authrail.io"
 export AUTHRAIL_STATE_FILE=/private/authrail/state.json
 export AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE=/private/authrail/application-public.pem
 

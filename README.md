@@ -16,7 +16,7 @@ decisions.
 Sign in at **[app.authrail.io](https://app.authrail.io)**. Sidecar setup connects
 to **[api.authrail.io](https://api.authrail.io)**; the
 [API reference](https://api.authrail.io/docs) describes its endpoints. Connect an
-assistant using **[https://mcp.authrail.io/mcp](https://mcp.authrail.io/mcp)** and
+assistant using **[https://mcp.authrail.io](https://mcp.authrail.io)** and
 the [MCP setup guide](https://docs.authrail.io/docs/mcp).
 
 ## Applying your rules to an agent's tools
@@ -57,7 +57,7 @@ This management connection is separate from integrating the application's
 business tools. Those functions still need their SDK and sidecar checks, and
 the agent should not have another route to their private credentials. The
 connection guide explains registration, sign-in, consent and the supported
-workflows using `https://mcp.authrail.io/mcp`.
+workflows using `https://mcp.authrail.io`.
 
 ## Connecting oversight to governance
 

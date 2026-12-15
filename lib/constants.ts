@@ -4,7 +4,7 @@ export const AUTHRAIL = {
   docsOrigin: 'https://docs.authrail.io',
   clientOrigin: 'https://app.authrail.io',
   apiOrigin: 'https://api.authrail.io',
-  mcpEndpoint: 'https://mcp.authrail.io/mcp',
+  mcpEndpoint: 'https://mcp.authrail.io',
   assistants: {
     chatgpt: 'https://chatgpt.com/',
     claude: 'https://claude.ai/new',

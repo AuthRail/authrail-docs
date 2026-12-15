@@ -1,0 +1,31 @@
+---
+title: "How the sidecar works"
+description: "Follow a protected function call from the SDK through local evaluation, reporting and recovery."
+---
+
+The sidecar lets your application check an agent’s arguments before a function runs and check its result before the agent sees it. Both checks run on your machine. For example, a payment service can check the destination and amount locally and withhold a sensitive field from the result. Your service keeps the provider credentials and executes the payment.
+
+## Follow a request
+
+1. The SDK sends the arguments, action identity and application-signed request to the sidecar over loopback. The sidecar evaluates the deployment’s published Rails.
+2. In Observe, the decision is advisory. In Enforce, the SDK runs the protected callback only after it receives permission and the required execution-start acknowledgement. A denial stops the call. A request awaiting approval can be resumed after review.
+3. The application calls its provider. The SDK submits the result for checking before releasing it. A result check can withhold the answer after a payment has already happened.
+4. AuthRail receives the decision record. The application can also sign an execution receipt that the sidecar forwards. A receipt describes the outcome the application reported. To reconcile a payment after a timeout, look it up at the provider using the original operation key.
+
+## What leaves your application
+
+Ordinary local checks do not upload the raw arguments or result. Decision and execution records can carry action and deployment identifiers, attribution, decision reasons, digests and provider references. An application-supplied human review summary can disclose details to reviewers. Treat identifiers, summaries and references as data that recipients can read.
+
+An enabled [Contextual AI assessment](/docs/guard-rails) sends selected material for hosted assessment. An explicit [Models invocation](/docs/models) sends the model request upstream. These flows have their own disclosure boundaries.
+
+## How rules stay current
+
+The sidecar fetches signed rules from AuthRail on startup and polls for updates every five seconds by default. The poll carries deployment configuration traffic. Application calls use the local copy between polls. Each revision has a sequence number for that deployment. Once the sidecar accepts revision 42, it rejects a stale copy of revision 41, even if that copy still has a valid signature.
+
+The server issues bundles with a 24-hour lifetime from issuance. A failed poll does not extend expiry. A sidecar that restarts with its private volume can reuse still-valid rules and retry pending reports. Enforce steps that require an upstream acknowledgement still require connectivity. Check readiness and recording status separately. [Operations](/docs/operations) explains what to inspect.
+
+## Where to run it
+
+On a VM, run the application and sidecar as separate processes on the same machine. In Kubernetes, run them as separate containers in the same Pod. Both can use the Pod’s loopback address. Give each sidecar its own persistent state directory. The application service can distribute new requests across healthy Pods. If a Pod fails, its replacement needs the original volume to recover queued reports and local session history. Another Pod can take new work, but cannot recover that history from its own volume.
+
+See [Docker and Kubernetes setup](/docs/docker) or [native installation](/docs/native). For the hosted execution path, see [hosted actions](/docs/hosted-actions).

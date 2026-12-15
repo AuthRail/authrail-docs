@@ -43,12 +43,13 @@ setup flows.
 
 | What you install | Version and instructions |
 | --- | --- |
-| Node.js SDK | <a href={AUTHRAIL.packages.node}>@authrail/sdk-node 0.1.1</a>; [Node.js guide](/docs/node), for Node.js 20 or newer. |
-| Go SDK | <a href={AUTHRAIL.packages.go}>authrail-sdk-go v0.1.1</a>; [Go guide](/docs/go), for Go 1.26 or newer. |
-| Python SDK | <a href={AUTHRAIL.packages.python}>authrail 0.1.1</a>; [Python guide](/docs/python), for Python 3.11 or newer. |
-| Sidecar program | <a href={`${AUTHRAIL.repositories.sidecar}/releases/tag/v${AUTHRAIL.releases.sidecarVersion}`}>Download version {AUTHRAIL.releases.sidecarVersion}</a>; use its release instructions for that build. |
+| Node.js SDK | <a href={AUTHRAIL.packages.node}>@authrail/sdk-node 0.2.0</a>; [Node.js guide](/docs/node), for Node.js 20 or newer. |
+| Go SDK | <a href={AUTHRAIL.packages.go}>authrail-sdk-go v0.2.0</a>; [Go guide](/docs/go), for Go 1.26 or newer. |
+| Python SDK | <a href={AUTHRAIL.packages.python}>authrail 0.2.0</a>; [Python guide](/docs/python), for Python 3.11 or newer. |
+| Sidecar 0.3.0 | [Native archives for Linux and macOS](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0) or [Docker images for Linux amd64 and arm64](/docs/docker). |
+| Earlier guided setup | [Sidecar 0.2.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.2.0). |
 
-For the current source, follow [container setup](/docs/docker) or
+For sidecar 0.3.0, follow [container setup](/docs/docker) or
 [native setup](/docs/native). Use the [SDK integration guide](/docs/build-your-app)
 for the function wrapper.
 
@@ -59,26 +60,11 @@ investigating a rule that works in one environment but not another, compare
 both versions and the selected Rail versions. An updated rule can require a
 processor or reader your older adapter cannot run.
 
-## Released capability boundary
+## What these versions support
 
-SDK 0.1.1 supports Observe and Enforce wrappers, application signing, saved
-approval continuations and reconciliation of uncertain operations. It also
-includes interfaces for application-supplied Guard handlers and explicit fact
-readers. Start with a Policy Rail that compares ordinary input fields, as in
-the invoice quickstart.
+SDK 0.2.0 and sidecar 0.3.0 support deployment discovery, signed Observe and Enforce checks, approval recovery and execution checkpoints. Configure the handlers and readers required by the Rails you select. Start with a rule that compares an ordinary input field. Then exercise each configured Guard or Data Rail with a matching request and a missing input.
 
-Automatic Rail-owned Contextual AI, the expanded built-in Guard protections and
-automatic Data reader bindings need newer integrations than SDK 0.1.1 provides.
-Before enabling those requirements, choose a released SDK and Runtime that
-support them together. The Rail editor and current repository source can
-describe capabilities that an older installation cannot fulfil. Missing
-handlers or readers must leave the check unavailable rather than letting a
-required rule pass.
-
-The older provider-specific extractor interface is not the setup for AuthRail
-Contextual AI. That feature is operated by AuthRail and does not ask customers
-for model credentials. The [Policy Rail guide](/docs/rails) explains its
-material disclosure and assessment flow.
+[How the sidecar works](/docs/sidecar) follows the call and its result. The [Guard Rail guide](/docs/guard-rails) explains what an enabled Contextual AI assessment discloses.
 
 The recording illustrates the versions used in that application. Use the table
 above for package installation, then test your own protected function. If you
@@ -147,11 +133,11 @@ The downloaded sidecar program and the Docker image it starts are separate
 release artifacts. Version 0.2.0 of the program selects an older Docker image;
 it does not automatically select the Docker tag with the same version number.
 These details help you identify an existing installation or discuss an upgrade.
-The installation guides show which command to run without asking you to choose
-an image manually.
+
 
 | Installed component | Identity |
 | --- | --- |
+| Docker Hub and GHCR image `0.3.0` | Multi-platform digest `sha256:6f46d42d0826e7f7db592dc32e42d5c093229e11a4c8f08b287d541fe4e072e6`, built from revision `403ea03`. |
 | Sidecar program 0.2.0, also used when running without Docker | Revision `1f436c89d52f6e19c778fda561815cb7c27415ea`. |
 | Docker image started by that program | Reported version `0.1.0`, revision `5547cc5041558aaa23437b484e7a789600de6c5e`, image digest `sha256:cb6e60475146ead55bcec56d5da14fcc75e2bf7e776b584b01ace5426a5356f4`. |
 | Docker tag `0.2.0`, published separately | Image digest `sha256:5ca550de03a591c42d490374229bca57980b3e000b7b86bb3366174b317b48b4`; Linux amd64 and arm64. Guided setup does not choose this image. |

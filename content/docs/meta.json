@@ -32,6 +32,7 @@
     "go",
     "python",
     "---Runtime deployment---",
+    "sidecar",
     "modes",
     "docker",
     "native",

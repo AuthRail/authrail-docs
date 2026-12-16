@@ -4,19 +4,13 @@ description: "Link an MCP-capable assistant to AuthRail and grant the access it 
 icon: PlugsConnectedIcon
 ---
 
-Add AuthRail MCP to an assistant you already use, such as ChatGPT or
-Claude, or give it to the coding agent helping you build your application.
-Both can ask AuthRail for information and use the tools you grant them.
-What you grant depends on the job.
+Connect an assistant such as ChatGPT or Claude when you want it to work with AuthRail on your behalf. It connects through the Model Context Protocol (MCP), which lets it discover tools and call them with the permissions you grant. An assistant that looks up pending approvals needs different access from one that can request a payment. Choose the job first, then grant the tools it needs.
 
 | Who needs MCP | What you give them |
 | --- | --- |
 | An assistant you use for everyday work | Connect AuthRail to the assistant. Let it inspect the workspace or request reviewed business Actions, depending on its access. |
 | A coding agent building your app | Connect AuthRail to the coding agent. Give it the integration guidance and workspace tools it needs to help wire up your application. |
 | The agent inside an app you are building | [Connect your application as an MCP client](/docs/integrate-mcp) if the running agent needs to discover or request AuthRail tools. |
-
-MCP stands for Model Context Protocol. An MCP client uses it to discover
-the tools a server offers and call the ones it has permission to use.
 
 ## Connect and choose access
 
@@ -49,6 +43,12 @@ assistant to list the models it can use.
 Ask your connected assistant to list the named Models available to this deployment. The assistant can use `authrail_list_available_models` with workspace read access. Compare the returned names with the grants on the Models page. Listing models does not invoke one. To make a model request, select a returned name and explicitly ask the assistant to invoke it with test input. [Model invocation and disclosure](/docs/models).
 
 If you own a downstream MCP tool and want its arguments and result checked locally, follow [Protect a local MCP tool](/docs/integrate-mcp#protect-a-local-mcp-tool).
+
+## What can I ask my assistant to do?
+
+Start with a question you can answer yourself in the workspace: “Which workspace am I connected to?” The assistant can call `authrail_get_workspace_summary` without any arguments. Next try “Which business tools can I use here?” That uses a different tool and needs the corresponding consent. An empty list can be correct even after a successful sign-in.
+
+You can also ask for work that changes something. For example, an assistant can prepare a draft or request an Action. Read the response before asking it to try again. A draft can be waiting for publication; an Action can be waiting for a person. Neither requires submitting a duplicate. The [tool reference](/docs/mcp-tools) groups all hosted tools by task and lists the required arguments.
 
 ## Give your coding agent AuthRail MCP
 

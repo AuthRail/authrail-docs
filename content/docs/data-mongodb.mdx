@@ -4,9 +4,7 @@ description: "Use a read-only MongoDB account to retrieve a field from a matchin
 icon: StackIcon
 ---
 
-Use MongoDB to look up a document using an identifier the Action already
-supplies. For example, a payment review Action can use its `supplierId` to
-read the applicable payment limit from the supplier's document.
+Suppose your application stores one MongoDB document per supplier. A payment request already identifies the supplier, so the rule can use that identifier to find the right document and read its payment limit. Before configuring the connection, locate one known supplier and note the exact field path and type of its limit.
 
 ## Set up access
 
@@ -35,3 +33,9 @@ An ambiguous match or a value with the wrong type cannot be used by a rule.
 
 Check the source against a known identifier and confirm the
 unavailable-information outcome with a missing identifier before publishing.
+
+## Distinguish a missing document from a missing field
+
+Start with a document you can inspect using the configured read account. Write down its identifier, the identifier's BSON type and the value at the selected field path. A string of hexadecimal characters can look exactly like an ObjectId on screen while having a different type in the collection. A query with the wrong type finds no matching document.
+
+Once a known document works, test a second one where the nested field is absent. That case exercises the rule's handling of unavailable information. A document whose limit is the number zero exercises a different case: the lookup supplied a value and the rule can compare it. Check the decision for each before publishing changes to the field mapping.

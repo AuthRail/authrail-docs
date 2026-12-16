@@ -4,25 +4,15 @@ description: "Configure an application deployment, its sidecar, and the SDK that
 icon: GearIcon
 ---
 
-Open the Agent’s application deployment under **Agents → Deployments →
-Configure**. Select published Rails, choose the mode, issue its deployment
-token, and register the application’s public signing key.
+Start with the service that performs the business operation. **Your application** is the server where the agent’s tool actually runs. For instance, if an assistant asks for a refund and your payments service calls the provider, the payments service is the application that uses the SDK. **The sidecar** is a separate process beside that service. It receives requests from the SDK and fetches rules for your deployment from AuthRail.
 
-## Put each credential in the right process
+## Prepare the deployment in AuthRail
 
-| Setting | Who uses it |
-| --- | --- |
-| Deployment token | The sidecar authenticates to AuthRail and resolves the organisation and deployment. |
-| Adapter token | The application and sidecar authenticate calls to the private local listener. Generate a separate random value of at least 32 characters. |
-| Application Ed25519 private key | The application signs requests. Keep the key in the protected executor. |
-| Application public key | Register it in AuthRail and mount it for the sidecar to verify application requests. |
-| Provider credentials | Keep them with the component that performs the reviewed action. For an application-owned function, that is the application. |
+Open **Agents → Deployments → Configure** for the application. Choose the published Rails that should apply and select Observe or Enforce. Issue a deployment token for the sidecar, then register the public signing key you generate below. Once the sidecar starts with this token, it can retrieve the rules you selected.
 
 ## Generate the application key
 
-For a new application integration, create an Ed25519 signing key in a
-private directory. Register the public PEM on the application deployment
-and supply the same public PEM to the sidecar.
+Your server signs requests so the sidecar can verify which application submitted them. Generate one Ed25519 key pair in a private directory for the deployment. The first command creates the private key; the second extracts its public half.
 
 ```sh
 umask 077
@@ -30,26 +20,53 @@ openssl genpkey -algorithm ED25519 -out application-private.pem
 openssl pkey -in application-private.pem -pubout -out application-public.pem
 ```
 
-The SDK uses `application-private.pem`. Keep that file and the adapter token
-out of the agent’s environment.
+Store the private key in your secret manager and grant your application access to it. Register the public PEM in the deployment and give the sidecar a copy. PEM is the text format used to store the key. The private key signs a request; the public key verifies the signature.
+
+## Create the shared adapter token
+
+Generate a random value once, for example with `openssl rand -hex 32`, and store it as a secret. Give both the application and the sidecar access to **the same value**. When your application connects, the SDK sends that value to the sidecar, which compares it with its configured adapter token. Generating a second value for the application would cause the connection to fail.
 
 ## Configure the sidecar process
 
 | Setting | Purpose |
 | --- | --- |
-| `AUTHRAIL_CONTROL_PLANE_URL` | HTTPS API address supplied for the installation. |
+| `AUTHRAIL_CONTROL_PLANE_URL` | AuthRail address the sidecar uses to retrieve its rules. For the hosted service, use `https://api.authrail.io`. |
 | `AUTHRAIL_DEPLOYMENT_TOKEN` | Deployment credential. The container launcher can read it from `AUTHRAIL_DEPLOYMENT_TOKEN_FILE`. |
 | `AUTHRAIL_ADAPTER_TOKEN` | Local SDK credential. The container launcher supports `AUTHRAIL_ADAPTER_TOKEN_FILE`. |
 | `AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE` | Path to the registered Ed25519 public PEM. |
 | `AUTHRAIL_STATE_FILE` | Private persistent state path. Retain it across restarts. The container recipe supplies its own state mount. |
 | `AUTHRAIL_HEALTH_ADDR` | Local listener address. The default is `127.0.0.1:7078`. |
 
-The sidecar uses its deployment token to identify the organisation and
-deployment when it starts. The SDK connects to that sidecar and signs
-requests using the application’s private key. When configuring a separate
-test installation, issue its deployment token and make sure the SDK
-uses that test deployment’s local sidecar. Use [container setup](/docs/docker) or [native setup](/docs/native)
-for startup commands, and [Compatibility](/docs/compatibility) to check your build.
+For a host process, pass these settings through your service manager. For containers, mount the public PEM and the private state directory at the paths visible **inside the sidecar container**. Use the [Docker setup](/docs/docker), [Kubernetes manifest](/docs/kubernetes) or [native startup commands](/docs/native) to start it.
+
+## Configure your application
+
+The SDK receives connection options from your code. The downloadable examples read the following environment variables so you can run the same program with different deployments.
+
+| Sample application setting | Value to provide |
+| --- | --- |
+| `AUTHRAIL_SIDECAR_URL` | The local listener, normally `http://127.0.0.1:7078`. In Kubernetes the SDK and sidecar run in the same Pod. |
+| `AUTHRAIL_ADAPTER_TOKEN` | The value you generated above. Both processes read this secret. |
+| `AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE` | The **path in the application** where your secret manager mounts `application-private.pem`. The sample reads the file and gives the key to the SDK. |
+| `AUTHRAIL_OPERATION_VERSION_ID` | For the sample, copy the version ID of the Action you configured. Your own service can map each function it exposes to its Action version. |
+
+**If your application already reads from a secret manager**, use that client when your service starts. Pass the adapter token and private key directly to the SDK constructor or connection method. Node.js accepts the PEM text, Python accepts the PEM bytes, and Go’s `ParseExecutorPrivateKeyPEM` converts those bytes to the key used by `Connect`. The file path above is only how the examples load the key. You can also use a mounted secret without storing credentials in a project or a shell profile.
+
+After connecting, run one allowed and one denied request from the [first-call example](/docs/getting-started#run-the-sample-with-an-sdk).
+
+## Optional sidecar settings
+
+The settings above are sufficient for the SDK walkthrough. For an existing installation, the sidecar also accepts these options:
+
+| Setting | When to use it |
+| --- | --- |
+| `AUTHRAIL_SYNC_INTERVAL` | Change how often the sidecar checks for updated rules. The default is five seconds. |
+| `AUTHRAIL_TRUSTED_KEY_SHA256` | Pin independently verified signing-key fingerprints when you manage trust explicitly. These identify the keys that sign deployment rules. |
+| `AUTHRAIL_PREVIOUS_EXECUTOR_PUBLIC_KEY_FILE` | Keep the previous application verification key available during a key rotation. |
+| `AUTHRAIL_OPERATOR_TOKEN` | Give an operator access to the local recording-gap endpoints with a separate credential. |
+| `AUTHRAIL_OTLP_ENDPOINT` | Send telemetry to your OpenTelemetry Collector. |
+
+The [sidecar operations reference](https://github.com/AuthRail/authrail-sidecar/blob/v0.3.0/OPERATIONS.md) covers the release-specific startup and operator settings.
 
 ## Verify which identity is connected
 

@@ -6,8 +6,7 @@ icon: BookOpenIcon
 
 import { AUTHRAIL } from '@/lib/constants';
 
-Use this page to find the SDK for your application, the Runtime release
-references, or help with an integration you already run.
+Use the package links below to install AuthRail in your application or check which release you already run. If you are choosing an integration for the first time, the [application guide](/docs/build-your-app) explains where the SDK belongs, while [Connect an assistant](/docs/mcp) walks through giving an MCP client access to AuthRail.
 
 ## SDKs and sidecar releases
 
@@ -44,10 +43,9 @@ the integration guides below.
 
 ## Integration references
 
-Use the [SDK integration guide](/docs/build-your-app) for application-facing
-examples. The [MCP setup guide](/docs/mcp) shows how to connect an assistant.
+Use the [application integration guide](/docs/build-your-app) when your service owns the function. To build your own client, the [sidecar HTTP specification](/docs/api-reference) gives the request and response contracts. To connect an assistant, use [MCP setup](/docs/mcp) and look up individual calls in the [MCP tool catalog](/docs/mcp-tools).
 
-## Other integration references
+## Sandbox and interception references
 
 The optional [OpenShell integration](/docs/openshell) combines customer-operated
 sandbox restrictions with AuthRail's business authorization. Consult the
@@ -58,14 +56,6 @@ installation and operation.
 <a href={AUTHRAIL.references.openappa}>OpenAPPA</a> is an external reference for
 tool-call and tool-result interception patterns. AuthRail has its own SDKs,
 Rails, approvals and recovery contracts, which are described in these guides.
-
-## Find the guide for your setup
-
-If you run a function in your own service, start with
-[Run an Action from your application](/docs/getting-started). For a connected
-assistant, follow [Run an Action from an assistant](/docs/hosted-actions).
-Use [Compatibility](/docs/compatibility) when choosing packages for an
-existing sidecar installation.
 
 ## Reporting a problem
 

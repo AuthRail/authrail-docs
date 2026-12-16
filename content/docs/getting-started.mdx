@@ -1,68 +1,40 @@
 ---
-title: "Run an Action from your application"
-description: "Connect an invoice reader, check its request, and find the decision in Activities."
+title: "Protect your first function"
+description: "Choose an existing function, give it a rule and check which requests reach it."
 icon: PlugsConnectedIcon
 ---
 
-Start with a function in your application that accepts an `invoiceId` and
-returns the invoice’s ID and status. Use two records in a test environment: `invoice_123` with status `open`
-and `invoice_456` with status `paid`. Both should exist so you can tell
-the difference between a blocked request and an invoice the application
-couldn’t find. The rule will allow the first read and block the second
-before the reader runs.
+In this walkthrough, an assistant asks for a price quote. Your application should calculate the quote for an amount of 80 and decline an amount of 150. Both are valid numbers, so seeing a different outcome for the second request will tell you whether the rule actually controlled execution. The sample program includes the quote function and a counter that shows exactly how many times it ran.
 
-## Define the operation and its rule
+## Describe the function
 
-1. [Register an Agent](/docs/agents) for the application.
-2. Choose **Actions → Add action**. Create **Read invoice** with Action ID
-   `invoice.read`, a text input `invoiceId`, and text results `invoiceId` and
-   `status`. Review the definition and keep its reviewed version for the SDK.
-3. Create a [Policy Rail](/docs/policy-rails) for **Read invoice**. Add
-   a rule for `invoiceId` equal to `invoice_123` with outcome **Allow**.
-   Add a rule for `invoiceId` not equal to `invoice_123` with outcome
-   **Block**. Use a reason such as “This deployment can read the sample
-   invoice only.” Save and publish.
-4. On the Agent’s application deployment, open **Configure**, select the
-   published Rail and choose the mode. Observe is useful for seeing advisory
-   decisions. Enforce gates the function and result. A deployment with the
-   required reviewed configuration and protected boundary can start in Enforce.
+Register your test application in **Agents**. Under **Actions → Add action**, describe the operation the assistant can request. For this example, the quote takes a number called `amount` and returns a number called `quoted`. Review the Action and copy its version ID. The application uses that ID to tell the sidecar which operation it is about to perform.
 
-## Connect and call the function
+## Give yourself a rule you can test
 
-Run the sidecar [as a container](/docs/docker) or [as a native process](/docs/native).
-The sidecar connects using its deployment token. The application signs requests
-using its own private key and calls the sidecar with a separate adapter token.
+Create a [Policy Rail](/docs/policy-rails) for the quote Action. Allow amounts up to and including 100, deny larger amounts, and allow the result of a permitted quote to be released. Publish the rule and select it under **Deployments → Configure** for the test application. Choose **Enforce** so a denial can stop the quote from being calculated.
 
-The [application integration](/docs/build-your-app) shows the code in Node.js,
-Go, and Python for protecting a function. Use the reviewed Action version,
-the caller authenticated by your application, and a resource identity resolved
-by your application. Use a stable business request key for each intended read.
+## Connect the application
 
-## Make the two test requests
+[Configure the sidecar and your application](/docs/configuration), then start the sidecar beside the process that will calculate the quote. In this exercise, the program you download **is** that application. It uses the same adapter token as the sidecar and the private key paired with the public key you registered. You can run the sample without connecting a payment provider or setting up a database.
 
-Use a fresh request key for each test. Keep the same caller and the same
-reviewed Action version. Give the two inputs to the wrapped function, rather
-than calling the invoice service directly.
+## Run the sample with an SDK
 
-| Request input | Expected in Enforce |
-| --- | --- |
-| `{"invoiceId":"invoice_123"}` | The reader returns the allowed invoice and its checked status. |
-| `{"invoiceId":"invoice_456"}` | The call is blocked and the reader is never invoked. |
+In the shell where you will start the sample, load `AUTHRAIL_ADAPTER_TOKEN` from the same secret you supplied to the sidecar. Set the three values below as well, substituting the path where your application can read its private key and the Action version ID you copied earlier.
 
-For the blocked request, put a temporary log inside your invoice reader
-or inspect its existing logs. That gives you a way to check whether it ran.
-For the allowed request, compare the checked reply with the invoice record
-you expected. Reuse the same setup for these two tests so the invoice ID
-is the change your Policy Rail is responding to.
+```sh
+export AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE="/path/to/application-private.pem"
+export AUTHRAIL_OPERATION_VERSION_ID="your-action-version-id"
+export AUTHRAIL_SIDECAR_URL="http://127.0.0.1:7078"
+```
 
-## Check the decisions
+Choose [Node.js](/docs/node#run-your-first-call), [Go](/docs/go#run-your-first-call) or [Python](/docs/python#run-your-first-call) to download the complete program and run it. Each one sends two requests, for 80 and 150. The quote function returns a number without calling a database or payment provider. It reports the permitted quote and checks that its callback ran exactly once.
 
-Open **Activities** and locate the two executions. For the allowed invoice,
-check the call decision, the execution event, and the result. For the other
-invoice, check the block reason and confirm the application didn’t enter
-the reader. In Observe the reader may run for both inputs, so compare its
-execution with the advisory decision.
+If the client cannot connect, first check that the sidecar has loaded the deployment and that both processes use the same adapter token. If the program reaches the sidecar but sees a different decision, open the deployment and confirm the selected Action version, published rules and mode. The program gives each run fresh action keys, so you can repeat the exercise after changing a rule.
 
-If the two requests produce the same unexpected decision, check the
-deployment’s selected Rail versions and the exact Action version you passed
-to the SDK before changing the invoice code.
+
+## Check the result, then use your own operation
+
+The first request should return `{"quoted":80}`; the second should be denied. The counter should read one. Open **Activities** to find the decisions for both requests and compare them with the count. If both requests ran, check the mode and make sure the caller reached the SDK wrapper.
+
+To apply the same pattern to your service, choose the business operation the assistant already requests, such as issuing a refund. Describe that operation’s real input and output in an Action, and put the provider call inside the SDK callback. Keep the provider credential in your service. The [application integration guide](/docs/build-your-app) walks through that change.

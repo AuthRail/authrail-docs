@@ -3,11 +3,13 @@ title: "Run the sidecar in Kubernetes"
 description: "Deploy two application replicas with local rule checks and recoverable sidecar state."
 ---
 
-Run the protected application and the sidecar in the same Pod. Your Service routes requests to the application port. The SDK calls the sidecar on Pod loopback. A second replica has its own sidecar, cached rules and pending reports.
+If your application already runs behind a Kubernetes Service, keep that Service as the address your callers use. Add the AuthRail sidecar as a second container in each application Pod. When Kubernetes sends a request to a replica, the SDK in that replica reaches its own sidecar at `127.0.0.1:7078` because the two containers share the Pod’s network.
+
+The example deploys two replicas. Each sidecar keeps its signed rules and pending reports on a separate persistent volume. If one Pod is replaced, the other ready Pod can handle new requests while the replacement reattaches its own volume and delivers any reports still waiting there.
 
 ## Prepare the application and storage
 
-Configure a deployment and its signing key in [Runtime configuration](/docs/configuration). In the workload namespace, create an `authrail-payment` Secret through your secrets manager with four keys: `deployment-token`, `adapter-token`, `executor-public.pem` and `executor-private.pem`. The two containers receive different selections from the Secret. The application reads its private PEM and adapter token when constructing the SDK client.
+The payment service is the application in this manifest. Its SDK signs payment requests with the private key, while its sidecar uses the matching public key to verify them. [Set up the deployment and keys](/docs/configuration) before creating the workload. In the workload namespace, create an `authrail-payment` Secret through your secrets manager with four keys: `deployment-token`, `adapter-token`, `executor-public.pem` and `executor-private.pem`. The two containers receive different selections from the Secret. The application reads its private PEM and adapter token when constructing the SDK client.
 
 Replace the example application image below with your SDK-enabled payment service. It must listen on port 8080, serve its own readiness check at `/ready`, and read the connection settings shown. The example uses a default StorageClass that supports dynamic ReadWriteOnce claims and volume group ownership. Size the claims for your deployment. For an existing Service, adapt its selector and port during your normal rollout.
 
@@ -133,3 +135,7 @@ kubectl exec payment-0 -c sidecar -- /usr/local/bin/authrail-container health
 Expect two ready containers per Pod and a bound claim per replica. Send an allowed test request through your application Service and find its action key in **Activities**. Try a denied request in Enforce and confirm that the provider callback never ran.
 
 If the sidecar in `payment-0` stops, its readiness check takes that Pod out of the Service’s ready endpoints. New requests can reach `payment-1` once routing updates. A replacement `payment-0` reattaches `state-payment-0` and can deliver reports saved there. For a payment interrupted after execution started, [recover the original attempt](/docs/recovery) before considering a retry. Scaling adds independent pairs and does not transfer queued reports between them.
+
+## What to look for during a restart
+
+In a test deployment, note the claim name and the volume bound to it before replacing a Pod. Use the application's Service address to check that a new request can complete on the remaining ready Pod. When the replacement becomes ready, compare its volume with the one you recorded. If the old sidecar had reports waiting for delivery, check both the local pending count and the arrival of the original report. An empty queue by itself could also mean the replacement started on an empty volume.

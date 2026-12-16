@@ -4,10 +4,16 @@ description: "Choose whether Runtime records advisory decisions or gates the pro
 icon: ShieldCheckIcon
 ---
 
+Suppose you want to introduce a limit on the refunds your support assistant can issue. Observe lets you see which existing requests would exceed the limit while the service continues processing them. When the rule is ready to control actual refunds, switch the deployment and the SDK to Enforce.
+
 | Mode | Before the function | After the function |
 | --- | --- | --- |
 | **Observe** | Records what the selected Rails would decide. The function continues. | Records the result check without changing what the application returns. |
 | **Enforce** | Runs the protected function only when the call check permits it. Approval holds the exact request. | Checks the returned value before the application releases it. |
+
+## Try one rule both ways
+
+Choose a harmless function with an input your test rule denies. In Observe, the caller can still get a useful response while you examine why the rule matched. This helps you find legitimate requests the rule would interrupt. Switch the deployment and application wrapper to Enforce when you want that same decision to stop execution. Verify the function invocation count as well as the decision recorded in Activities.
 
 ## Move an application from Observe to Enforce
 
@@ -29,14 +35,6 @@ business function. An advisory block with a completed execution can be
 expected in Observe. An enforced block should stop the function before it
 starts. If you still see the old mode, check that the application is using
 the intended deployment and local sidecar.
-
-## Choose a mode for the outcome you need
-
-If you want to see how a rule would affect an existing application,
-start with Observe and compare several representative requests against
-their decisions. Use Enforce when the protected route has to stop a
-business operation or hold it for review. Check that callers actually
-reach the protected wrapper before relying on an Enforce deployment.
 
 ## Verify the behaviour
 

@@ -4,72 +4,109 @@ description: "Install the Node.js SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Use the Node.js SDK in the server process that calls your business
-service. It works in JavaScript and TypeScript projects. For example,
-put the SDK in the server route that calls your invoice reader. That
-route can get the authenticated employee and account from server code
-before it asks AuthRail for a decision.
+Suppose your Node.js application lets a support assistant issue refunds. Today, when the assistant requests a refund, your service calls the payment provider. You want it to handle routine refunds automatically and wait for a manager’s approval when the amount exceeds your team’s limit.
 
-Install the core Runtime adapter in that project:
+Install the AuthRail SDK in the service that sends the refund. Before calling the provider, that service asks its sidecar whether the request may proceed. If the rule allows it, the SDK calls the code that issues the refund. If approval is required, your service can save the request and continue after a manager approves. The payment credentials stay where your service already uses them.
+
+Start with a price quote so you can try an allowed and a denied request without moving money. Once you can see which quote actually ran, apply the same pattern to the refund.
+
+## Run your first call
+
+[Set up the sample Action, rule and sidecar](/docs/getting-started), then save [the complete first-call.mjs program](/examples/first-call.mjs) in an empty directory. Use Node.js 20 or newer. In that directory, using the same shell where you set the sample variables, run:
 
 ```sh
 npm install @authrail/sdk-node@0.2.0
+node first-call.mjs
 ```
 
-You can also install the same package from the [GitHub release](https://github.com/AuthRail/authrail-sdk-node/releases/tag/v0.2.0).
+Expected output:
 
-```sh
-npm install https://github.com/AuthRail/authrail-sdk-node/releases/download/v0.2.0/authrail-sdk-node-0.2.0.tgz
+```text
+amount=80 decision=allow quoted=80
+amount=150 decision=deny
+function calls=1
 ```
 
-[Run an Action from your application](/docs/getting-started) prepares the Agent, Action,
-Rail, and deployment. Then follow [Integrate the SDK](/docs/build-your-app)
-and select **Node.js** in the code tabs. Use the Node.js tab in
-[Approvals](/docs/approvals) or [Execution and recovery](/docs/recovery) for
-requests that need continuation.
+Both requests reached the sidecar, but only the quote for 80 reached your code. You can see that in the final count: the application calculated one quote, even though the assistant asked for two.
 
-[Compatibility](/docs/compatibility) explains which Runtime capabilities the
-published adapter supports. For model calls, use the Node.js tab in
-[Models and routing](/docs/models#call-a-configured-model).
+## Connect your server to its sidecar
 
-For a first check, run the invoice Action in a server-side test
-handler. In the Node.js tab, inspect the returned result and the call and
-result decisions. When you switch from the test reader to your real
-service, keep the invocation inside the callback passed to Enforce.
+Start the sidecar with the deployment token and the public signing key you registered in AuthRail. In your application’s startup code, give the SDK the sidecar address, the shared adapter token and the matching **private** signing key. The adapter token lets the SDK connect, and the key lets it sign the requests your application makes. [Settings for the sidecar and the application](/docs/configuration)
 
-## Use the client in a request handler
+In the example below, `AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE` contains the path to the private key mounted in your application. Node reads the token from the process environment and the PEM text with `readFile`. If you retrieve both secrets with your secret manager’s JavaScript client, pass the returned token and PEM text as `adapterToken` and `executorPrivateKey`.
 
-Create the client in the protected server process. Resolve the principal
-from your authentication middleware and the invoice from your service
-before calling the shared SDK example. Keep the signing key and adapter
-token on the server.
+```ts
+import { readFile } from 'node:fs/promises';
+import { EnforceClient } from '@authrail/sdk-node';
 
-If the wrapper throws `EnforceBlockedError`, check its phase. A call
-block stopped the protected function before execution. A result block
-may follow a completed operation. If the error includes an
-`approvalContinuation`, save it privately with the task and use the
-[Node.js approval example](/docs/approvals#save-the-checked-call-then-resume-it)
-to resume it after review.
+const client = await EnforceClient.connect({
+  sidecarUrl: process.env.AUTHRAIL_SIDECAR_URL ?? 'http://127.0.0.1:7078',
+  adapterToken: process.env.AUTHRAIL_ADAPTER_TOKEN!,
+  executorPrivateKey: await readFile(process.env.AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE!, 'utf8'),
+});
+```
 
-## Protect a payment
+## Decide whether the quote may run
 
-In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+Suppose your existing function is `const quote = amount => ({ quoted: amount });`. In the tool that used to call `quote(amount)`, call `client.enforce` and move the call to `quote` inside its callback:
+
+```js
+const checked = await client.enforce(operation, { amount }, input => {
+  return quote(input.amount);
+});
+return checked.result;
+```
+
+The runnable example builds `operation` before each request. It identifies the quote Action in AuthRail and this particular request in your application. Its Action version ID stays the same for both quotes because the same rule applies, while its request key changes because these are two separate quotes. The second argument carries the proposed amount. The SDK calls the function you supplied only once it has permission to execute, so using the callback’s input ensures the function sees any changes required by the rules.
+
+With the example policy, a request for 80 enters the callback and returns `{"quoted":80}` after its result check. A request for 150 is denied before the callback starts, so there is no quote to return. If a different rule blocks the **result**, the function has already run, but the application must withhold its answer.
+
+## Try a rule before enforcing it
+
+Connect an `ObserveClient` with the same sidecar settings and select Observe on the deployment. Then let the quote run and read the decision separately:
+
+```js
+const run = observer.observe(operation, { amount }, () => quote(amount));
+const originalQuote = await run.result;
+const checks = await run.observation;
+console.log(checks.callDecision?.outcome);
+```
+
+For an amount of 150, Observe still returns a quote even though the call decision says `deny`. This lets you measure how a proposed rule would affect existing traffic. Use Enforce when a denial should prevent the quote from being calculated.
+
+## Apply the same check to a refund
+
+Once the quote example works, move the same check to the support tool that issues refunds. Look up the payment in the customer’s authorised account. Build `operation` for your refund Action using that payment’s ID as the resource and a stable action key saved with the refund task. For this example the Action takes a numeric `amount` and returns a text `reference`. In the example, `provider` stands for your payment client and `tasks` is the store your application uses for refund requests. Adapt their methods to the interfaces in your service.
+
+A refund changes the provider’s records, so save the execution details with the task before sending it. If your service loses the provider’s response, it can use those saved details and the provider idempotency key to look up the original refund.
 
 ```js
 const checked = await client.enforce(
   operation,
-  { amount: payment.amount },
+  { amount: refundAmount },
   async (input, execution) => {
-    const receipt = await provider.pay(input.amount, {
+    const receipt = await provider.refund(payment.id, input.amount, {
       idempotencyKey: execution.providerIdempotencyKey,
     });
     return { reference: receipt.id };
   },
-  { executionCheckpoint: recovery => tasks.saveRecovery(payment.id, recovery) },
+  { executionCheckpoint: recovery => tasks.saveRecovery(refundTaskId, recovery) },
 );
 return checked.result;
 ```
 
-Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+If the refund needs approval, save its continuation with the task and tell the assistant the refund is awaiting review. Once a reviewer approves it, resume that same task. If the provider times out after the refund starts, check the original attempt before offering to try again. [Resume a reviewed request](/docs/approvals#save-the-checked-call-then-resume-it) · [Recover an interrupted refund](/docs/recovery)
 
-[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-node/blob/v0.2.0/examples/enforce-payment.mjs) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)
+## Other things you can do with the SDK
+
+Once the quote runs as expected, choose the next operation according to what your application needs. The linked guides show the request and response in context.
+
+| Task | SDK calls and options | When to use them |
+| --- | --- | --- |
+| [Pause for review](/docs/approvals) | `approvalStatus`, `resumeApproval`, `resumeApprovalFrom` | A blocked error can carry an approvalContinuation. Persist it with the task before responding to the agent. Resume the same callback after the reviewer approves. |
+| [Recover a continuation](/docs/approvals) | `recoverApprovalFrom`, `refreshApprovalFrom` | Recover an issued permit after interruption. Refresh a continuation when the request needs another review. |
+| [Record or investigate an effect](/docs/recovery) | `executionCheckpoint`, `releasedResultCheckpoint`, `executionStatus`, `reconcile` | Save recovery details before the callback. Save a released result separately if the application must return it again. Check provider evidence before reconciling an uncertain outcome. |
+| [Track a sequence of calls](/docs/api-reference) | `admitTrajectorySession`, `retireTrajectorySession`, `migrateLegacyTrajectorySessions` | Admit a session for a principal and use the returned generation on related calls. Retire it when finished. Migration is for deployments moving off legacy sessions. |
+| [Read facts or process content](/docs/facts) | `lookupCustomerFact`, `newCustomerAPIReader`, `lookupStripeInvoiceStatus`, `lookupQuickBooksInvoiceBalance`, `extractContextFact`, `newOpenAIDecisionsExtractor`, `openAIDecisionsConfigSha256` | Choose a reader for the source your rule uses. Register the source or Guard handler when you build the client. |
+| [Call a configured model](/docs/models) | `models.invoke`, `models.stream` | Use invoke for one complete response. Consume stream events when your application displays incremental output. |
+| [Implement a custom wrapper](/docs/api-reference) | `discover`, `prepare`, `guardRequirements`, `evaluate`, `checkedCall`, `claimApproval`, `recoverApprovalPermit`, `reportObservedExecution`, `reportExecution` | ObserveClient exposes individual protocol steps. A custom wrapper takes responsibility for the ordering and recovery described in the HTTP API. |

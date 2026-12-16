@@ -4,11 +4,7 @@ description: "Bring information from an API, database, or MCP tool into a decisi
 icon: StackIcon
 ---
 
-A Data Rail gives a rule information it needs from another system. A
-payment request may contain the supplier ID and amount, while the
-supplier’s payment limit lives in a finance database. The Data Rail uses
-the supplier ID to look up that limit. A Policy Rail can then compare the
-requested amount with the returned limit.
+A request to pay a supplier usually contains an amount and a supplier ID. To decide whether the amount is within the supplier’s limit, the application also needs the limit Finance has on record. A Data Rail defines how to look up that value, so a Policy Rail can compare the amount in this request with information from the system that owns it.
 
 ## Decide what to read
 
@@ -25,6 +21,12 @@ three things before creating the Rail:
 The payment amount comes from the request. The limit comes from your source.
 Use matching currency and units before comparing them. If the source uses
 minor units, configure your comparison so both values use minor units.
+
+## Choose a value you can trust
+
+Start from the decision you want to make and work backward. If a rule needs the current balance, taking a number from the agent's prompt lets the requester supply the answer to its own check. Instead, use the account ID your application resolved and read the balance from the account system. Specify whether the returned amount includes pending transactions and which units it uses.
+
+Test three records: one with a positive balance, one with an actual zero and one that does not exist. Zero is a valid business value. A missing record is a lookup that supplied no value. Your rule may need to handle those two outcomes differently.
 
 ## Connect and check the source
 

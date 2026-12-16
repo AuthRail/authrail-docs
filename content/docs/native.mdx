@@ -4,11 +4,15 @@ description: "Run the sidecar as a host process beside the protected application
 icon: TerminalIcon
 ---
 
-Use the native process when your application runs directly on a host.
-Configure the application deployment and keys as described in
-[Runtime configuration](/docs/configuration). Sidecar 0.3.0
-starts from environment settings. Match the guide to your installed build
-using [Compatibility](/docs/compatibility).
+If your service runs directly on a Linux or macOS host, you can install the sidecar as a second process on that machine. Your application connects to it over loopback, and your process manager can restart it with the same credentials and state directory. Prepare the [deployment settings and signing key](/docs/configuration), then choose the release archive for your host.
+
+## Using Windows
+
+On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.3.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0)
+
+## Choose a home for the process and its state
+
+A host installation suits a service already managed by a process supervisor. Run the sidecar as a second process on that host. Decide where its state will live before starting it for the first time. A service account should retain access to that directory across restarts and upgrades. A temporary extraction directory is convenient for inspecting a release, but a poor place to leave pending reports.
 
 ## Download or build the matching binary
 

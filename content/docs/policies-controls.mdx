@@ -4,9 +4,7 @@ description: "Write the rules your organisation wants agents to follow and publi
 icon: ShieldCheckIcon
 ---
 
-A Policy is a written rule or set of rules that guides how your organisation
-works. It can say which operations agents may request, what information
-they may use, and which decisions a person must review.
+Write a Policy when your team needs to agree on what an agent is allowed to do. For a finance assistant, that agreement might cover which payments it can request, when a person must review one and which requests should always be blocked. Once the wording is agreed, a Policy Rail can apply those conditions to individual payments.
 
 For example, the organisation’s **Supplier payments** Policy could say:
 
@@ -46,6 +44,12 @@ Read the draft from the reviewer’s perspective: could they identify the
 supplier limit and know whether an exception needs approval? Once the
 wording is ready, complete the review and publish the version. Select
 that version when a Rail should use the Policy as its source.
+
+## Turn a sentence into a testable requirement
+
+Suppose a policy says “Get a manager's approval for large purchases.” Before publishing, settle three questions with the people who own purchasing. Which amount counts as large? Does the threshold include tax? Who is a manager for this request? Put those decisions into the Policy so that two people reading it will reach the same conclusion.
+
+Then look at the Action. If the function takes a total but supplies no currency, comparing it with a monetary threshold can produce the wrong answer. Correct the contract or identify a trusted source for the missing fact before writing the Rail. That is the point at which a business rule becomes something the application can check.
 
 ## Review policy conflicts
 

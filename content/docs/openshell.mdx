@@ -6,17 +6,11 @@ icon: TerminalIcon
 
 import { AUTHRAIL } from '@/lib/constants';
 
-<a href={AUTHRAIL.references.openshell}>NVIDIA OpenShell</a> runs an agent in a
-sandbox: an environment with restrictions on files, processes and network access.
-AuthRail checks the business operations your application performs for that agent.
-Together, they let an agent do useful work through a controlled route while
-keeping its access to the surrounding system limited.
+Suppose your engineering agent can prepare a release, but only your release service should have credentials to deploy it. Run the agent in an <a href={AUTHRAIL.references.openshell}>OpenShell</a> sandbox to restrict the files and network destinations it can reach. Give it a route to the release service so it can request a deployment there. The service can then use AuthRail to check the target application, environment and approval before deploying.
 
-For example, an engineering agent could prepare a release inside OpenShell and
-ask your release service to deploy it. OpenShell would restrict the agent's file
-and network access, while AuthRail would check the requested application,
-environment and approval before the release service uses its deployment
-credential. The service holds that credential outside the agent's sandbox.
+## Walk the route as the agent
+
+List what the sandbox can reach when it tries to perform one real task. For a release tool, the useful route is the authenticated release service: the agent proposes a change and the service checks it before calling the provider. If the sandbox also holds a provider key or a second release tool, that route needs its own protection. Try the intended route with a harmless denied input and inspect the release service to confirm it performed no deployment.
 
 ## Choose this integration when you operate the agent
 
@@ -83,7 +77,7 @@ select another deployment's credentials or replace the operation being checked.
 Use HTTPS when the request crosses a network boundary, with a certificate trusted
 by both the sandbox client and OpenShell's network supervisor. The sidecar remains
 on the application's private network; it is not the endpoint exposed to the
-agent. [Identify who is making the request](/docs/build-your-app#identify-who-is-making-the-request) explains which identity the protected application supplies.
+agent. [The application integration guide](/docs/build-your-app#call-the-function-through-the-sdk) explains which identity the protected application supplies.
 
 ## 3. Restrict the agent's environment
 

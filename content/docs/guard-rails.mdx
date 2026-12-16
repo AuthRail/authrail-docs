@@ -4,10 +4,7 @@ description: "Check, block, or change selected information before an Action or b
 icon: ShieldCheckIcon
 ---
 
-A Guard Rail applies to selected inputs or results on an Action. Use it
-when the application can perform an operation but the request or reply may
-carry information that should be blocked or withheld. The operation’s
-business permission still comes from its [Policy Rail](/docs/policy-rails).
+Suppose your support assistant may look up a customer profile, but the profile includes an internal note. A Guard Rail lets you select that field and remove it before the assistant receives the reply. You can also check incoming fields before the application runs the operation. Use a [Policy Rail](/docs/policy-rails) to decide whether the lookup itself may proceed.
 
 ## Create a Guard Rail
 
@@ -97,6 +94,12 @@ that should and should not match your actual data. Each published version fixes
 its behaviour, so adopting another profile remains a versioned change.
 
 </details>
+
+## Check the field at the point where it is used
+
+Suppose a Guard changes a destination in the arguments given to your callback. The callback has to use that checked destination. If it closes over the original request and passes the old value to the provider, changing the checked input achieves nothing. The same issue arises on the way out: return the result released by the wrapper, including any removed fields.
+
+In a test, capture just the destination received by a simulated provider and the field names received by the assistant. Comparing these two observations with the Guard decision tests both halves of the integration without logging the whole business payload.
 
 ## Verify what reaches the caller
 

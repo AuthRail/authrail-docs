@@ -4,10 +4,7 @@ description: "Connect accounts, MCP servers, and A2A agents."
 icon: PlugsConnectedIcon
 ---
 
-Use **Connections** to select a service, authorise access and review what
-AuthRail can call. The connection identifies the destination and its access.
-[Actions](/docs/actions) describe the operations, and [Rails](/docs/rails)
-govern requests for those operations.
+Connect a business account when you want AuthRail to perform work through that account. For example, to let a finance assistant look up a provider invoice, first connect the provider and review the invoice lookup it offers. The connection establishes which account will answer the lookup; the Action describes the lookup itself, and its Rails determine when the assistant may request it.
 
 | Connection | What to review |
 | --- | --- |
@@ -25,6 +22,12 @@ and can report the state of its task.
 
 For application-owned functions, the application can keep its provider
 integration and use the [SDK](/docs/build-your-app) to govern the call.
+
+## Decide whose account will perform the operation
+
+Consider two ways of sending a support reply. If your application already has a mail client and credentials, it can send the message inside a protected SDK callback. If an assistant should send through a service connected to AuthRail, configure that service here and review which operations the assistant can discover. Giving an assistant permission to read the workspace does not give it the ability to send email.
+
+When testing a connection, use a record visible to the account you connected. A successful sign-in proves that you reached the provider. Looking up the expected test record tells you whether you connected the intended tenant or account.
 
 ## Check the account and operation together
 

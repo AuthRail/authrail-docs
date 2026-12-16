@@ -4,10 +4,7 @@ description: "Use an Action input to look up one piece of information from your 
 icon: PlugsConnectedIcon
 ---
 
-Suppose your finance service can look up a supplier’s approved payment limit.
-Set up an API source so AuthRail can read that limit when an agent requests a
-payment. The service continues to own the limit. The rule uses the value the
-service returns for the supplier on the request.
+If your finance service already exposes a supplier’s payment limit over HTTPS, you can use that endpoint as the source for a Data Rail. Configure how the supplier ID in the payment request maps to the API query and which field in the response contains the limit. Finance can then update a limit in its own service without editing the payment rule.
 
 ## Configure the request
 
@@ -40,6 +37,12 @@ GET /suppliers/limit?supplierId=supplier_123
 Choose the authentication method your API uses and enter a credential limited
 to the lookup. AuthRail calls the configured address using HTTPS GET and
 rejects redirects. Use an endpoint whose implementation performs a read.
+
+## Trace one lookup
+
+For the example above, a request for `supplier_123` must produce a limit for that supplier. Run a second check with a different supplier whose limit you know is different. If the value stays the same, inspect the parameter mapping and any default account or caching behaviour in your API before relying on the result.
+
+The returned number also needs a business meaning. If one service measures amounts in cents and the Action uses whole currency units, the JSON can be perfectly valid and the decision still wrong. Use a single agreed unit or change the reader to return the unit the rule expects.
 
 ## Check the response before publishing
 

@@ -4,9 +4,7 @@ description: "Connect a read-only PostgreSQL account and select the value your r
 icon: StackIcon
 ---
 
-Use PostgreSQL when the information your rule needs already lives in a
-database. For this example, the Action supplies `supplierId` and the
-database supplies that supplier’s payment limit.
+When supplier limits live in PostgreSQL, a payment rule can look up the current limit as part of checking a request. Give the lookup a read-only account and write a query that takes the supplier identifier from the Action and returns the value your rule will compare with the requested amount.
 
 ## Prepare database access
 
@@ -43,7 +41,13 @@ a read-only transaction. It also applies the configured timeout and
 limits a returned record to 32 KB. Select the value the rule needs
 rather than returning a whole supplier record.
 
-## Check the source with two records
+## Match the row the caller is allowed to use
+
+If two accounts can both have a supplier named `north`, that name alone is a poor lookup key. Use an identifier unique in the view accessible to the read-only role. Test the query as that role. A query run as a database owner can return a row hidden by the role's access rules, so it cannot tell you what AuthRail will see.
+
+Return the column the rule needs and verify its type with a real example. For a numeric comparison, a row containing SQL NULL is a different case from a row containing zero. Include both when checking how the rule handles missing information.
+
+## Check a match and a missing record
 
 Use a supplier you know exists and verify the value and type. Then try
 an identifier with no matching row and confirm the unavailable-information

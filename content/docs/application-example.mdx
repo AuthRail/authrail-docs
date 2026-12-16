@@ -4,10 +4,7 @@ description: "See how AuthRail checks requests and results in a connected agent 
 icon: PlugsConnectedIcon
 ---
 
-The recording follows an assistant that reads payment information, asks
-to make changes, and shows a result. Watch how AuthRail treats each step:
-it can allow a read, hold a write for approval, and check the information
-that goes back to the assistant.
+In this recording a finance assistant looks up payment information and asks to move money. Watch the moment between the assistant’s request and the provider call: that is where the application can let the payment proceed or hold it for someone to review. Later, when the provider replies, a second check determines which fields the assistant can show.
 
 The example runs locally, with Stripe in test mode and application release
 records stored in a local sample ledger. The release tools do not deploy to a
@@ -16,20 +13,11 @@ providing a hosted application for you to connect to.
 
 <WalkthroughVideo />
 
-## What to watch for
+## Follow the recording with your own tool in mind
 
-Follow one request from the assistant to the recorded decision. A read and a
-write can reach the same provider but follow different rules. When the demo
-holds a request for review, look at which values the reviewer sees. When a
-result is withheld, look at what the application can still return safely.
+Pick one function you know well before pressing play. It could send an email, provision access or update a booking. When the assistant in the video asks for a payment, pause and substitute your function: which arguments could change the decision? Who should confirm a sensitive request? Which part of the result can the assistant safely repeat to the user?
 
-## Match the walkthrough to your setup
-
-If you already use an assistant, follow
-[Run an Action from an assistant](/docs/hosted-actions) to configure a
-reviewed tool. If the function runs in code you maintain, follow
-[Run an Action from your application](/docs/getting-started).
-Both routes give you a decision to inspect in Activities.
+Watch the same moment from the reviewer's perspective. The reviewer needs enough information to distinguish two requests for the same amount. In your integration that may mean supplying an order reference or destination in a review summary. Decide what to include deliberately, because a reviewer can read anything you include there.
 
 ## Understanding the decisions
 
@@ -67,6 +55,14 @@ review is complete, the application can continue the saved work using the
 approved input and current permission. This requires a continuation in the
 application; clicking Approve does not execute the business operation by itself.
 The [approvals guide](/docs/approvals) explains that workflow in detail.
+
+## Match the walkthrough to your setup
+
+If you already use an assistant, follow
+[Run an Action from an assistant](/docs/hosted-actions) to configure a
+reviewed tool. If the function runs in code you maintain, follow
+[Run an Action from your application](/docs/getting-started).
+Both routes give you a decision to inspect in Activities.
 
 ## Bringing this into your application
 

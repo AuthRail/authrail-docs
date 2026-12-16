@@ -4,17 +4,17 @@ description: "Keep credentials and alternative tool routes outside the agent's r
 icon: KeyIcon
 ---
 
-AuthRail can stop a refund through a connected tool only if the agent cannot
-make the same refund another way. An agent that also has the Stripe credential
-could call Stripe directly, leaving the tool's rule checks behind. Enforce
-therefore depends on both the SDK's placement and the access your application
-gives the agent.
+If a support assistant can issue refunds, trace every way it could reach the payment provider. A refund sent through your protected service goes through its AuthRail checks. If the assistant also holds the provider credential, it could send the same refund directly. Keep that credential with the service that owns the refund, then review what the assistant can send to it and what it can receive in return.
 
 The **execution boundary** is where your application performs the business
 operation. Keep the credential there, put the SDK around that function, and
 let the agent request work through that route. This guide helps the application
 developer and operator check that arrangement before relying on Enforce and
 when adding tools or changing access.
+
+## Check both directions of a tool call
+
+For a customer lookup, follow the request down to the database and the returned profile back up to the assistant. On the way in, check which code establishes the account and which credential can read it. On the way out, check which fields reach the assistant, decision records, application logs and any enabled model assessment. A result rule can protect the assistant response even when a debug log elsewhere still contains the original profile.
 
 ## Review one action from request to effect
 

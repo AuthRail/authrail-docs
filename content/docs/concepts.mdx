@@ -4,9 +4,7 @@ description: "See how Agents, Actions, Connections, Policies, Rails and Runtime 
 icon: SquaresFourIcon
 ---
 
-AuthRail brings the identity of an AI system, the operations it can request,
-and the rules for those operations into one place. The concepts below explain
-what you configure and how those settings affect a request.
+Suppose your finance assistant can send a supplier payment. Your company allows the assistant to pay within the supplier’s approved limit, but asks Finance to review larger amounts. To put that requirement into practice, you need to describe the payment, identify where its limit comes from and decide who can approve an exception. The terms below follow that payment from setup through execution.
 
 ## Agent
 
@@ -75,6 +73,10 @@ just published. An older deployment can keep its original rule while
 you review a new one in a test deployment.
 
 [Configure a deployment](/docs/configuration)
+
+## Which ID do I need?
+
+An Agent and deployment describe *who is set up to do the work and where*. An Action version describes *what the function accepts and returns*. Many requests can use the same version. An action key, on the other hand, follows one intended operation from your application. If a customer requests a second payment, give it a new key. If you lose the response to the first payment, start with the key you already saved. You can inspect the original attempt without sending the payment twice.
 
 ## Requests, decisions, and outcomes
 

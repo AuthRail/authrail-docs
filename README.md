@@ -19,7 +19,7 @@ The [AuthRail documentation](https://docs.authrail.io) shows how to configure a 
 | Use an SDK in your language | [Go](https://docs.authrail.io/docs/go) · [Node.js](https://docs.authrail.io/docs/node) · [Python](https://docs.authrail.io/docs/python) |
 | Run a sidecar beside a container application | [Docker installation](https://docs.authrail.io/docs/docker) · [Docker Hub](https://hub.docker.com/r/authrail/authrail-sidecar) |
 | Connect an assistant to your workspace | [MCP setup](https://docs.authrail.io/docs/mcp) |
-| Look up a server endpoint or response | [HTTP API reference](https://api.authrail.io/docs) |
+| Build a client without an SDK | [Sidecar HTTP API and OpenAPI specification](https://docs.authrail.io/docs/api-reference) |
 
 ## Edit and preview a guide
 

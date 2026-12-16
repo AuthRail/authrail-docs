@@ -4,9 +4,15 @@ description: "Run the sidecar beside a protected application using a container i
 icon: CubeIcon
 ---
 
-In the Agent’s **Deployments → Configure**, select the published Rails,
-choose the mode, issue the deployment token, and register the application’s
-Ed25519 public key. Keep the corresponding private key in the application.
+Use the sidecar container when your application already runs in a container and should check an operation before calling its provider. Your application and the sidecar will share a local network address; the sidecar also needs a persistent directory for its rules and pending reports. Before starting it, select the deployment’s Rails, issue its token and register the application’s public signing key. [Sidecar and application settings](/docs/configuration)
+
+## Using Windows
+
+On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.3.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0)
+
+## Choose how the containers reach one another
+
+The application connects to a loopback address. Two ordinary Compose services on a bridge each have their own loopback, so placing both on that bridge alone will not connect them. The Compose example shares a network namespace. Keep the application’s public port available to callers and the sidecar listener private within that namespace. The volume belongs to the sidecar so recreating its container can preserve undelivered reports.
 
 ## Pull sidecar 0.3.0
 

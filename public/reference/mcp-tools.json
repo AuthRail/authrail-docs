@@ -1,0 +1,5753 @@
+{
+  "tools": [
+    {
+      "description": "Apply an exact published Rail selection in Enforce only under the person's explicit current Rail automation grant and AuthRail's retained protected-executor authority. Read automation settings and the latest deployment sequence first. Include every published Rail version to retain. This tool cannot establish or assert a new executor boundary, change automation settings or grant itself another account. If automatic activation is unavailable or the change exceeds the grant, prepare the existing human activation review instead. Reuse the UUID only for the identical selection and sequence.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedAutomationRevision": {
+            "description": "Current human-granted automation revision returned by authrail_get_assistant_automation",
+            "type": "integer"
+          },
+          "expectedSequence": {
+            "description": "Current saved deployment sequence",
+            "type": "integer"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for this exact activation",
+            "type": "string"
+          },
+          "mode": {
+            "description": "enforce; this tool cannot assert a new executor boundary",
+            "type": "string"
+          },
+          "railVersionIds": {
+            "description": "One to 128 unique published Rail VERSION UUIDs; include every Rail that must remain selected",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "required": [
+          "deploymentId",
+          "idempotencyKey",
+          "expectedSequence",
+          "railVersionIds",
+          "mode",
+          "expectedAutomationRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_activate_assistant_rails",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Answer the current exact session questions. Each answer supplies exactly one text,boolean or choices. Stable retries retain one original turn; follow status before another turn.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "boolean": {
+                  "type": [
+                    "null",
+                    "boolean"
+                  ]
+                },
+                "choices": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": [
+                    "null",
+                    "array"
+                  ]
+                },
+                "questionId": {
+                  "type": "string"
+                },
+                "text": {
+                  "description": "Supply exactly one of text,boolean,choices",
+                  "type": [
+                    "null",
+                    "string"
+                  ]
+                }
+              },
+              "required": [
+                "questionId"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "idempotencyKey",
+          "revision",
+          "message",
+          "answers"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_answer_policy_authoring",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Request cancellation of the original saved work at its current revision. Cancellation cannot undo a dispatched effect and does not prove an external provider stopped.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "requestId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_cancel_business_request",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Cancel an exact saved authoring session; completed drafts and published Policies retain their own lifecycle.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_cancel_policy_authoring",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Change a visible AI system between active, inactive and archived using its exact revision and current lifecycle. Use a stable command UUID. This does not confirm a discovered identity, update deployment configuration or activate Rails.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "currentLifecycle": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "lifecycle": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId",
+          "idempotencyKey",
+          "revision",
+          "currentLifecycle",
+          "lifecycle"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_change_ai_inventory_lifecycle",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Close a saved action conversation at its exact revision. Complete creates an unreviewed draft from the latest proposal atomically. Human review remains required. Discard retains history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_complete_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Copy one exact confirmed action version into an unconfirmed successor draft under the same action identity. Retain the UUID retry key and predecessor revision for identical retries. A retry returns its original successor even if later reviewed; it never creates another draft automatically. Human review of the exact draft remains required. This does not replace a Rail, change an active deployment, grant approval or execute business work.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "description": "Exact confirmed predecessor version from this action",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "description": "UUID retained for identical continuation retries, including lost responses",
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact predecessor revision last read",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operationId",
+          "basedOnVersionId",
+          "revision",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_connected_action_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Start the next unpublished Data Rail draft under current access. If a draft already exists, read the Rail and continue that saved draft. Copy an exact published version only when its information source and action are unchanged. Changed sources require a new review. Re-read the returned draft before saving; this never changes a published version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "description": "Published version to copy only if action and source are unchanged",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action version",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Exact Data Rail ID",
+            "type": "string"
+          },
+          "sourceContextVersionId": {
+            "description": "Exact reviewed source version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "operationVersionId",
+          "sourceContextVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_data_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Start an unpublished draft from one exact reviewed information-source version. If a draft already exists, read the source and continue that saved draft. The source account, bounded read, value, freshness and timeout are copied for a new review. This cannot modify reviewed versions or connect credentials.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "description": "Exact reviewed source version to copy",
+            "type": "string"
+          },
+          "sourceId": {
+            "description": "Exact information source ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "basedOnVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_data_source_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Start an unpublished draft for a Guard Rail under current access. If another draft already exists, read that draft and reconcile it; do not repeat creation blindly. Copy an exact published version only when its action sources are unchanged. Changed sources require new rules. Re-read the returned draft before saving; this never changes a published version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "description": "Optional exact published version to copy only when the action is unchanged",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action version",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Exact Guard Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "operationVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_guard_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Create empty or exact-version draft against the current Policy aggregate revision; stable retries retain one draft.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "policyRevision": {
+            "type": "integer"
+          },
+          "preparation": {
+            "description": "empty or copy_version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId",
+          "idempotencyKey",
+          "policyRevision",
+          "preparation"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_policy_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Reuse the existing unpublished draft for a Policy Rail under current access before creating another. Copy an exact published version only when its Policy and action sources are unchanged. Changed sources require new rules. Re-read the returned draft before saving; this never changes a published version.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "basedOnVersionId": {
+            "description": "Exact published or superseded version to copy only when source versions are unchanged; omit for empty rules",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action version",
+            "type": "string"
+          },
+          "policyVersionId": {
+            "description": "Exact published Policy version",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Existing Policy Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "operationVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_continue_policy_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Start a saved action authoring conversation without attachments. This prepares a proposal, never confirms an action or grants execution.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "description": "UUID retained for identical session creation retries",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Create an AI system record from reviewed business details under current management permission. Reuse one UUID for unchanged retries; changed input conflicts. The record starts unconfirmed and needs a signed-in person to confirm it. This creates no deployment and grants no Runtime authority.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "description": "Exact active department UUIDs defining audience; empty means no department restriction",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "description": {
+                "description": "Optional description, up to 2000 characters",
+                "type": "string"
+              },
+              "humanOversight": {
+                "description": "Who oversees the system and how, 3 to 2000 characters",
+                "type": "string"
+              },
+              "name": {
+                "description": "AI system business name, 2 to 180 characters",
+                "type": "string"
+              },
+              "purpose": {
+                "description": "Reviewed business purpose, 3 to 2000 characters",
+                "type": "string"
+              },
+              "teamIds": {
+                "description": "Exact active team UUIDs defining audience; use only returned workspace IDs",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "purpose",
+              "humanOversight",
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for identical retries",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_ai_inventory_item",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare the description of one real business tool before creating its Rails. Review its inputs, normalised result, resource ownership, actual effects and idempotency. Use the returned human review link to confirm the exact version; this tool cannot confirm an action, publish a Rail, install a connector or perform the business operation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "additionalProperties": true,
+            "description": "Complete untrusted candidate Operation contract: summary, inputSchema, resultSchema, availableFields, resourceIdentity, expectedEffects, requiredFacts, approvalSupported, idempotency, requiredCoverage. Schemas describe fields; they grant no live connection or permission",
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "description": "UUID reused only for identical creation retries",
+            "type": "string"
+          },
+          "key": {
+            "description": "Stable application action key, 3 to 160 characters; not a provider URL",
+            "type": "string"
+          },
+          "name": {
+            "description": "Action name, at most 180 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "contract",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_connected_action_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Create a Data Rail draft joining one exact reviewed action and one exact human-reviewed source version. A Data Rail supplies a trusted fact; a Policy Rail decides permission. Reuse the UUID for identical retries. This does not publish, perform the lookup or run the business action.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "description": "UUID reused only for identical Rail creation retries",
+            "type": "string"
+          },
+          "name": {
+            "description": "Business-readable Data Rail name, 1–180 characters",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action contract that needs this fact",
+            "type": "string"
+          },
+          "sourceContextVersionId": {
+            "description": "Exact human-reviewed source version, not a source parent ID or draft",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "name",
+          "operationVersionId",
+          "sourceContextVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_data_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare an unpublished information-source definition after reading source options. Bind the read-only lookup, exact account/resource, typed value, freshness and unavailable behaviour. The application binds credentials privately once; a collection Connection does not grant Runtime access. Reuse the UUID only for identical retries. A person must review the source in AuthRail; this tool does not connect or call the provider.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "additionalProperties": true,
+            "description": "Complete source contract prepared from supported options: read lookup, account/resource binding, typed value, freshness and failure handling. No credentials, model settings or raw customer data",
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "description": "UUID reused only for identical source creation retries",
+            "type": "string"
+          },
+          "key": {
+            "description": "Stable source key, 3–160 characters; starts with a letter and uses letters, digits, underscore, dot or hyphen",
+            "type": "string"
+          },
+          "name": {
+            "description": "Business-readable information source name, 1–180 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "key",
+          "name",
+          "contract"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_data_source_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Create a named application deployment for an existing authorised Agent, including an Agent that also has an assistant deployment. This creates separate application metadata only: no assistant OAuth connection, copied credentials or active Rails. Complete its protected application setup privately. Use the same UUID only for identical retries; actual AI Inventory manage permission is checked.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "name",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_deployment",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Create an unpublished guard Rail draft only after checking for an existing matching draft. Policy sources are optional; when linked, retain the exact published Policy version. Reuse the UUID key for identical creation retries. Save the prepared rules and contextual configuration, then ask a person to review publication in AuthRail. This tool cannot activate or publish a Rail.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "description": "UUID reused only for retries of this identical draft creation",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the Rail draft",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action contract",
+            "type": "string"
+          },
+          "policyVersionId": {
+            "description": "Optional exact published Policy version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "operationVersionId",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_guard_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Create one unpublished Policy with reviewed sections and audience. Both policies.read/manage and current domain authority apply. Retry unchanged with the same UUID; humans publish.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "teamIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": "object"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "content": {
+            "additionalProperties": false,
+            "properties": {
+              "sections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bodyMarkdown": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "bodyMarkdown",
+                    "order"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "sections"
+            ],
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "description": "Stable command UUID; retain unchanged after uncertainty",
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "title",
+          "categoryId",
+          "content",
+          "applicability"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_policy_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Create an unpublished policy Rail draft only after checking for an existing matching draft. Policy sources are optional; when linked, retain the exact published Policy version. Reuse the UUID key for identical creation retries. Save the prepared rules and contextual configuration, then ask a person to review publication in AuthRail. This tool cannot activate or publish a Rail.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "description": "UUID reused only for retries of this identical draft creation",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name of the Rail draft",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action contract",
+            "type": "string"
+          },
+          "policyVersionId": {
+            "description": "Optional exact published Policy version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "operationVersionId",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_create_policy_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Close a saved action conversation at its exact revision. Complete creates an unreviewed draft from the latest proposal atomically. Human review remains required. Discard retains history.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_discard_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Open private JSON/PDF attestation download in AuthRail for an exact visible revision. No signed storage URL or file bytes enter assistant results.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "revisionId": {
+            "description": "Exact retained Activity revision UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_download_activity_attestation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the current action proposal and bounded message history. Poll only while a reply is pending; use before for earlier messages.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "before": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read exact Activity attestation status and integrity proof metadata. It does not establish business execution, compliance or a passing Test.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "revisionId": {
+            "description": "Exact retained Activity revision UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_activity_attestation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read bounded correction history for a visible Activity Record, newest first. Use returned exact revision IDs to inspect content; continuation remains bound to your workspace and filters.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_activity_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read the exact current visible Activity revision. Follow separate bounded history and review tools; a reported outcome is not independent provider-effect proof.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_activity_record",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read bounded human review history for one exact visible Activity revision. A review decision is distinct from a verified attestation, passing Test or execution proof.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "revisionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_activity_reviews",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read an exact retained Activity revision within its original audience. Later corrections or reviews do not rewrite this content.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "section": {
+            "description": "overview, audience or references; default overview",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_activity_revision",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a A2A agent connection's saved status and reviewed tool summary. Account access and tool review are separate from permission to execute an action; credentials are never returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "description": "Exact saved account ID returned by its business, Custom MCP or A2A account listing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_agent_connection",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read bounded retained configuration revision summaries for a visible AI system. Current and original revision audiences apply; use exact revision reads for content.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_ai_inventory_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read current visible AI system identity and its revision overview. Follow exact revision sections for providers and audience, and the history tool for retained configurations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "itemId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_ai_inventory_item",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact immutable AI configuration in bounded sections. Overview identifies purpose, oversight and classification; providers and audience return pages with explicit continuation. No hidden truncation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "revisionId": {
+            "type": "string"
+          },
+          "section": {
+            "description": "overview, providers or audience; default overview",
+            "type": "string"
+          }
+        },
+        "required": [
+          "itemId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_ai_inventory_revision",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the current automation choices and human-granted authority for this exact assistant and workspace. Read these settings before automatic publication or activation. Automatic business actions still follow active Rails and required approvals. The assistant cannot change its own grant; changes require the person to use Automation in Assistant connections.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_assistant_automation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the exact reviewed input and result contracts for an available business tool. This does not execute it or reveal private credentials or destinations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "routeId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "routeId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_available_tool",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a business account's saved status and bounded tool-access summary. This does not reveal credentials or grant execution permission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "description": "Exact saved account ID returned by its business, Custom MCP or A2A account listing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_business_account",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read original human file-selection status and exact reviewed metadata. A ready reference may be placed in selectedFile for the same route and unchanged arguments; use the original business request after dispatch. No bytes, upload capability or provider credentials are returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fileId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_business_file",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the status of an original saved business request. Only a result AuthRail has approved for release is returned. Follow nextStep: checking, executing and outcome_unknown require inspecting this original request; ready can continue through the resume tool. Awaiting approval does not prove a human decision is missing: inspect the exact approval, then resume the same request at its latest revision if approval is already recorded. This read never dispatches or resumes work.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "requestId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_business_request",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one connected action's versions and field contract. Select its reviewed version when preparing a Rail. Contract defaults and IDs describe the action, not additional Policy requirements; use only supported fields and conditions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "description": "Connected action ID returned by authrail_list_connected_actions; this is not its version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_connected_action",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read confirmed connected action version summaries, newest first. Follow the returned cursor with the same action. Read an exact version for its contract; history does not change Rails or active deployments.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Exact history cursor from the preceding page for this same action",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size from 1 to 50; defaults to 25",
+            "type": "integer"
+          },
+          "operationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_connected_action_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact retained connected action contract and its lifecycle. A draft includes a link for the person to review that exact revision. Superseded versions describe history and existing exact bindings; they cannot be selected as a new confirmed action. This does not perform the action.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_connected_action_version",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Inspect this assistant connection's account, workspace and consented access.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_connection",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "mcpUrl": {
+            "type": "string"
+          },
+          "organisation": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "user": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "clientId",
+          "organisation",
+          "user",
+          "scopes"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a Custom MCP connection's saved status and reviewed tool summary. Account access and tool review are separate from permission to execute an action; credentials are never returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "connectionId": {
+            "description": "Exact saved account ID returned by its business, Custom MCP or A2A account listing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "connectionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_custom_connection",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one Data Rail with its current draft and published versions using current workspace Rail access. Select an exact version for source provenance and editing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Exact Data Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_data_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read retained published and superseded Data Rail versions, newest first. Follow the last version number for older history. Use authrail_get_rail_draft with an exact version ID for its source provenance.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "beforeVersionNumber": {
+            "description": "Last version number from previous page",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          },
+          "railId": {
+            "description": "Exact Data Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_data_rail_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one information source, its versions and review status before drafting changes or selecting it for a Data Rail. Source review is separate from testing a real lookup.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "description": "Exact information-source ID in your workspace",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_data_source",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read retained reviewed information-source versions, newest first. Follow the last version number for older history. Read an exact source version before selecting it; this does not call a lookup.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "beforeVersionNumber": {
+            "description": "Last version number from previous page",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          },
+          "sourceId": {
+            "description": "Exact information source ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_data_source_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Start Data Rail setup with the business value your rule needs, such as an invoice balance or customer consent. Read source options and examples, credential ownership, account and trusted-resource binding, value type, freshness and failure behaviour before preparing a source. OpenAPI and JSON Schema imports only describe candidate lookups or fields; they do not create live connections. AuthRail management MCP is separate from a customer MCP read-tool source. Credentials stay in the protected application; never supply them here.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_data_source_options",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Inspect an exact source version and revision: read lookup, account/resource, returned value, freshness and failure behaviour. Select a human-reviewed version for a Data Rail. Re-read after a save conflict rather than overwriting another person's change.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "description": "Exact information-source ID",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Exact source-version ID; review status is returned by AuthRail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_data_source_version",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read visible deployment metadata and connection signals, without credentials. A healthy connection does not establish protected coverage.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_deployment",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read exact currently selected published Rails, mode and sequence. Requires AI Inventory manage and Rail publish permissions; Policy Rails also require Policy read. Readiness still requires human boundary confirmation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_deployment_rail_selection",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the currently active integration, public fingerprints and executor key status. Its operation list describes the current selection, not a prerequisite that blocks adding published Rails. Use activation to change the selection; existing hosted assistants need no new installer or connection. Private credentials are never returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_deployment_setup",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one Guard Rail with its current draft and published versions using current workspace Rail and protection access. Select an exact version for source provenance and editing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Guard Rail ID returned by AuthRail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_guard_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read retained published and superseded Guard Rail versions, newest first. Follow the last version number for older history. Use authrail_get_rail_draft with an exact version ID for its unchanged rules and source provenance.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "beforeVersionNumber": {
+            "description": "Last version number from the prior page; return older versions",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          },
+          "railId": {
+            "description": "Guard Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_guard_rail_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read a published tenant Guide article in bounded section chunks. Continue only with its exact publication-bound cursor; changed publications require a fresh read.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Publication-and-article-bound continuation",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Exact published Guide slug from navigation/search",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_guide_article",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Browse bounded navigation from the published tenant Guide; internal staff guidance is excluded.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque continuation for the exact current publication",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_get_guide_navigation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read your authenticated account, preferences and current display name. Credentials and storage capabilities are excluded.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_my_account",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read your current security-method metadata. Passwords, MFA secrets and backup codes remain private.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_my_account_security",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read your own export notification preference booleans. This does not expose internal staff preferences.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_my_export_notification_preferences",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read separate unread counts for your own account and selected workspace inbox.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_my_notification_counts",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Follow your saved report’s current status and public support reply. This grants no Admin access or access to internal triage notes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "reportId": {
+            "description": "Report UUID returned by AuthRail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_my_problem_report",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read the selected workspace profile and your own membership, without private storage references.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_organisation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact permitted workspace departments record. Record identity never bypasses the current domain permission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "recordId": {
+            "description": "Exact record UUID returned by this domain's list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_organisation_department",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read your own membership's organisation notification preferences.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_organisation_notification_preferences",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one permitted person and a bounded page of their teams. Continue with this person's exact cursor; no other person's memberships are included.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Team continuation from this exact person in the connected workspace",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Team page size1 to20; default20",
+            "type": "integer"
+          },
+          "recordId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_organisation_person",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact permitted workspace roles record. Record identity never bypasses the current domain permission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "recordId": {
+            "description": "Exact record UUID returned by this domain's list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_organisation_role",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact permitted workspace teams record. Record identity never bypasses the current domain permission.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "recordId": {
+            "description": "Exact record UUID returned by this domain's list",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recordId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_organisation_team",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read one visible Policy’s lifecycle, owner, audience and exact current version references. Content is available separately through bounded exact-version reads.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read a saved session summary and bounded turn references. Select part=proposal or part=turn with a turnId for exact lossless JSON chunks. Assemble text in offset order; a changed snapshot refuses old continuation. No model keys are required.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "part": {
+            "description": "summary lists ten turn references; proposal or turn reads lossless JSON chunks",
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "turnId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read selected exact Policy content as lossless JSON text chunks, at most24000 UTF8 bytes each. Concatenate text by offset until hasNextPage=false, then parse JSON. Current audience and explicit policies.read consent apply to every chunk; changed content requires a fresh read.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Continue exact content snapshot; concatenate JSON text chunks in offset order",
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy_content",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read retained Policy lifecycle events, ten per page. Events remain distinct from publication, independent review and external effects.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one Policy Rail with its current draft and published versions using current workspace Rail and Policy access. Select an exact version for source provenance and editing.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Policy Rail ID returned by AuthRail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read retained published and superseded Policy Rail versions, newest first. Follow the last version number for older history. Use authrail_get_rail_draft with an exact version ID for its unchanged rules and source provenance.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "beforeVersionNumber": {
+            "description": "Last version number from the prior page; return older versions",
+            "type": "integer"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          },
+          "railId": {
+            "description": "Policy Rail ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_policy_rail_history",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Connect an existing customer MCP business-tool server through the customer-side protected connector. Read the exact local command flow, candidate action contract, human confirmation and saved approval responsibilities. Use authorised local tools for private configuration; this hosted tool cannot install software or access customer credentials. The connector uses the Go SDK internally, so the user does not wire an SDK manually.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_protected_mcp_setup",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read a Rail's exact version, revision, rules and contextual configuration before editing. After a save conflict, read it again and reconcile changes; never overwrite a concurrent edit. Publication requires a person's review.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Exact Rail ID",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Exact version ID returned when the draft was created",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read one exact published Policy version selected for a Policy Rail. Current workspace permissions and source audience apply. Read its sections before translating them into draft conditions; this does not modify the Policy.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "description": "Policy ID from the source list",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Exact published Policy version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId",
+          "versionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_rail_policy_source",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Inspect a retained Action using the deployment and Action IDs from the protected connector. Requires separate Runtime read consent and your AI Inventory visibility. Returns bounded status metadata. Select historyKind certificates, receipts or approvals for a metadata page of up to ten rows, then follow its UUID cursor with the same historyKind. Without historyKind, returns the existing Action summary. Private statements, signatures, assertions, provider references and approval review material are withheld. Permission, application-reported execution and independently verified provider effects remain distinct; Observe does not prove enforcement.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "deploymentId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "historyCursor": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "historyKind": {
+            "enum": [
+              "certificates",
+              "receipts",
+              "approvals"
+            ],
+            "type": "string"
+          },
+          "limit": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "actionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_get_runtime_action",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Discover released Node.js, Go and Python Runtime SDKs, exact installation commands, API entry points and integration responsibilities. Choose the application's language; use authorised local coding tools for installation and wrapping its real function. This tool does not install software, reveal credentials or protect other MCP tools automatically.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_sdk_integrations",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Read the organisation and account authorised for this AuthRail connection.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_get_workspace_summary",
+      "outputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "mcpUrl": {
+            "type": "string"
+          },
+          "organisation": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "user": {
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "organisation",
+          "user",
+          "permissions"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Send text to a named AuthRail model and return its response. Use a name from authrail_list_available_models. The call sends the input to the selected provider and may incur costs. The response does not execute an Action. Never send credentials.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "input": {
+            "maxLength": 64000,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxOutputTokens": {
+            "maximum": 4096,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "pattern": "^[a-z][a-z0-9-]{1,63}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "input"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_invoke_model",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Page your saved action conversations.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find a bounded page of permitted Activity categories for activity filtering. This metadata grants no additional source access.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_activity_categories",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find a bounded page of permitted Activity classifications for activity filtering. This metadata grants no additional source access.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_activity_classifications",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read Activity Records. Use source=assistant for your assistant reads, setup requests and retained AuthRail management commands. The default source=records finds visible governed Action and integrated-system records. Authorised reads, processed commands and provider effects remain distinct. This never executes or retries work.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actionCategory": {
+            "type": "string"
+          },
+          "cursor": {
+            "type": "string"
+          },
+          "inventoryItemId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "runtimeActionId": {
+            "type": "string"
+          },
+          "source": {
+            "description": "Use assistant for your assistant reads and retained AuthRail management commands; records (default) for governed Action and manual/imported records",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_activity_records",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the connected workspace's A2A agent connections and saved review status. This reads saved records; it does not contact a server, grant tool access or reveal credentials. Continue using pageInfo.nextCursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque next cursor from the previous account page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size from 1 to 10; defaults to 10",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_agent_connections",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find visible AI systems and discovered, unconfirmed integrations. Configuration and discovery do not prove execution identity or turn on protection. Continue with the returned cursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "lifecycle": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_ai_inventory",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the named models this assistant connection can call. Use a returned name to invoke a model.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_list_available_models",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the connected workspace's currently reviewed business tools. Follow pageInfo.nextCursor for more. Discovery does not grant permission to execute a tool.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "limit": {
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_available_tools",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the workspace's business accounts and saved review status. This does not contact providers or reveal credentials. Continue using pageInfo.nextCursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque next cursor from the previous account page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size from 1 to 10; defaults to 10",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_business_accounts",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List business account providers, current app setup availability, non-secret setup field names and available permission names for preparing an account draft. This does not connect an account or grant permission to run tools. Continue using pageInfo.nextCursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque next cursor from the previous account page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size from 1 to 10; defaults to 10",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_business_providers",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find connected actions before preparing a Rail. For all-action requests, pass nextAfterId as afterId while hasMore is true until every page is read; page size does not limit supported actions. Read each selected action for its exact reviewed version and permitted fields. This does not connect a provider or intercept a function.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last action ID from the previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_connected_actions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List the connected workspace's Custom MCP connections and saved review status. This reads saved records; it does not contact a server, grant tool access or reveal credentials. Continue using pageInfo.nextCursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque next cursor from the previous account page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size from 1 to 10; defaults to 10",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_custom_connections",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find existing Data Rails and their current draft/published versions. Continue with the last Rail ID when the page is full. Read an exact version with authrail_get_rail_draft before editing. This does not change rules.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last Rail ID from previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_data_rails",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find information sources in your workspace. Read the selected source and its exact version before using it. A saved source definition does not establish a live reader, credential binding or trusted fact.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last source ID from the previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_data_sources",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List visible deployments for one exact AI Inventory item. Requires separate deployment consent and current AI Inventory read permission. Configured identity is not proof of execution identity.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_list_deployments",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Choose a built-in Guard for a reviewed request or result field: recognised credentials, common email formats, Luhn-valid payment-card formats, unconditional field withholding, approved destination values, or a contextual assessment of instruction manipulation or sensitive disclosure. Read the returned templates and exact limitations; these are distinct protections, not universal sensitive-data or prompt-injection detection. Local processing runs before permitted contextual disclosure. A contextual preset needs explicit Rail-owned Contextual AI enablement and a reviewed boolean assessment; uncertainty never becomes clearance. Prepare paired deny/allow conditions as the template describes and bind the exact reviewed fields. Save the draft, then ask a person to review publication. Guard publication validates the configuration automatically; publication requires human review. This tool does not activate a protection, publish a Rail or secure uninstrumented tools.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_list_guard_protections",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find existing Guard Rails and their current draft/published versions. Continue with the last Rail ID when the page is full. Read an exact version with authrail_get_rail_draft before editing. This does not change rules.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last Guard Rail ID from the previous bounded page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_guard_rails",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read bounded own-requested personal export status metadata. Current domain permissions apply; no archive or signed storage URL is returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from this exact tool/account/workspace/filter",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_my_exports",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read only notifications addressed to you in the chosen account or workspace inbox. Internal Admin notifications are excluded.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "inbox": {
+            "description": "account or organisation",
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "inbox"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_list_my_notifications",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List only the authenticated reporter’s submitted reports in this workspace. Internal support notes and other reporters’ records are excluded.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from the previous report page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Optional open, in_progress, needs_information, resolved or closed",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_my_problem_reports",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "List up to 30 pending approvals assigned to your exact active reviewer membership. Separate approval consent is required; AI Inventory read/publication permission is not. Returns minimal metadata and immutable review hash, never application review context. Approval is permission, not execution or automatic resume.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_my_runtime_approvals",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List a bounded page of your sign-in sessions without session tokens. Current identity and account.read consent apply.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from this exact tool/account/workspace/filter",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_my_sessions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted workspace departments with a bounded account/workspace/tool/filter cursor. Existing domain permissions apply.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "description": "Optional bounded name/email search",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_departments",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted domains metadata only; identity-management permission is required and secrets remain private.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from this exact tool/account/workspace/filter",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_domains",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read bounded own-requested organisation export status metadata. Current domain permissions apply; no archive or signed storage URL is returned.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from this exact tool/account/workspace/filter",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_exports",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted workspace invitations with a bounded account/workspace/tool/filter cursor. Existing domain permissions apply.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "description": "Optional bounded name/email search",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_invitations",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted workspace members with explicit filters and context-bound pagination.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "departmentId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "status": {
+            "description": "active or suspended",
+            "type": "string"
+          },
+          "teamId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_people",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Read only your current effective permissions in this workspace. This grants no access.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_permissions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted workspace roles with a bounded account/workspace/tool/filter cursor. Existing domain permissions apply.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "description": "Optional bounded name/email search",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_roles",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted sso-connections metadata only; identity-management permission is required and secrets remain private.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from this exact tool/account/workspace/filter",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 20",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_sso_connections",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List permitted teams with an optional exact department and bounded cursor.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "departmentId": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_organisation_teams",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find visible organisation Policies, owners and exact draft/published references. No Framework is required. Follow the returned cursor with unchanged filters.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "categoryIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "cursor": {
+            "description": "Exact opaque nextCursor returned for this list and filters",
+            "type": "string"
+          },
+          "departmentIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "limit": {
+            "description": "Page size 1 to 30",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Policy title or category search, 2 to 120 characters",
+            "type": "string"
+          },
+          "status": {
+            "description": "draft,published,archived",
+            "type": "string"
+          },
+          "teamIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_policies",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find saved Policy authoring sessions within your current audience. Preparation and retained AI turns do not publish a Policy.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          },
+          "status": {
+            "description": "open,active,ready,completed,cancelled",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_policy_authoring_sessions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find named active/archived Policy categories with bounded continuation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_policy_categories",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find permitted published Data Rail facts for one reviewed action. Bind only the exact fact key/version returned here when preparing Policy rules. Continue with the last fact version ID when the bounded page is full. This reads definitions; it does not query a customer account or execute an action.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last Data Rail version ID from the previous page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_list_policy_data_facts",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Find active same-workspace Policy owners. Current Policy management permission is required.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_policy_owner_candidates",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find existing Policy Rails and their current draft/published versions. Continue with the last Rail ID when the page is full. Read an exact version with authrail_get_rail_draft before editing. This does not change rules.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "afterId": {
+            "description": "Last Policy Rail ID from the previous bounded page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 50; default 30",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_policy_rails",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "List exact retained visible Policy versions, ten per page. Published versions remain immutable; no latest-version substitution.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_list_policy_versions",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Find published Policies for Policy Rail rules in the connected workspace. No Framework or Control setup is required. Choose the exact published version, read it with authrail_get_rail_policy_source, and follow pageInfo.nextCursor. This does not publish a Policy or Rail.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "cursor": {
+            "description": "Opaque nextCursor from the previous source page",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Page size 1 to 25; default 20",
+            "type": "integer"
+          },
+          "query": {
+            "description": "Optional Policy title search, 2 to 120 characters",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "authrail_list_rail_policy_sources",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open a secure AuthRail page to connect a A2A agent server, review its skills, refresh its saved catalogue or disconnect it. The signed-in person must complete the action. This tool does not contact the server, publish tools or change account access. Never submit server addresses, credentials, passwords or tokens.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "connect",
+              "review",
+              "refresh",
+              "disconnect"
+            ],
+            "type": "string"
+          },
+          "connectionId": {
+            "description": "Required for review, refresh or disconnect; omit for connect",
+            "maxLength": 36,
+            "minLength": 36,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_agent_connection",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open a secure AuthRail page to connect a business account, review its tools, change its access or disconnect it. Requires separate account-management consent. For connect, optionally prepare non-secret account details and requested access in setup. The person reviews the draft, supplies credentials privately or completes provider sign-in, and confirms. A draft grants no authority. Never submit credentials, server addresses or tool arguments.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "connect",
+              "review",
+              "access",
+              "disconnect"
+            ],
+            "type": "string"
+          },
+          "connectionId": {
+            "description": "Required only for review, access or disconnect",
+            "maxLength": 36,
+            "minLength": 36,
+            "type": "string"
+          },
+          "providerKey": {
+            "description": "Required only for connect",
+            "enum": [
+              "aws",
+              "azure",
+              "cloudflare",
+              "github",
+              "gitlab",
+              "okta",
+              "jamf",
+              "crowdstrike",
+              "snyk",
+              "datadog",
+              "splunk",
+              "pagerduty",
+              "snowflake",
+              "knowbe4",
+              "onetrust",
+              "stripe",
+              "openai",
+              "azure-openai",
+              "anthropic",
+              "jira",
+              "confluence",
+              "notion",
+              "linear",
+              "asana",
+              "gcp",
+              "google-workspace",
+              "xai",
+              "quickbooks",
+              "hubspot"
+            ],
+            "type": "string"
+          },
+          "setup": {
+            "additionalProperties": false,
+            "description": "Optional connect draft, at most 4096 JSON characters. Only provider account details and requested permissions; no secrets, addresses or advanced execution contracts.",
+            "properties": {
+              "access": {
+                "items": {
+                  "maxLength": 300,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array",
+                "uniqueItems": true
+              },
+              "boundary": {
+                "additionalProperties": {
+                  "maxLength": 300,
+                  "type": "string"
+                },
+                "maxProperties": 30,
+                "type": "object"
+              },
+              "displayName": {
+                "maxLength": 160,
+                "minLength": 3,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_business_account",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open a secure AuthRail page to connect a Custom MCP server, review its tools, refresh its saved catalogue or disconnect it. The signed-in person must complete the action. This tool does not contact the server, publish tools or change account access. Never submit server addresses, credentials, passwords or tokens.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "connect",
+              "review",
+              "refresh",
+              "disconnect"
+            ],
+            "type": "string"
+          },
+          "connectionId": {
+            "description": "Required for review, refresh or disconnect; omit for connect",
+            "maxLength": 36,
+            "minLength": 36,
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_custom_connection",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Continue personal export creation or exact selected download privately in AuthRail. This changes nothing, returns no signed storage capability and does not bypass recent authentication or source-audience checks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "request or download",
+            "type": "string"
+          },
+          "exportId": {
+            "description": "Exact own export UUID, required only for download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Continue account security, photo, sessions, sign-in methods or lifecycle privately in AuthRail. This navigation handoff changes nothing and never returns credentials or backup codes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "One of profile_photo,password,sign_in_methods,mfa,backup_codes,sessions,revoke_session,logout,delete_account,restore_account",
+            "type": "string"
+          },
+          "sessionId": {
+            "description": "Exact own active session UUID only for revoke_session",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_my_account",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Continue one named organisation workflow in its existing authenticated human screen. No candidate values, invitations, role grants, identity configuration or lifecycle changes are applied by this navigation tool. Private invitation tokens stay in email/browser channels.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Named workflow: profile,create_organisation,delete_organisation,restore_organisation,leave_organisation,create_role,update_role,delete_role,update_person,suspend_person,reactivate_person,remove_person,invite_person,revoke_invitation,accept_invitation,create_department,update_department,archive_department,create_team,update_team,archive_team,notification_preferences,identity,logo",
+            "type": "string"
+          },
+          "resourceId": {
+            "description": "Exact existing record UUID for update/delete/suspend/reactivate/remove/revoke/archive workflows",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_organisation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Continue organisation export creation or exact selected download privately in AuthRail. This changes nothing, returns no signed storage capability and does not bypass recent authentication or source-audience checks.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "request or download",
+            "type": "string"
+          },
+          "exportId": {
+            "description": "Exact own export UUID, required only for download",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_manage_organisation_export",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Mark one addressed notification read. Retain the same UUID and unchanged input after an uncertain response.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "description": "Stable UUID for unchanged retries",
+            "type": "string"
+          },
+          "inbox": {
+            "description": "account or organisation",
+            "type": "string"
+          },
+          "notificationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "inbox",
+          "notificationId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_mark_notification_read",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Mark up to500 notifications through an explicitly chosen creation-time cutoff read. Later arrivals remain unread; same-key retries retain the original changed-count. If reachedBatchLimit is true, check current counts before issuing a new command UUID.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inbox": {
+            "description": "account or organisation",
+            "type": "string"
+          },
+          "throughCreatedAt": {
+            "description": "Exact reviewed cutoff timestamp; later arrivals remain unread",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "inbox",
+          "throughCreatedAt"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_mark_notifications_read",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ask a person to select and privately upload a file for one exact reviewed business route. Supply all reviewed tool arguments except selectedFile. Choose actor for this signed-in person's assistant or deployment for that workload's SDK. The secure human handoff discloses the destination and audience; only the person can upload bytes. This does not approve or execute the business action. Keep the UUID key for identical preparation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "audience": {
+            "enum": [
+              "actor",
+              "deployment"
+            ],
+            "type": "string"
+          },
+          "bindingSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "routeId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "routeId",
+          "bindingSha256",
+          "idempotencyKey",
+          "audience",
+          "arguments"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_prepare_business_file",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Open the exact deployment's existing AuthRail setup screen for its signed-in person. The signed account/workspace handoff changes nothing and returns no credentials or terminal setup bearer. Applications complete protected SDK setup there; assistant connections use their existing hosted setup. Adding another inbound assistant still requires that assistant's real OAuth consent.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_prepare_deployment_setup",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Continue exact human publication/review, discard, archive/restore, Library sharing/withdrawal, categories or private sources in AuthRail. Link applies nothing. Actor/workspace/revision acknowledgement precedes final confirmation; files stay private.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "publish,review,discard,archive,restore,categories,share_library,unpublish_library,sources",
+            "type": "string"
+          },
+          "entryId": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_prepare_policy_handoff",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Optionally suggest unsaved business rules from an exact published Policy and reviewed action, with optional exact Data Rail facts. A proposal is not a saved Rail. Inspect excerpts and actual unresolved business choices, then save valid rules for the exact saved revision when authorised. A proposal failure does not establish missing Policy requirements; read the source and action contract before naming a blocker. Contextual AI is optional and AuthRail-operated. This cannot publish or execute.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contextualAI": {
+            "description": "Prepare Rail-owned AuthRail Contextual AI for interpretation; review permitted disclosure before publication",
+            "type": "boolean"
+          },
+          "factBindings": {
+            "description": "Up to sixteen exact published Data Rail fact bindings",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "dataRailVersionId": {
+                  "description": "Exact published Data Rail version for this action",
+                  "type": "string"
+                },
+                "factKey": {
+                  "description": "Reviewed published Data Rail fact key",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "factKey",
+                "dataRailVersionId"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "instructions": {
+            "description": "Optional business-rule guidance, up to 1000 characters",
+            "type": "string"
+          },
+          "operationVersionId": {
+            "description": "Exact reviewed action version",
+            "type": "string"
+          },
+          "policyVersionId": {
+            "description": "Exact published Policy version selected from authrail_list_rail_policy_sources",
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationVersionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_propose_policy_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Publish an exact saved and tested data Rail draft only under the person's explicit current Rail automation grant. Read the current automation settings and draft revision first; all source, test, permission and privacy checks still apply. Publication alone does not apply the Rail: use authorised automatic activation with exact published version IDs, retaining the Rails already selected. If the grant is manual or the change exceeds it, prepare the existing human Rail review handoff. Never fabricate review or bypass a missing grant.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedAutomationRevision": {
+            "description": "Current human-granted automation revision returned by authrail_get_assistant_automation",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved and tested draft revision",
+            "type": "integer"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for identical publication input",
+            "type": "string"
+          },
+          "railId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "idempotencyKey",
+          "expectedRevision",
+          "expectedAutomationRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_publish_data_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Publish an exact saved and tested guard Rail draft only under the person's explicit current Rail automation grant. Read the current automation settings and draft revision first; all source, test, permission and privacy checks still apply. Publication alone does not apply the Rail: use authorised automatic activation with exact published version IDs, retaining the Rails already selected. If the grant is manual or the change exceeds it, prepare the existing human Rail review handoff. Never fabricate review or bypass a missing grant.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedAutomationRevision": {
+            "description": "Current human-granted automation revision returned by authrail_get_assistant_automation",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved and tested draft revision",
+            "type": "integer"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for identical publication input",
+            "type": "string"
+          },
+          "railId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "idempotencyKey",
+          "expectedRevision",
+          "expectedAutomationRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_publish_guard_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Publish the exact saved Policy draft only under the person's explicit current Policy automation grant. Read automation settings and the saved draft first. Current permissions, owner, audience, publication checks and any mandatory independent review still apply. Reuse the UUID only for identical input. If automatic publication is not granted or the change is outside its scope, prepare the existing human Policy review handoff; do not claim a person reviewed this revision or reconnect solely because automation is unavailable.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "allowUnassessedCoverage": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "expectedAutomationRevision": {
+            "description": "Current human-granted automation revision returned by authrail_get_assistant_automation",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved draft revision, not the published version number",
+            "type": "integer"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for identical publication input",
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId",
+          "versionId",
+          "idempotencyKey",
+          "expectedRevision",
+          "expectedAutomationRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_publish_policy",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Publish an exact saved and tested policy Rail draft only under the person's explicit current Rail automation grant. Read the current automation settings and draft revision first; all source, test, permission and privacy checks still apply. Publication alone does not apply the Rail: use authorised automatic activation with exact published version IDs, retaining the Rails already selected. If the grant is manual or the change exceeds it, prepare the existing human Rail review handoff. Never fabricate review or bypass a missing grant.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedAutomationRevision": {
+            "description": "Current human-granted automation revision returned by authrail_get_assistant_automation",
+            "type": "integer"
+          },
+          "expectedRevision": {
+            "description": "Exact saved and tested draft revision",
+            "type": "integer"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID reused only for identical publication input",
+            "type": "string"
+          },
+          "railId": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "idempotencyKey",
+          "expectedRevision",
+          "expectedAutomationRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_publish_policy_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Rename an existing deployment, including an automatically connected assistant deployment, under current Agent management permission. Supply the exact expectedName currently saved. This changes display metadata only, preserving deployment ID, consent, keys, Rails and history. An identical retry is safe; refresh after a concurrent rename.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedName": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "name",
+          "expectedName"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_rename_deployment",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save and request one exact reviewed business action. Use the route and binding returned by AuthRail's reviewed-tool discovery, the reviewed tool's arguments and a UUID idempotency key reused only for identical work. AuthRail checks current authority and Rails. Follow the returned nextStep and continue the saved request instead of creating duplicate work. Submit an authorised approval-gated request to establish its exact approval; an empty approval inbox before submission is not missing reviewer configuration. A sole active workspace member is assigned automatically and confirms personally. Waiting or an unknown outcome never authorises a replacement write.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "bindingSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          },
+          "routeId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "routeId",
+          "bindingSha256",
+          "idempotencyKey",
+          "arguments"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_business_action",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare an exact deployment activate for the signed-in human's review. Returns an expiring account/workspace/version/sequence-bound link, never applies the change. The human must check the proposed Rails and personally confirm protected tool/credential isolation for Enforce. Activation can replace or extend the Rail selection while already in Enforce; include Rails to retain. Renewal only extends the unchanged current selection and cannot add or remove Rails. Read the current sequence and use exact published version IDs. A changed sequence needs a new proposal; never assert human confirmation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedSequence": {
+            "type": "integer"
+          },
+          "mode": {
+            "description": "observe or enforce; Enforce needs a real human boundary confirmation",
+            "type": "string"
+          },
+          "railVersionIds": {
+            "description": "Published Rail VERSION UUIDs, not Rail IDs; include every Rail that must remain selected",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "requestKey": {
+            "description": "UUID reused only for this exact proposal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "requestKey",
+          "expectedSequence",
+          "railVersionIds",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_deployment_activation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare an exact deployment renew for the signed-in human's review. Returns an expiring account/workspace/version/sequence-bound link, never applies the change. The human must check the proposed Rails and personally confirm protected tool/credential isolation for Enforce. Activation can replace or extend the Rail selection while already in Enforce; include Rails to retain. Renewal only extends the unchanged current selection and cannot add or remove Rails. Read the current sequence and use exact published version IDs. A changed sequence needs a new proposal; never assert human confirmation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedSequence": {
+            "type": "integer"
+          },
+          "mode": {
+            "description": "observe or enforce; Enforce needs a real human boundary confirmation",
+            "type": "string"
+          },
+          "railVersionIds": {
+            "description": "Published Rail VERSION UUIDs, not Rail IDs; include every Rail that must remain selected",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "requestKey": {
+            "description": "UUID reused only for this exact proposal",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "requestKey",
+          "expectedSequence",
+          "railVersionIds",
+          "mode"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_deployment_renewal",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare removal of the active Rails from an Observe deployment. Returns an exact authenticated human review link; no Rails are removed by this tool. Revocation cannot turn off Enforce protection through this route.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedSequence": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestKey": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "requestKey",
+          "expectedSequence",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_deployment_revocation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare restoration of an exact retained Observe Rail bundle with its original version selection. The authenticated human reviews the target and impact before a newly signed sequence is created. Does not mutate protection or restore an Enforce bundle.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "deploymentId": {
+            "type": "string"
+          },
+          "expectedSequence": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "requestKey": {
+            "type": "string"
+          },
+          "sourceBundleId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "deploymentId",
+          "requestKey",
+          "expectedSequence",
+          "reason",
+          "sourceBundleId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_deployment_rollback",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Prepare one exact approve, reject or cancel decision for your authenticated human review. Supply the immutable review hash returned by your assigned approval list. Returns an account-bound expiring link where the human reads the application context and personally confirms; this assistant tool cannot vote, obtain an execution permit or resume the customer's work.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "reviewSummarySha256": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "reviewSummarySha256",
+          "decision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_request_runtime_approval_decision",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Continue the same saved request using the latest revision returned by its status read. After its exact human approval is recorded, resume this original request without asking for that approval again. AuthRail rechecks authority and facts, recovers original evidence, and permits a new attempt only when its backend has proven the previous provider call never started or otherwise established safe recovery. This tool is not a blind duplicate write; unknown or failed alone proves no absence of effects. No replacement arguments or reviewer configuration are accepted. Follow nextStep rather than refusing all continuation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedRevision": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "requestId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "expectedRevision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_resume_business_request",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Retry one failed original authoring turn against the current session revision; active work is not duplicated.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "turnId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "turnId",
+          "revision",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_retry_policy_authoring",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Open secure human confirmation of a discovered AI system, review before adopting its current revision on deployments, or manage private integration discovery/setup keys. Bind the exact revision you read. This navigation changes nothing; only the signed-in person can confirm or update deployments.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "confirm, adopt_revision or discovery_setup; a person must decide in AuthRail",
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId",
+          "revision",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_review_ai_inventory_item",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open exact human review of one saved Data Rail draft revision. The signed-in person must review conditions, source account, resource, value, freshness and explicitly publish in AuthRail. This tool never records a human decision, changes a rule or activates a deployment.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Draft Rail ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved revision to test",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_review_data_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open human review of the exact saved information-source draft revision. The signed-in person reviews account, read-only lookup, trusted record, typed value, freshness, timeout and unavailable behavior in AuthRail. The assistant cannot record that decision, connect credentials or prove a live reader.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "revision": {
+            "description": "Expected saved source revision",
+            "type": "integer"
+          },
+          "sourceId": {
+            "description": "Exact information source ID",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Exact saved draft source version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "versionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_review_data_source",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open exact human review of one saved Guard Rail draft revision. The signed-in person must review conditions, processing, permitted contextual material and explicitly publish in AuthRail. This tool never records a human decision, changes a rule or activates a deployment.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Draft Rail ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved revision to test",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_review_guard_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Open exact human review of one saved Policy Rail draft revision. The signed-in person must review conditions, Policy excerpts, facts and explicitly publish in AuthRail. This tool never records a human decision, changes a rule or activates a deployment.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Draft Rail ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved revision to test",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_review_policy_rail",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": false,
+        "readOnlyHint": false
+      },
+      "description": "Withdraw the original selected-file permission. This never undoes an attachment already sent to a provider and does not cancel or retry a business action.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fileId": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_revoke_business_file",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Update one unconfirmed action using its expected revision. Re-read and reconcile a conflict. Changes require fresh human review of the exact version; the agent cannot mark the contract confirmed.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "additionalProperties": true,
+            "description": "Complete candidate Operation contract; importing MCP metadata does not confirm it",
+            "type": "object"
+          },
+          "name": {
+            "type": "string"
+          },
+          "operationId": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact draft revision last read; a conflict requires reconciliation",
+            "type": "integer"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operationId",
+          "versionId",
+          "revision",
+          "name",
+          "contract"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_connected_action_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an exact Data Rail draft revision and its examples for trusted, stale, unavailable and untrusted answers. A failed read must not become zero or false. Re-read and reconcile a conflicting draft; saving does not publish or establish a live connection.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "additionalProperties": true,
+            "description": "Complete Data Rail example content for its exact source: trusted, stale, unavailable and untrusted scenarios. No credentials, raw provider bodies or model configuration",
+            "type": "object"
+          },
+          "name": {
+            "description": "Business-readable Data Rail name, 1–180 characters",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Exact Data Rail ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved draft revision; reconcile after a conflict",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact Data Rail draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision",
+          "name",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_data_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an exact draft source revision with its complete account-bound read contract. Preserve freshness, timeout and failure rules. After a conflict, fetch that version and reconcile changes. This does not review the source, install a reader or connect credentials.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "additionalProperties": true,
+            "description": "Complete reviewed source contract, without secrets or model configuration",
+            "type": "object"
+          },
+          "name": {
+            "description": "Business-readable source name, 1–180 characters",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved revision; re-read and reconcile after a conflict",
+            "type": "integer"
+          },
+          "sourceId": {
+            "description": "Exact source ID",
+            "type": "string"
+          },
+          "versionId": {
+            "description": "Exact draft source-version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sourceId",
+          "versionId",
+          "revision",
+          "name",
+          "contract"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_data_source_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an exact guard Rail draft revision, including its prepared Contextual AI setting. A conflict means fetch and review the new draft before retrying; never overwrite a concurrent human edit. Saving does not publish or protect a tool.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Guard only: complete selected action set with independent content mappings; include every retained action",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "content": {
+                  "additionalProperties": true,
+                  "description": "Complete Guard content for this action",
+                  "type": "object"
+                },
+                "operationVersionId": {
+                  "description": "Exact reviewed action version",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operationVersionId",
+                "content"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "content": {
+            "additionalProperties": true,
+            "description": "Complete reviewed draft content, including rules and the Rail-owned contextual setting returned by preparation; no provider/model fields or credentials",
+            "type": "object"
+          },
+          "name": {
+            "description": "Rail name",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Draft Rail ID returned by AuthRail",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected revision returned by the last read or save",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision",
+          "name",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_guard_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Save reviewed proposal sections against the exact session revision; the proposal remains unpublished.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "content": {
+            "additionalProperties": false,
+            "properties": {
+              "sections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bodyMarkdown": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "bodyMarkdown",
+                    "order"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "sections"
+            ],
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision",
+          "idempotencyKey",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_policy_authoring_proposal",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Save exact draft revision without deciding review/publication. Stable UUID retries retain the original edit outcome.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "teamIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": [
+              "null",
+              "object"
+            ]
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "content": {
+            "additionalProperties": false,
+            "properties": {
+              "sections": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "bodyMarkdown": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "integer"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "bodyMarkdown",
+                    "order"
+                  ],
+                  "type": "object"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "sections"
+            ],
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "ownerStaffId": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "reviewCadence": {
+            "description": "quarterly,semi_annual,annual",
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "versionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "policyId",
+          "versionId",
+          "idempotencyKey",
+          "revision",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_policy_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Save an exact policy Rail draft revision, including its prepared Contextual AI setting. A conflict means fetch and review the new draft before retrying; never overwrite a concurrent human edit. Saving does not publish or protect a tool.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Guard only: complete selected action set with independent content mappings; include every retained action",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "content": {
+                  "additionalProperties": true,
+                  "description": "Complete Guard content for this action",
+                  "type": "object"
+                },
+                "operationVersionId": {
+                  "description": "Exact reviewed action version",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "operationVersionId",
+                "content"
+              ],
+              "type": "object"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "content": {
+            "additionalProperties": true,
+            "description": "Complete reviewed draft content, including rules and the Rail-owned contextual setting returned by preparation; no provider/model fields or credentials",
+            "type": "object"
+          },
+          "name": {
+            "description": "Rail name",
+            "type": "string"
+          },
+          "railId": {
+            "description": "Draft Rail ID returned by AuthRail",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected revision returned by the last read or save",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision",
+          "name",
+          "content"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_save_policy_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Search the current published tenant Guide with bounded results.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "description": "Search text, 2 to 160 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_search_guide",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Queue an action conversation message using its last-read revision and a UUID message ID retained for identical retries. The AI may ask questions or return a complete proposal.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "id",
+          "revision",
+          "message"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_send_message_to_action_authoring_session",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Start AuthRail-operated Policy drafting with selected business material disclosed to AuthRail and its model recipient. No customer keys. Follow returned asynchronous session/turn references.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "teamIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": "object"
+          },
+          "basedOnVersionId": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "frameworkVersionIds": {
+            "description": "Explicit selected versions; empty is allowed and no Framework is required",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "goal": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "title",
+          "categoryId",
+          "goal",
+          "frameworkVersionIds",
+          "applicability"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_start_policy_authoring",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Report a problem to AuthRail support using explicitly reviewed material. AuthRail records the authenticated assistant connection and reporter; do not claim to be another person. Reuse the same submission UUID and unchanged details after an uncertain response. No credentials, raw provider payloads, full conversations or files are attached automatically.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "description": "Optional deliberately selected Action UUID in this workspace; requires Activity read access",
+            "type": "string"
+          },
+          "description": {
+            "description": "What happened, 10 to 8000 characters; include only deliberately reviewed material, never secrets",
+            "type": "string"
+          },
+          "expectedBehavior": {
+            "description": "Expected outcome, up to 4000 characters",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID for this report; reuse unchanged on retry",
+            "type": "string"
+          },
+          "reproductionSteps": {
+            "description": "Known reproduction steps, up to 4000 characters",
+            "type": "string"
+          },
+          "title": {
+            "description": "Problem summary, 3 to 160 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "title",
+          "description"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_submit_problem_report",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "description": "Test saved examples for an exact Data Rail revision, including wrong account/resource, stale and unavailable answers. These examples do not call the live source or prove reader connectivity. A person must review publication in AuthRail; then inspect a real request's fact status after application binding.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "railId": {
+            "description": "Draft Rail ID",
+            "type": "string"
+          },
+          "revision": {
+            "description": "Expected saved revision to test",
+            "type": "integer"
+          },
+          "versionId": {
+            "description": "Exact draft version ID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "railId",
+          "versionId",
+          "revision"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_test_data_rail_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Save a new AI configuration revision against the exact revision you read. Supply all reviewed fields and a stable UUID; identical retries retain the original saved revision, while current metadata may have advanced. Discovered systems still require human confirmation.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "fields": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "description": "Exact active department UUIDs defining audience; empty means no department restriction",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "description": {
+                "description": "Optional description, up to 2000 characters",
+                "type": "string"
+              },
+              "humanOversight": {
+                "description": "Who oversees the system and how, 3 to 2000 characters",
+                "type": "string"
+              },
+              "name": {
+                "description": "AI system business name, 2 to 180 characters",
+                "type": "string"
+              },
+              "purpose": {
+                "description": "Reviewed business purpose, 3 to 2000 characters",
+                "type": "string"
+              },
+              "teamIds": {
+                "description": "Exact active team UUIDs defining audience; use only returned workspace IDs",
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "purpose",
+              "humanOversight",
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": "object"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string"
+          },
+          "revision": {
+            "description": "Exact current revision read before editing",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "itemId",
+          "idempotencyKey",
+          "revision",
+          "fields"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_update_ai_inventory_item",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Change your timezone or optional security-email preference against the latest exact preference revision. Mandatory security channels remain governed by the account domain.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "clearTimezone": {
+            "description": "Explicitly clear timezone; do not combine with timezone",
+            "type": "boolean"
+          },
+          "expectedUpdatedAt": {
+            "description": "Exact preferences updatedAt from account read, or null when no preferences were saved",
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "securityEmailAlertsEnabled": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "timezone": {
+            "description": "IANA timezone to set",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "expectedUpdatedAt"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_update_my_account_preferences",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Change your display name against its exact current value. Use a stable command UUID and retry unchanged after an uncertain response; changing input under that key conflicts.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expectedName": {
+            "description": "Exact current name from authrail_get_my_account",
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "description": "Stable UUID; reuse unchanged after an uncertain response",
+            "type": "string"
+          },
+          "name": {
+            "description": "New display name, 2 to 120 characters",
+            "type": "string"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "name",
+          "expectedName"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_update_my_account_profile",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Set own export inbox/email preferences against their exact current boolean values. Mandatory staff support channels are unaffected. Same-key retries retain the result.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "emailEnabled": {
+            "type": "boolean"
+          },
+          "expectedEmailEnabled": {
+            "type": "boolean"
+          },
+          "expectedInboxEnabled": {
+            "type": "boolean"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "inboxEnabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "idempotencyKey",
+          "inboxEnabled",
+          "emailEnabled",
+          "expectedInboxEnabled",
+          "expectedEmailEnabled"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_update_my_export_notification_preferences",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Update exact saved authoring context; active AI work and stale revisions refuse replacement.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "applicability": {
+            "additionalProperties": false,
+            "properties": {
+              "departmentIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              },
+              "teamIds": {
+                "items": {
+                  "type": "string"
+                },
+                "type": [
+                  "null",
+                  "array"
+                ]
+              }
+            },
+            "required": [
+              "departmentIds",
+              "teamIds"
+            ],
+            "type": "object"
+          },
+          "basedOnVersionId": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "frameworkVersionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "goal": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "policyId": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "idempotencyKey",
+          "revision",
+          "title",
+          "categoryId",
+          "goal",
+          "frameworkVersionIds",
+          "applicability"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_update_policy_authoring",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": false
+      },
+      "description": "Use the exact ready proposal as one unpublished Policy draft. Context and active work are rechecked; humans retain independent review/publication.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "idempotencyKey": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sessionId",
+          "revision",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_use_policy_authoring_draft",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    },
+    {
+      "annotations": {
+        "idempotentHint": true,
+        "readOnlyHint": true
+      },
+      "description": "Verify an exact visible Activity attestation hash/signature and inspect any correction reference. An unfinished proof has no verification result; integrity alone is not compliance.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "activityId": {
+            "type": "string"
+          },
+          "revisionId": {
+            "description": "Exact retained Activity revision UUID",
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityId",
+          "revisionId"
+        ],
+        "type": "object"
+      },
+      "name": "authrail_verify_activity_attestation",
+      "outputSchema": {
+        "additionalProperties": true,
+        "type": "object"
+      }
+    }
+  ]
+}

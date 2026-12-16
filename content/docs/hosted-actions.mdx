@@ -4,10 +4,9 @@ description: "Use a reviewed connected tool and follow its request through AuthR
 icon: PlugsConnectedIcon
 ---
 
-Use this walkthrough for an assistant that should read an invoice from a
-connected business service. Choose an account and read operation your team is
-authorised to use. Start with a read so you can check the setup without creating
-a payment or changing provider data.
+Use this walkthrough if your assistant should look up information in a business account connected to AuthRail. The example starts with an assistant asking for an invoice. AuthRail checks whether that assistant may use the selected tool, and the connected service reads the invoice. Because the assistant calls AuthRail over MCP, this setup works without an SDK in the assistant.
+
+For your first call, choose a read-only tool and a test record you can inspect independently. This walkthrough uses an invoice lookup as an example. Substitute a tool and record from your account.
 
 1. [Connect the assistant](/docs/mcp) from **Agents**. Grant the access needed
    to discover reviewed tools and request business operations.

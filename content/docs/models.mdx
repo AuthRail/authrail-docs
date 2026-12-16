@@ -10,10 +10,16 @@ to try Gemini. Save the model in AuthRail under a name such as
 the provider or model behind it. You can compare token usage, response
 time, and estimated cost in Analytics without redeploying the application.
 
+## What will leave my application?
+
+Calling a named model sends the input for that invocation to the configured model service. A local rule check on a business function is a different operation. In the payout example, send the financial information the model needs for its review. If the assistant later requests an actual payout, check that request separately under the rules for the payment Action.
+
+A practical first test is a short prompt with no customer data. Call the saved name, inspect the returned text and usage, then try the same name from a deployment without the grant. This separates a routing or permission issue from a problem with the prompt.
+
 ## Configure a model
 
 1. Open **Models → Add model**. Enter the **Configuration name** callers will
-   use, such as `production-model`. Start with a lowercase letter and use
+   use, such as `payout-review`. Start with a lowercase letter and use
    2–64 lowercase letters, numbers, or hyphens. The name must be unique within
    your organisation. Archived configurations keep their names.
 2. Choose the **Provider** and **Model**. Enter the **Provider API key** for

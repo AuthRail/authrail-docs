@@ -4,10 +4,7 @@ description: "Use saved conversations to prepare Policies, Actions, and Policy R
 icon: ChatsCircleIcon
 ---
 
-An authoring session is a saved conversation you can use to draft a Policy,
-describe an Action, or write the rules for a Policy Rail. Tell AuthRail
-what you want in your own words. It can ask about missing details and
-prepare a proposal for you to review.
+Start an authoring session when you can describe the rule you need but still have questions about its details. For example, “large supplier payments need approval” is enough to begin a draft. Work through what counts as large and who can approve the payment, then review the proposal before applying it. The session keeps that discussion with the draft.
 
 | Item | Start here | Review before applying |
 | --- | --- | --- |
@@ -31,6 +28,12 @@ proposal can’t resolve.
 If a proposed payment rule treats a missing limit as zero, correct it in the
 session. Specify how an unavailable limit should be handled and which Data
 Rail provides it, then check the revised rule for the selected Action.
+
+## Read the draft as a reviewer
+
+Ask the authoring assistant for one example that should pass and one that should wait for a person. Change a single detail between the two: for instance, take the total from exactly the approval limit to one unit above it. If the proposed rule treats both cases the same, decide whether the limit is inclusive and correct the draft.
+
+Read field names closely. “Account owner” could mean the person signed in to your application or the owner of the record in a provider. Tell the assistant where the value comes from. A clear draft gives the next reviewer a way to test what you meant without having to reconstruct your conversation.
 
 ## Apply or close the session
 

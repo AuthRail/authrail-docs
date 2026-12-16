@@ -4,10 +4,7 @@ description: "Review a waiting request and continue the saved work in its applic
 icon: ClipboardTextIcon
 ---
 
-A **human approval** gives a named person a chance to decide before an action
-proceeds. Your organisation might let an agent read invoices automatically,
-for example, while asking someone to review a proposed payment. In Enforce,
-the request waits for the required decision.
+Require human approval when the application should wait for a person to decide about a specific operation. For example, Finance might allow routine payments automatically but ask a reviewer to confirm the amount and destination of a larger transfer. In Enforce mode the application can save the proposed transfer while the reviewer decides.
 
 Approval gives permission to continue the reviewed request. Check the linked
 execution for the outcome. A hosted request can continue through AuthRail.
@@ -17,6 +14,10 @@ The organisation's Approver role makes a member eligible to review requests.
 The Action's approver assignment determines which requests that member can
 decide. Configure the people responsible for the Action before enabling an
 approval outcome.
+
+## What the person is approving
+
+A reviewer decides whether one proposed operation may proceed. Think of a transfer request with a particular account, destination and amount. If the requester changes the destination while waiting, the old review cannot authorize that new transfer. Present the original summary to the reviewer and keep the saved continuation with the original task. When the application resumes, show the execution outcome separately from the reviewer’s decision.
 
 ## Assign approvers
 

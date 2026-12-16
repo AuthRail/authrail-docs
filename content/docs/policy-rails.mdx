@@ -4,10 +4,7 @@ description: "Set when an Action can run, when to block it, and when to ask for 
 icon: ShieldCheckIcon
 ---
 
-A Policy Rail turns a rule into a decision for a reviewed Action. A rule
-contains the conditions to check and the outcome to apply when they match.
-Write it directly from your business requirements or base it on a published
-[Policy](/docs/policies-controls).
+Use a Policy Rail to decide what happens to a particular request. If Finance must review payments above a supplier’s limit, the condition compares the requested amount with that limit and the outcome asks for approval. A published [Policy](/docs/policies-controls) can supply the business requirement; the Rail expresses it using fields the payment operation actually provides.
 
 ## Create a rule that requires review
 
@@ -69,6 +66,12 @@ for allow and approval: specify the currency and the amount range together.
 Write a reason that identifies the business requirement, such as “Estimates
 in this deployment must use USD.” In Activities, check that the matched
 conditions explain the decision for each request.
+
+## Test the edge of a condition
+
+A rule that says “above 100” and one that says “100 or more” disagree for an amount of exactly 100. Try values just below, equal to and just above your threshold. Use the same currency and units as the function. If an amount arrives in minor units, a literal value of 100 may represent one unit of the currency.
+
+Next remove a required field in your test input. Inspect the reason and the behaviour of the caller. Anyone maintaining the rule should be able to explain what happens when information is missing as well as what happens when a comparison succeeds.
 
 ## Use information from another system
 

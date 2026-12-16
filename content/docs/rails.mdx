@@ -4,11 +4,7 @@ description: "Turn your organisation's rules into checks at an application's too
 icon: StackIcon
 ---
 
-A **Rail** tells AuthRail how to handle an action your application can perform.
-Configure Rails when you want AuthRail to check a request or its result.
-A refund rule can compare the requested amount with what is still
-refundable. A separate result protection can withhold a private field
-from the receipt the agent receives.
+A supplier payment can raise several questions. What limit did Finance set for this supplier? Does the amount require approval? Which details from the receipt may the assistant show? AuthRail calls the checks you configure for an operation **Rails**. You can choose the kinds your payment needs and apply them together.
 
 Write and review the rule in AuthRail, then select its published version on
 the Agent’s deployment. For a function you run in your own application, the
@@ -32,11 +28,11 @@ shows how to connect that first function.
 - [Data Rails](/docs/facts) shows how to read information that belongs in
   another service, database, or tool.
 
-For example, a payment request can use a Data Rail to look up a supplier’s
-limit and a Policy Rail to require approval above that limit. A Guard Rail
-can withhold an internal reference in the returned result. Each Rail
-handles its part of the request. The execution records show how the checks
-and the payment outcome fit together.
+## Work out which checks you need
+
+Take a request to share a document outside your organisation. If the request already includes the destination, a Policy Rail can check it. If the decision also depends on the document's current classification, use a Data Rail to fetch that classification from the system that owns it. If the returned document contains internal comments, a Guard Rail can restrict what goes back to the assistant.
+
+Walk through the proposed setup twice. On the way in, which facts are available before your function runs? On the way out, which information only exists once the function has returned? A result check is useful for controlling disclosure, but it comes too late to stop an email your function already sent.
 
 ## Put the rules into effect
 

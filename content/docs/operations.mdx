@@ -4,10 +4,11 @@ description: "Check the connection, follow a request and diagnose the sidecar ru
 icon: ListChecksIcon
 ---
 
-If an SDK request fails or its decision is missing from Activities, start
-with the deployment that handled it. Check whether the sidecar has loaded
-the expected Rails. Then use the request’s reference to compare its
-decision, its execution, and any report still waiting to be delivered.
+Start with the symptom your caller can describe. A refund that was denied, a refund whose result is missing from Activities and an application that could not connect to the sidecar need different investigations. Find the deployment that handled the request and keep its request reference nearby so you can follow the same attempt through each check.
+
+## Start with what the caller saw
+
+If the caller received a denial, look for the Action version, rule and phase of that decision. If the caller received a result but its record is missing, inspect delivery on the replica that served it. If the client could not connect at all, start at the local listener and readiness checks. These symptoms can look identical on an empty Activities screen, but each sends you to a different part of the system.
 
 ## Check the connection
 

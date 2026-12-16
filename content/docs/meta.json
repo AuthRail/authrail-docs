@@ -10,6 +10,7 @@
     "---Agents and connections---",
     "agents",
     "mcp",
+    "mcp-tools",
     "connections",
     "models",
     "---Actions and rules---",

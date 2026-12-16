@@ -4,9 +4,7 @@ description: "Use a read-only MySQL account to look up a record for an Action."
 icon: StackIcon
 ---
 
-Use MySQL when the information your rules need lives in a database table
-or view. For example, submitting a supplier payment might require the limit
-recorded for that supplier.
+If Finance stores each supplier’s payment limit in MySQL, configure a lookup that reads the row for the supplier named in the request. The settings below connect three fields: the supplier ID your application sends, the database column that identifies the supplier and the column that contains its limit.
 
 ## Set up access
 
@@ -34,3 +32,9 @@ supply a trusted value to the rule.
 Use **Check connection** with an identifier you can verify. Check the
 configured unavailable-information outcome with a missing identifier. Review
 the exact source before using it in a published Rail.
+
+## Diagnose a lookup that connects but returns the wrong limit
+
+Use the dedicated MySQL account to look up two known suppliers with different limits. Compare both values with the connection check. If both checks return the same limit, confirm that you mapped the Action's supplier identifier to the lookup column and that the column is unique in the selected table or view.
+
+Then check a supplier with a limit of zero and an identifier that has no row. A zero limit can legitimately block a purchase. An absent row means the lookup did not supply the information your policy needs. In your test deployment, exercise both cases and inspect the decision in Activities before selecting the Rail for production.

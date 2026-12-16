@@ -4,10 +4,7 @@ description: "Find out what happened to an interrupted request before deciding w
 icon: GitBranchIcon
 ---
 
-A payment request can time out after the provider has made the payment but
-before your application receives the response. An immediate retry could pay
-twice. Recovery starts with the original request: find its saved attempt, check
-the provider or business ledger, and report what that source establishes.
+A payment provider may accept a transfer just before your application loses its connection. The caller sees a timeout, but sending the transfer again could pay the supplier twice. Start with the task your application saved for the original attempt and use its provider reference or idempotency key to find out whether money moved.
 
 AuthRail keeps the permission decision and the application's execution reports
 separately. An allowed decision explains why the request could proceed; it
@@ -19,6 +16,10 @@ First establish whether the request ran through a connected provider
 or your own SDK callback. For a hosted request, recover it through the
 original saved request. For an SDK callback, keep the execution context
 with your task so your application can investigate its own provider call.
+
+## Work from the last fact you can prove
+
+Write down the action key, attempt and provider idempotency key saved with the task. Ask what you know about this attempt: did the callback start, did the provider accept it, and did the application save a releasable result? Each answer comes from a different place. A provider receipt can establish the effect even when the caller never received a response. A missing response alone leaves the effect uncertain.
 
 ## Investigate the original attempt
 

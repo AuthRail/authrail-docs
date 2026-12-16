@@ -4,10 +4,7 @@ description: "Use a reviewed tool on an MCP server to supply information for a d
 icon: PlugsConnectedIcon
 ---
 
-Suppose your finance team exposes a `read_supplier_limit` tool on its MCP
-server. Use that tool as a Data Rail source when a rule needs a payment limit.
-AuthRail calls the reviewed tool with the supplier ID from the Action and
-reads the configured field from the result.
+If Finance already provides a read-only MCP tool called `read_supplier_limit`, a Data Rail can use that tool during a payment check. Map the supplier ID from the requested payment to the tool’s input, then choose the field in its reply that contains the limit. The payment rule can use that value just as it would a limit read from a database.
 
 This connection goes from AuthRail to your data tool.
 [Connect an assistant](/docs/mcp) covers the separate connection from an
@@ -36,6 +33,12 @@ For example, the tool can accept and return these values:
 Set the returned field to `paymentLimit` and the type to number. Review what
 the remote tool does and give it read-only access. AuthRail checks the reviewed
 schema and read-only annotation.
+
+## Choose the tool an unattended rule can call
+
+Read the tool description, its argument schema and its result schema together. A tool called “get limit” that also updates the record each time it is read would be a poor source for a rule. The lookup may run again during preparation or recovery. Choose a tool whose ordinary use is a bounded read.
+
+Use an identifier from the Action and a field from the tool's structured result. If the result is only a human-readable sentence, agree on a typed result with the tool owner before mapping it. A change in the wording of a sentence should never silently change a numeric payment limit.
 
 ## Check the tool before applying the rule
 

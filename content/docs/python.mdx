@@ -4,64 +4,115 @@ description: "Install the Python SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Use the Python SDK in the async application that calls your service.
-For example, an async invoice handler can look up the caller’s invoice,
-then use the SDK to check access and return the result. Install the SDK
-in the same environment as that handler:
+Suppose your Python application lets a support assistant issue refunds. Today, when the assistant requests a refund, your service calls the payment provider. You want it to handle routine refunds automatically and wait for a manager’s approval when the amount exceeds your team’s limit.
+
+Install the AuthRail SDK in the service that sends the refund. Before calling the provider, that service asks its sidecar whether the request may proceed. If the rule allows it, the SDK calls the code that issues the refund. If approval is required, your service can save the request and continue after a manager approves. The payment credentials stay where your service already uses them.
+
+Start with a price quote so you can try an allowed and a denied request without moving money. Once you can see which quote actually ran, apply the same pattern to the refund.
+
+## Run your first call
+
+[Set up the sample Action, rule and sidecar](/docs/getting-started), then save [the complete first_call.py program](/examples/first_call.py) in an empty directory. Use Python 3.11 or newer. In that directory, using the same shell where you set the sample variables, run:
 
 ```sh
+python3 -m venv .venv
+. .venv/bin/activate
 python -m pip install authrail==0.2.0
+python first_call.py
 ```
 
-[Run an Action from your application](/docs/getting-started) prepares the Agent, Action,
-Rail, and deployment. Then follow [Integrate the SDK](/docs/build-your-app)
-and select **Python** in the code tabs. Use the Python tab in
-[Approvals](/docs/approvals) or [Execution and recovery](/docs/recovery) for
-requests that need continuation.
+Expected output:
 
-[Compatibility](/docs/compatibility) explains which Runtime capabilities the
-published adapter supports. For model calls, use the Python tab in
-[Models and routing](/docs/models#call-a-configured-model).
+```text
+amount=80 decision=allow quoted=80
+amount=150 decision=deny
+function calls=1
+```
 
-For a first check, use a local invoice reader behind an async callback.
-The Python tab shows where to await the checked call and where to return
-its result. Keep the client and provider connection in the process that
-runs that callback.
+Both requests reached the sidecar, but only the quote for 80 reached your code. You can see that in the final count: the application calculated one quote, even though the assistant asked for two.
 
-## Use the async client in your application
+## Connect your server to its sidecar
 
-Create the async client in the application process and close it during
-shutdown. Await the Enforce call inside your async handler. Pass the
-application’s authenticated caller and resolved resource, then return the
-checked result.
+Start the sidecar with the deployment token and the public signing key you registered in AuthRail. In your application’s startup code, give the SDK the sidecar address, the shared adapter token and the matching **private** signing key. The adapter token lets the SDK connect, and the key lets it sign the requests your application makes. [Settings for the sidecar and the application](/docs/configuration)
 
-In an async service, reuse the client for requests in its application
-lifecycle. For a short script, close it with `await client.aclose()`
-in a `finally` block. If an `EnforceBlockedError` includes an approval
-continuation, save it with the application task. The Python tab in
-[Approvals](/docs/approvals#save-the-checked-call-then-resume-it) shows
-how to resume with the original callback.
-
-## Protect a payment
-
-In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+In the example below, `AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE` contains the path to the private key mounted in your application. Python reads the token from `os.environ` and the private PEM bytes with `Path.read_bytes()`. If your secrets client already returns the PEM bytes, pass them directly as `executor_private_key`. Reuse the client until application shutdown, then call `await client.aclose()`.
 
 ```python
-async def pay(checked, execution):
-    receipt = await provider.pay(
-        checked["amount"], idempotency_key=execution.provider_idempotency_key
+import os
+from pathlib import Path
+from authrail import AsyncEnforceClient
+
+client = await AsyncEnforceClient.connect(
+    sidecar_url="http://127.0.0.1:7078",
+    adapter_token=os.environ["AUTHRAIL_ADAPTER_TOKEN"],
+    executor_private_key=Path(os.environ["AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE"]).read_bytes(),
+)
+```
+
+## Decide whether the quote may run
+
+Suppose your existing coroutine is `quote(amount)`, which returns a dictionary such as `{"quoted": 80}`. In the tool that used to call `await quote(amount)`, pass a callback to the SDK:
+
+```python
+async def calculate_quote(checked_input, execution):
+    return await quote(checked_input["amount"])
+
+checked = await client.enforce(operation, {"amount": amount}, calculate_quote)
+return checked.result
+```
+
+The runnable example builds `operation` before each request. It identifies the quote Action in AuthRail and this particular request in your application. Its Action version ID stays the same for both quotes because the same rule applies, while its request key changes because these are two separate quotes. The second argument carries the proposed amount. The SDK calls the function you supplied only once it has permission to execute, so using the callback’s input ensures the function sees any changes required by the rules.
+
+With the example policy, a request for 80 enters the callback and returns `{"quoted":80}` after its result check. A request for 150 is denied before the callback starts, so there is no quote to return. If a different rule blocks the **result**, the function has already run, but the application must withhold its answer.
+
+## Try a rule before enforcing it
+
+Connect an `AsyncObserveClient` with the same settings and select Observe on the deployment. When the assistant asks for a quote, start the observation and await the two answers separately:
+
+```python
+run = observer.observe(operation, {"amount": amount}, lambda: quote(amount))
+original_quote = await run.result
+checks = await run.observation
+if checks.call_decision is not None:
+    print(checks.call_decision.outcome)
+```
+
+For an amount of 150, Observe still returns a quote even though the call decision says `deny`. This lets you measure how a proposed rule would affect existing traffic. Use Enforce when a denial should prevent the quote from being calculated.
+
+## Apply the same check to a refund
+
+Once the quote example works, move the same check to the support tool that issues refunds. Look up the payment in the customer’s authorised account. Build `operation` for your refund Action using that payment’s ID as the resource and a stable action key saved with the refund task. For this example the Action takes a numeric `amount` and returns a text `reference`. In the example, `provider` stands for your payment client and `tasks` is the store your application uses for refund requests. Adapt their methods to the interfaces in your service.
+
+A refund changes the provider’s records, so save the execution details with the task before sending it. If your service loses the provider’s response, it can use those saved details and the provider idempotency key to look up the original refund.
+
+```python
+async def refund(checked, execution):
+    receipt = await provider.refund(
+        payment.id, checked["amount"], idempotency_key=execution.provider_idempotency_key
     )
     return {"reference": receipt.id}
 
 async def save_recovery(recovery):
-    await tasks.save_recovery(payment.id, recovery.as_dict())
+    await tasks.save_recovery(refund_task_id, recovery.as_dict())
 
 checked = await client.enforce(
-    operation, {"amount": payment.amount}, pay, execution_checkpoint=save_recovery
+    operation, {"amount": refund_amount}, refund, execution_checkpoint=save_recovery
 )
 return checked.result
 ```
 
-Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+If the refund needs approval, save its continuation with the task and tell the assistant the refund is awaiting review. Once a reviewer approves it, resume that same task. If the provider times out after the refund starts, check the original attempt before offering to try again. [Resume a reviewed request](/docs/approvals#save-the-checked-call-then-resume-it) · [Recover an interrupted refund](/docs/recovery)
 
-[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-python/blob/v0.2.0/verification/connected_client.py) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)
+## Other things you can do with the SDK
+
+Once the quote runs as expected, choose the next operation according to what your application needs. The linked guides show the request and response in context.
+
+| Task | SDK calls and options | When to use them |
+| --- | --- | --- |
+| [Pause for review](/docs/approvals) | `approval_status`, `resume_approval`, `resume_approval_from` | Save the approval continuation with the task using as_dict(). Restore it with ApprovalContinuation.from_dict() and continue the approved work. |
+| [Recover a continuation](/docs/approvals) | `recover_approval_from`, `refresh_approval_from` | Recover an issued permit after interruption or refresh the request when another review is needed. |
+| [Record or investigate an effect](/docs/recovery) | `execution_checkpoint`, `released_result_checkpoint`, `execution_status`, `report_execution`, `reconcile` | Supply async checkpoints when the application must recover an interrupted write or retain its released result. Check the provider before recording the final outcome. |
+| [Track a sequence of calls](/docs/api-reference) | `admit_trajectory_session`, `retire_trajectory_session`, `migrate_legacy_trajectory_sessions` | Use the admitted generation to group related calls. Retire it at the end of the sequence. Migration handles legacy sessions. |
+| [Use application data in a rule](/docs/facts) | `lookup_customer_fact`, `new_customer_api_reader`, `lookup_stripe_invoice_status`, `lookup_quickbooks_invoice_balance`, `extract_context_fact`, `new_openai_decisions_extractor`, `openai_decisions_config_sha256` | Choose a reader for the source and supply trusted bindings or Guard handlers when connecting. |
+| [Call a model](/docs/models) | `models.invoke`, `models.stream` | Await a complete response or consume streaming events with the model client. |
+| [Implement a custom wrapper](/docs/api-reference) | `discover`, `prepare`, `evaluate`, `report_observed_execution` | AsyncObserveClient exposes individual evaluation and reporting steps when building a custom integration. |

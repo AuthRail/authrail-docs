@@ -3,14 +3,15 @@ title: "How the sidecar works"
 description: "Follow a protected function call from the SDK through local evaluation, reporting and recovery."
 ---
 
-The sidecar lets your application check an agent’s arguments before a function runs and check its result before the agent sees it. Both checks run on your machine. For example, a payment service can check the destination and amount locally and withhold a sensitive field from the result. Your service keeps the provider credentials and executes the payment.
+Suppose your support application has a tool that reads a customer profile. The database returns the customer’s name, plan and an internal note, but the assistant only needs the name and plan. Run the AuthRail sidecar beside your support application so it can check both whether a profile lookup may run and which parts of the resulting profile the assistant may see.
 
 ## Follow a request
 
-1. The SDK sends the arguments, action identity and application-signed request to the sidecar over loopback. The sidecar evaluates the deployment’s published Rails.
-2. In Observe, the decision is advisory. In Enforce, the SDK runs the protected callback only after it receives permission and the required execution-start acknowledgement. A denial stops the call. A request awaiting approval can be resumed after review.
-3. The application calls its provider. The SDK submits the result for checking before releasing it. A result check can withhold the answer after a payment has already happened.
-4. AuthRail receives the decision record. The application can also sign an execution receipt that the sidecar forwards. A receipt describes the outcome the application reported. To reconcile a payment after a timeout, look it up at the provider using the original operation key.
+When the assistant asks for a profile, **your application** passes the lookup arguments to the SDK. The SDK sends them to the sidecar running beside your application, which checks the rules selected for that lookup. In **Enforce** mode, if the rules deny the lookup, the SDK stops before your code queries the database. If a person must approve the request, your application can save it and continue after review.
+
+When the lookup is allowed and the required execution start is acknowledged, the SDK calls your function. Your function reads the database with its usual credentials and returns the profile to the SDK. This gives the SDK a chance to apply the result rules before the assistant receives an answer. For example, with a Guard configured to remove `internalNote`, the application can return `{"name":"Ari","plan":"Team"}` to the assistant even though the database row also contained a support note. Return the SDK’s checked value from the tool so the original row stays inside your application.
+
+If you first want to see what a proposed rule would do, run in **Observe**. The lookup runs and returns its usual response while the SDK records how the rules evaluated the call and its result. Switch to Enforce when those decisions should control what runs and what the assistant can see.
 
 ## What leaves your application
 

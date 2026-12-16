@@ -4,58 +4,113 @@ description: "Install the Go SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Use the Go SDK in the service that owns the protected handler. For
-example, your HTTP handler can identify the employee from its request
-context and look up the invoice before it calls the wrapped reader.
-Create the SDK client when your service starts and share it across
-handlers that use that deployment.
+Suppose your Go application lets a support assistant issue refunds. Today, when the assistant requests a refund, your service calls the payment provider. You want it to handle routine refunds automatically and wait for a manager’s approval when the amount exceeds your team’s limit.
 
-Install the core Runtime adapter in your Go module:
+Install the AuthRail SDK in the service that sends the refund. Before calling the provider, that service asks its sidecar whether the request may proceed. If the rule allows it, the SDK calls the code that issues the refund. If approval is required, your service can save the request and continue after a manager approves. The payment credentials stay where your service already uses them.
+
+Start with a price quote so you can try an allowed and a denied request without moving money. Once you can see which quote actually ran, apply the same pattern to the refund.
+
+## Run your first call
+
+[Set up the sample Action, rule and sidecar](/docs/getting-started), then save [the complete first-call.go program](/examples/first-call.go) in an empty directory. Use Go 1.26 or newer. In that directory, using the same shell where you set the sample variables, run:
 
 ```sh
+go mod init example.com/first-call
 go get github.com/AuthRail/authrail-sdk-go@v0.2.0
+go run first-call.go
 ```
 
-[Run an Action from your application](/docs/getting-started) prepares the Agent, Action,
-Rail, and deployment. Then follow [Integrate the SDK](/docs/build-your-app)
-and select **Go** in the code tabs. Use the Go tab in
-[Approvals](/docs/approvals) or [Execution and recovery](/docs/recovery) for
-requests that need continuation.
+Expected output:
 
-[Compatibility](/docs/compatibility) explains which Runtime capabilities the
-published adapter supports. For model calls, use the Go tab in
-[Models and routing](/docs/models#call-a-configured-model).
+```text
+amount=80 decision=allow quoted=80
+amount=150 decision=deny
+function calls=1
+```
 
-Use the Go tab for the typed callback that calls your invoice service.
-The callback receives the checked input and an execution context. For a
-write, carry its provider idempotency key through to the service where
-the provider supports one.
+Both requests reached the sidecar, but only the quote for 80 reached your code. You can see that in the final count: the application calculated one quote, even though the assistant asked for two.
 
-## Use the SDK in an HTTP handler
+## Connect your server to its sidecar
 
-Set up the SDK client when your service starts. Pass the request’s
-`context.Context` to `authrail.Enforce` and pass the same context into your
-business callback. Read the result only after checking the returned error.
+Start the sidecar with the deployment token and the public signing key you registered in AuthRail. In your application’s startup code, give the SDK the sidecar address, the shared adapter token and the matching **private** signing key. The adapter token lets the SDK connect, and the key lets it sign the requests your application makes. [Settings for the sidecar and the application](/docs/configuration)
 
-Use `errors.As` to check whether an error is an `ApprovalRequired` or
-`EnforceBlockedError`. For approval, save the continuation with the
-original task before returning a pending status to your caller. For a
-block, check the phase before deciding how to report it. Use the Go tab
-in [Approvals](/docs/approvals#save-the-checked-call-then-resume-it) for
-the continuation code.
-
-## Protect a payment
-
-In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+In the example below, `AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE` contains the path to the private key mounted in your application. Here `os` is Go’s standard library package for accessing the process environment and files. `os.Getenv` reads the path that your deployment supplied; `os.ReadFile` reads the private key at that path. If your secret manager returns the PEM bytes directly, give those bytes to `authrail.ParseExecutorPrivateKeyPEM` and use the returned key in `authrail.Connect`.
 
 ```go
-clientForPayment := client.WithExecutionCheckpoint(func(ctx context.Context, r authrail.Recovery) error {
-    return tasks.SaveRecovery(ctx, payment.ID, r)
+keyBytes, err := os.ReadFile(os.Getenv("AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE"))
+if err != nil {
+    return err
+}
+key, err := authrail.ParseExecutorPrivateKeyPEM(keyBytes)
+if err != nil {
+    return err
+}
+client, err := authrail.Connect(ctx, authrail.SidecarConfig{
+    SidecarURL: "http://127.0.0.1:7078",
+    AdapterToken: os.Getenv("AUTHRAIL_ADAPTER_TOKEN"),
+    ExecutorPrivateKey: key,
 })
-result, _, _, err := authrail.Enforce(ctx, clientForPayment, operation,
-    map[string]int{"amount": payment.Amount},
+if err != nil {
+    return err
+}
+```
+
+## Decide whether the quote may run
+
+Suppose your existing function is `quote(amount int) (map[string]int, error)`. In the tool that used to call `quote(amount)`, pass the proposed amount and a callback to `authrail.Enforce`:
+
+```go
+result, _, _, err := authrail.Enforce(ctx, client, operation,
+    map[string]int{"amount": amount},
+    func(_ context.Context, input map[string]int, _ authrail.ExecutionContext) (map[string]int, error) {
+        return quote(input["amount"])
+    })
+if err != nil {
+    return nil, err
+}
+return result, nil
+```
+
+Go infers the callback’s input and return types from the maps in this example. The two discarded return values are the call and result decisions; keep them when you want to inspect which rule applied.
+
+The runnable example builds `operation` before each request. It identifies the quote Action in AuthRail and this particular request in your application. Its Action version ID stays the same for both quotes because the same rule applies, while its request key changes because these are two separate quotes. The second argument carries the proposed amount. The SDK calls the function you supplied only once it has permission to execute, so using the callback’s input ensures the function sees any changes required by the rules.
+
+With the example policy, a request for 80 enters the callback and returns `{"quoted":80}` after its result check. A request for 150 is denied before the callback starts, so there is no quote to return. If a different rule blocks the **result**, the function has already run, but the application must withhold its answer.
+
+## Try a rule before enforcing it
+
+With Observe selected on the deployment, the function can return its quote while the SDK checks the same request. Go gives you the quote and its error first, plus a channel from which you can read the decisions:
+
+```go
+originalQuote, checks, err := authrail.Observe(ctx, client, operation,
+    map[string]int{"amount": amount},
+    func(context.Context) (map[string]int, error) { return quote(amount) })
+if err != nil {
+    return nil, err
+}
+observation := <-checks
+if observation.CallError != nil {
+    log.Print("Could not check the quote request")
+}
+return originalQuote, nil
+```
+
+For an amount of 150, Observe still returns a quote even though the call decision says `deny`. This lets you measure how a proposed rule would affect existing traffic. Use Enforce when a denial should prevent the quote from being calculated.
+
+## Apply the same check to a refund
+
+Once the quote example works, move the same check to the support tool that issues refunds. Look up the payment in the customer’s authorised account. Build `operation` for your refund Action using that payment’s ID as the resource and a stable action key saved with the refund task. For this example the Action takes a numeric `amount` and returns a text `reference`. In the example, `provider` stands for your payment client and `tasks` is the store your application uses for refund requests. Adapt their methods to the interfaces in your service.
+
+A refund changes the provider’s records, so save the execution details with the task before sending it. If your service loses the provider’s response, it can use those saved details and the provider idempotency key to look up the original refund.
+
+```go
+clientForRefund := client.WithExecutionCheckpoint(func(ctx context.Context, r authrail.Recovery) error {
+    return tasks.SaveRecovery(ctx, refundTaskID, r)
+})
+result, _, _, err := authrail.Enforce(ctx, clientForRefund, operation,
+    map[string]int{"amount": refundAmount},
     func(ctx context.Context, input map[string]int, execution authrail.ExecutionContext) (map[string]string, error) {
-        reference, err := provider.Pay(ctx, input["amount"], execution.ProviderIdempotencyKey)
+        reference, err := provider.Refund(ctx, payment.ID, input["amount"], execution.ProviderIdempotencyKey)
         if err != nil {
             return nil, err
         }
@@ -67,6 +122,17 @@ if err != nil {
 return result, nil
 ```
 
-Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+If the refund needs approval, save its continuation with the task and tell the assistant the refund is awaiting review. Once a reviewer approves it, resume that same task. If the provider times out after the refund starts, check the original attempt before offering to try again. [Resume a reviewed request](/docs/approvals#save-the-checked-call-then-resume-it) · [Recover an interrupted refund](/docs/recovery)
 
-[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-go/blob/v0.2.0/examples/enforce-payment/main.go) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)
+## Other things you can do with the SDK
+
+Once the quote runs as expected, choose the next operation according to what your application needs. The linked guides show the request and response in context.
+
+| Task | SDK calls and options | When to use them |
+| --- | --- | --- |
+| [Pause for review](/docs/approvals) | `ApprovalStatus`, `ResumeApproval`, `ResumeApprovalFrom` | Handle ApprovalRequired with errors.As. Save its continuation with the task and provide the callback when continuing the approved work. |
+| [Recover a continuation](/docs/approvals) | `RecoverApprovalFrom`, `RefreshApprovalFrom` | Recover a previously issued permit after interruption or refresh the request for another review. |
+| [Record or investigate an effect](/docs/recovery) | `WithExecutionCheckpoint`, `WithReleasedResultCheckpoint`, `ExecutionStatus`, `Reconcile`, `ReportObservedExecution` | Attach a checkpoint to the client used for a write. Keep its recovery identity with the task so you can check what happened if the request times out. |
+| [Track a sequence of calls](/docs/api-reference) | `AdmitTrajectorySession`, `RetireTrajectorySession`, `MigrateLegacyTrajectorySessions` | Use the session generation for related requests. Retire it when the sequence ends. Migration applies to legacy sessions. |
+| [Provide evidence for a rule](/docs/facts) | `NewCustomerAPIReader`, `LookupCustomerFact`, `LookupStripeInvoiceStatus`, `LookupQuickBooksInvoiceBalance`, `ExtractContextFact`, `NewOpenAIDecisionsExtractor`, `OpenAIDecisionsConfigSHA256` | Use the reader appropriate for the fact source. Supply application-owned data sources and Guard handlers in SidecarConfig. |
+| [Discover operations or use models](/docs/models) | `Discover`, `Invoke`, `Stream` | Read the operations visible to this deployment. For configured model routes choose a complete response or consume events as they arrive. |

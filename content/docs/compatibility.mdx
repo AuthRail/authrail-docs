@@ -6,19 +6,13 @@ icon: InfoIcon
 
 import { AUTHRAIL } from '@/lib/constants';
 
-The SDK in your application and the sidecar beside it work together to check
-tool calls. When choosing or upgrading them, you need to answer two questions:
-can these versions work together, and do the application’s tools go through
-their checks?
+When you upgrade an application, check both the release pair and the route the assistant uses. **Compatibility** tells you whether your SDK can exchange requests and decisions with your sidecar. **Coverage** tells you whether the assistant’s actual operations go through those checks. For example, a refund sent directly to the payment provider would bypass a perfectly healthy SDK installation.
 
-The first question is **compatibility**. The components must understand the
-same requests, decisions and recovery information. The second is **coverage**:
-an invoice reader is protected only if calls to it pass through the SDK wrapper.
-Installing compatible components will not protect another route that calls the
-provider directly.
+On Windows, use [Docker Desktop with the Linux sidecar image](/docs/docker#using-windows).
 
-Use this page to choose your versions and plan a check of the application after
-installation or an upgrade.
+## Check a version pair on a real call
+
+Read the version from the binary or container that is actually running and the SDK version from the application lockfile or Go module. Then send a request through one of the tools the agent normally uses. A working connection establishes that the components can talk. An allowed call, a denied call and the value the agent receives tell you whether that tool is integrated as intended.
 
 ## Choose the SDK for your application
 

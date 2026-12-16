@@ -4,15 +4,9 @@ description: "Use AuthRail from an MCP client or connect a tool server your appl
 icon: PlugsConnectedIcon
 ---
 
-Use this guide when the agent inside your application needs to call
-AuthRail while the app is running. For example, an invoice assistant
-you build can discover a reviewed invoice tool and ask AuthRail to run it.
+Use MCP when the caller is an assistant that can discover and call tools. For example, someone using ChatGPT can ask which payment requests need approval, then ask about a particular request. After the assistant connects to AuthRail and the person grants access, it can discover the tools available to that workspace and use them to answer.
 
-If you want a coding agent to help **build** the application, give that agent
-[AuthRail MCP](/docs/mcp#give-your-coding-agent-authrail-mcp) in its own tool
-settings. That is a separate connection from the one your application runs
-with. You can also connect an MCP server your team runs to provide tools to
-AuthRail.
+An application can also act as the MCP client. Use that approach when the application contains an assistant that should discover tools and call them over MCP. To protect an ordinary function your application executes itself, the SDK or local HTTP API gives you control at the point where that function runs. If the function is already a downstream MCP tool, the local protected connector can sit in front of it. [Browse hosted tools](/docs/mcp-tools).
 
 | What you’re building | Where to connect |
 | --- | --- |

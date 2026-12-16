@@ -4,9 +4,11 @@ description: "Follow a request from the rule's decision to the application's rep
 icon: ClockCounterClockwiseIcon
 ---
 
-An [Action](/docs/actions) defines an operation. **Activities** records what
-happens when an agent requests it. Several events can belong to the same
-execution, including rule checks, approval, and the final result.
+When someone asks “Did the payment go through?”, open **Activities** and find the execution for that request. Its rule decision tells you whether the payment had permission to proceed. The later execution report tells you what the application says happened when it contacted the provider, so read both before answering.
+
+## Read a decision and an outcome together
+
+For a payment, an allow decision can appear before the provider has confirmed a transfer. If the network drops between those events, Activities can show a decision before your application knows the outcome. Keep the original task reference so you can match later evidence to that same payment. Start from the execution group, then read its events in order.
 
 ## Follow an execution
 

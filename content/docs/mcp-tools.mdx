@@ -1,0 +1,258 @@
+---
+title: "MCP tool reference"
+description: "Find a tool by task and see which arguments your assistant or MCP client needs to supply."
+---
+
+If you know what you want your assistant to do, find the task in the tables below and use the listed tool name. To find out what a particular connection can actually call, ask the server for `tools/list`. The response reflects the permissions granted to that connection and includes the input schema for each tool. If a response includes a cursor, request the next page to see the remaining tools.
+
+For a first read, try `authrail_get_workspace_summary` with `{}`. For a business request, discover a tool with `authrail_list_available_tools`, read its contract, then pass the returned route and binding to `authrail_request_business_action`. Save the request ID before polling for its result. [Worked request](/docs/integrate-mcp#discover-and-call-a-reviewed-tool).
+
+This directory covers the hosted tools registered by the server. Select a group below, then read the tool name, purpose and required arguments. An empty argument list means you can start with `{}`; optional filters may still be available. The [downloadable tool schemas](/reference/mcp-tools.json) include field types, descriptions and output schemas as advertised by discovery. For a live connection, use the tool definitions returned to that connection.
+
+## Deployments and automation
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_activate_assistant_rails` | Apply an exact published Rail selection in Enforce only under the person's explicit current Rail automation grant and AuthRail's retained protected-executor authority. | `deploymentId`, `idempotencyKey`, `expectedSequence`, `railVersionIds`, `mode`, `expectedAutomationRevision` |
+| `authrail_create_deployment` | Create a named application deployment for an existing authorised Agent, including an Agent that also has an assistant deployment. | `itemId`, `name`, `idempotencyKey` |
+| `authrail_get_assistant_automation` | Read the current automation choices and human-granted authority for this exact assistant and workspace. | None |
+| `authrail_get_deployment` | Read visible deployment metadata and connection signals, without credentials. | `deploymentId` |
+| `authrail_get_deployment_rail_selection` | Read exact currently selected published Rails, mode and sequence. | `deploymentId` |
+| `authrail_get_deployment_setup` | Read the currently active integration, public fingerprints and executor key status. | `deploymentId` |
+| `authrail_get_protected_mcp_setup` | Connect an existing customer MCP business-tool server through the customer-side protected connector. | None |
+| `authrail_list_deployments` | List visible deployments for one exact AI Inventory item. | `itemId` |
+| `authrail_prepare_deployment_setup` | Open the exact deployment's existing AuthRail setup screen for its signed-in person. | `deploymentId` |
+| `authrail_rename_deployment` | Rename an existing deployment, including an automatically connected assistant deployment, under current Agent management permission. | `deploymentId`, `name`, `expectedName` |
+| `authrail_request_deployment_activation` | Prepare an exact deployment activate for the signed-in human's review. | `deploymentId`, `requestKey`, `expectedSequence`, `railVersionIds`, `mode` |
+| `authrail_request_deployment_renewal` | Prepare an exact deployment renew for the signed-in human's review. | `deploymentId`, `requestKey`, `expectedSequence`, `railVersionIds`, `mode` |
+| `authrail_request_deployment_revocation` | Prepare removal of the active Rails from an Observe deployment. | `deploymentId`, `requestKey`, `expectedSequence`, `reason` |
+| `authrail_request_deployment_rollback` | Prepare restoration of an exact retained Observe Rail bundle with its original version selection. | `deploymentId`, `requestKey`, `expectedSequence`, `reason`, `sourceBundleId` |
+
+## Policies
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_answer_policy_authoring` | Answer the current exact session questions. | `sessionId`, `idempotencyKey`, `revision`, `message`, `answers` |
+| `authrail_cancel_policy_authoring` | Cancel an exact saved authoring session; completed drafts and published Policies retain their own lifecycle. | `sessionId`, `revision`, `idempotencyKey` |
+| `authrail_continue_policy_draft` | Create empty or exact-version draft against the current Policy aggregate revision; stable retries retain one draft. | `policyId`, `idempotencyKey`, `policyRevision`, `preparation` |
+| `authrail_create_policy_draft` | Create one unpublished Policy with reviewed sections and audience. | `idempotencyKey`, `title`, `categoryId`, `content`, `applicability` |
+| `authrail_get_policy` | Read one visible Policy’s lifecycle, owner, audience and exact current version references. | `policyId` |
+| `authrail_get_policy_authoring_session` | Read a saved session summary and bounded turn references. | `sessionId` |
+| `authrail_get_policy_content` | Read selected exact Policy content as lossless JSON text chunks, at most24000 UTF8 bytes each. | `policyId`, `versionId` |
+| `authrail_get_policy_history` | Read retained Policy lifecycle events, ten per page. | `policyId` |
+| `authrail_list_policies` | Find visible organisation Policies, owners and exact draft/published references. | None |
+| `authrail_list_policy_authoring_sessions` | Find saved Policy authoring sessions within your current audience. | None |
+| `authrail_list_policy_categories` | Find named active/archived Policy categories with bounded continuation. | None |
+| `authrail_list_policy_owner_candidates` | Find active same-workspace Policy owners. | None |
+| `authrail_list_policy_versions` | List exact retained visible Policy versions, ten per page. | `policyId` |
+| `authrail_prepare_policy_handoff` | Continue exact human publication/review, discard, archive/restore, Library sharing/withdrawal, categories or private sources in AuthRail. | `action` |
+| `authrail_publish_policy` | Publish the exact saved Policy draft only under the person's explicit current Policy automation grant. | `policyId`, `versionId`, `idempotencyKey`, `expectedRevision`, `expectedAutomationRevision` |
+| `authrail_retry_policy_authoring` | Retry one failed original authoring turn against the current session revision; active work is not duplicated. | `sessionId`, `turnId`, `revision`, `idempotencyKey` |
+| `authrail_save_policy_authoring_proposal` | Save reviewed proposal sections against the exact session revision; the proposal remains unpublished. | `sessionId`, `revision`, `idempotencyKey`, `content` |
+| `authrail_save_policy_draft` | Save exact draft revision without deciding review/publication. | `policyId`, `versionId`, `idempotencyKey`, `revision`, `content` |
+| `authrail_start_policy_authoring` | Start AuthRail-operated Policy drafting with selected business material disclosed to AuthRail and its model recipient. | `idempotencyKey`, `title`, `categoryId`, `goal`, `frameworkVersionIds`, `applicability` |
+| `authrail_update_policy_authoring` | Update exact saved authoring context; active AI work and stale revisions refuse replacement. | `sessionId`, `idempotencyKey`, `revision`, `title`, `categoryId`, `goal`, `frameworkVersionIds`, `applicability` |
+| `authrail_use_policy_authoring_draft` | Use the exact ready proposal as one unpublished Policy draft. | `sessionId`, `revision`, `idempotencyKey` |
+
+## Business requests and files
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_cancel_business_request` | Request cancellation of the original saved work at its current revision. | `requestId`, `expectedRevision` |
+| `authrail_get_available_tool` | Read the exact reviewed input and result contracts for an available business tool. | `routeId` |
+| `authrail_get_business_file` | Read original human file-selection status and exact reviewed metadata. | `fileId` |
+| `authrail_get_business_request` | Read the status of an original saved business request. | `requestId` |
+| `authrail_list_available_tools` | List the connected workspace's currently reviewed business tools. | None |
+| `authrail_prepare_business_file` | Ask a person to select and privately upload a file for one exact reviewed business route. | `routeId`, `bindingSha256`, `idempotencyKey`, `audience`, `arguments` |
+| `authrail_request_business_action` | Save and request one exact reviewed business action. | `routeId`, `bindingSha256`, `idempotencyKey`, `arguments` |
+| `authrail_resume_business_request` | Continue the same saved request using the latest revision returned by its status read. | `requestId`, `expectedRevision` |
+| `authrail_revoke_business_file` | Withdraw the original selected-file permission. | `fileId` |
+
+## AI inventory
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_change_ai_inventory_lifecycle` | Change a visible AI system between active, inactive and archived using its exact revision and current lifecycle. | `itemId`, `idempotencyKey`, `revision`, `currentLifecycle`, `lifecycle` |
+| `authrail_create_ai_inventory_item` | Create an AI system record from reviewed business details under current management permission. | `idempotencyKey`, `fields` |
+| `authrail_get_ai_inventory_history` | Read bounded retained configuration revision summaries for a visible AI system. | `itemId` |
+| `authrail_get_ai_inventory_item` | Read current visible AI system identity and its revision overview. | `itemId` |
+| `authrail_get_ai_inventory_revision` | Read one exact immutable AI configuration in bounded sections. | `itemId`, `revisionId` |
+| `authrail_list_ai_inventory` | Find visible AI systems and discovered, unconfirmed integrations. | None |
+| `authrail_review_ai_inventory_item` | Open secure human confirmation of a discovered AI system, review before adopting its current revision on deployments, or manage private integration discovery/setup keys. | `itemId`, `revision`, `action` |
+| `authrail_update_ai_inventory_item` | Save a new AI configuration revision against the exact revision you read. | `itemId`, `idempotencyKey`, `revision`, `fields` |
+
+## Action definitions and drafts
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_complete_action_authoring_session` | Close a saved action conversation at its exact revision. | `sessionId`, `revision` |
+| `authrail_continue_connected_action_draft` | Copy one exact confirmed action version into an unconfirmed successor draft under the same action identity. | `operationId`, `basedOnVersionId`, `revision`, `idempotencyKey` |
+| `authrail_create_action_authoring_session` | Start a saved action authoring conversation without attachments. | `id` |
+| `authrail_create_connected_action_draft` | Prepare the description of one real business tool before creating its Rails. | `key`, `name`, `contract`, `idempotencyKey` |
+| `authrail_discard_action_authoring_session` | Close a saved action conversation at its exact revision. | `sessionId`, `revision` |
+| `authrail_get_action_authoring_session` | Read the current action proposal and bounded message history. | `sessionId` |
+| `authrail_get_connected_action` | Read one connected action's versions and field contract. | `operationId` |
+| `authrail_get_connected_action_history` | Read confirmed connected action version summaries, newest first. | `operationId` |
+| `authrail_get_connected_action_version` | Read one exact retained connected action contract and its lifecycle. | `operationId`, `versionId` |
+| `authrail_list_action_authoring_session` | Page your saved action conversations. | None |
+| `authrail_list_connected_actions` | Find connected actions before preparing a Rail. | None |
+| `authrail_save_connected_action_draft` | Update one unconfirmed action using its expected revision. | `operationId`, `versionId`, `revision`, `name`, `contract` |
+| `authrail_send_message_to_action_authoring_session` | Queue an action conversation message using its last-read revision and a UUID message ID retained for identical retries. | `sessionId`, `id`, `revision`, `message` |
+
+## Rules and data sources
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_continue_data_rail_draft` | Start the next unpublished Data Rail draft under current access. | `railId`, `operationVersionId`, `sourceContextVersionId` |
+| `authrail_continue_data_source_draft` | Start an unpublished draft from one exact reviewed information-source version. | `sourceId`, `basedOnVersionId` |
+| `authrail_continue_guard_rail_draft` | Start an unpublished draft for a Guard Rail under current access. | `railId`, `operationVersionId` |
+| `authrail_continue_policy_rail_draft` | Reuse the existing unpublished draft for a Policy Rail under current access before creating another. | `railId`, `operationVersionId` |
+| `authrail_create_data_rail_draft` | Create a Data Rail draft joining one exact reviewed action and one exact human-reviewed source version. | `idempotencyKey`, `name`, `operationVersionId`, `sourceContextVersionId` |
+| `authrail_create_data_source_draft` | Prepare an unpublished information-source definition after reading source options. | `idempotencyKey`, `key`, `name`, `contract` |
+| `authrail_create_guard_rail_draft` | Create an unpublished guard Rail draft only after checking for an existing matching draft. | `name`, `operationVersionId`, `idempotencyKey` |
+| `authrail_create_policy_rail_draft` | Create an unpublished policy Rail draft only after checking for an existing matching draft. | `name`, `operationVersionId`, `idempotencyKey` |
+| `authrail_get_data_rail` | Read one Data Rail with its current draft and published versions using current workspace Rail access. | `railId` |
+| `authrail_get_data_rail_history` | Read retained published and superseded Data Rail versions, newest first. | `railId` |
+| `authrail_get_data_source` | Read one information source, its versions and review status before drafting changes or selecting it for a Data Rail. | `sourceId` |
+| `authrail_get_data_source_history` | Read retained reviewed information-source versions, newest first. | `sourceId` |
+| `authrail_get_data_source_options` | Start Data Rail setup with the business value your rule needs, such as an invoice balance or customer consent. | None |
+| `authrail_get_data_source_version` | Inspect an exact source version and revision: read lookup, account/resource, returned value, freshness and failure behaviour. | `sourceId`, `versionId` |
+| `authrail_get_guard_rail` | Read one Guard Rail with its current draft and published versions using current workspace Rail and protection access. | `railId` |
+| `authrail_get_guard_rail_history` | Read retained published and superseded Guard Rail versions, newest first. | `railId` |
+| `authrail_get_policy_rail` | Read one Policy Rail with its current draft and published versions using current workspace Rail and Policy access. | `railId` |
+| `authrail_get_policy_rail_history` | Read retained published and superseded Policy Rail versions, newest first. | `railId` |
+| `authrail_get_rail_draft` | Read a Rail's exact version, revision, rules and contextual configuration before editing. | `railId`, `versionId` |
+| `authrail_get_rail_policy_source` | Read one exact published Policy version selected for a Policy Rail. | `policyId`, `versionId` |
+| `authrail_list_data_rails` | Find existing Data Rails and their current draft/published versions. | None |
+| `authrail_list_data_sources` | Find information sources in your workspace. | None |
+| `authrail_list_guard_protections` | Choose a built-in Guard for a reviewed request or result field: recognised credentials, common email formats, Luhn-valid payment-card formats, unconditional field withholding, approved destination values, or a contextual assessment of instruction manipulation or sensitive disclosure. | None |
+| `authrail_list_guard_rails` | Find existing Guard Rails and their current draft/published versions. | None |
+| `authrail_list_policy_data_facts` | Find permitted published Data Rail facts for one reviewed action. | `operationVersionId` |
+| `authrail_list_policy_rails` | Find existing Policy Rails and their current draft/published versions. | None |
+| `authrail_list_rail_policy_sources` | Find published Policies for Policy Rail rules in the connected workspace. | None |
+| `authrail_propose_policy_rail` | Optionally suggest unsaved business rules from an exact published Policy and reviewed action, with optional exact Data Rail facts. | `operationVersionId` |
+| `authrail_publish_data_rail` | Publish an exact saved and tested data Rail draft only under the person's explicit current Rail automation grant. | `railId`, `versionId`, `idempotencyKey`, `expectedRevision`, `expectedAutomationRevision` |
+| `authrail_publish_guard_rail` | Publish an exact saved and tested guard Rail draft only under the person's explicit current Rail automation grant. | `railId`, `versionId`, `idempotencyKey`, `expectedRevision`, `expectedAutomationRevision` |
+| `authrail_publish_policy_rail` | Publish an exact saved and tested policy Rail draft only under the person's explicit current Rail automation grant. | `railId`, `versionId`, `idempotencyKey`, `expectedRevision`, `expectedAutomationRevision` |
+| `authrail_review_data_rail` | Open exact human review of one saved Data Rail draft revision. | `railId`, `versionId`, `revision` |
+| `authrail_review_data_source` | Open human review of the exact saved information-source draft revision. | `sourceId`, `versionId`, `revision` |
+| `authrail_review_guard_rail` | Open exact human review of one saved Guard Rail draft revision. | `railId`, `versionId`, `revision` |
+| `authrail_review_policy_rail` | Open exact human review of one saved Policy Rail draft revision. | `railId`, `versionId`, `revision` |
+| `authrail_save_data_rail_draft` | Save an exact Data Rail draft revision and its examples for trusted, stale, unavailable and untrusted answers. | `railId`, `versionId`, `revision`, `name`, `content` |
+| `authrail_save_data_source_draft` | Save an exact draft source revision with its complete account-bound read contract. | `sourceId`, `versionId`, `revision`, `name`, `contract` |
+| `authrail_save_guard_rail_draft` | Save an exact guard Rail draft revision, including its prepared Contextual AI setting. | `railId`, `versionId`, `revision`, `name`, `content` |
+| `authrail_save_policy_rail_draft` | Save an exact policy Rail draft revision, including its prepared Contextual AI setting. | `railId`, `versionId`, `revision`, `name`, `content` |
+| `authrail_test_data_rail_draft` | Test saved examples for an exact Data Rail revision, including wrong account/resource, stale and unavailable answers. | `railId`, `versionId`, `revision` |
+
+## Activities and attestations
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_download_activity_attestation` | Open private JSON/PDF attestation download in AuthRail for an exact visible revision. | `activityId`, `revisionId` |
+| `authrail_get_activity_attestation` | Read exact Activity attestation status and integrity proof metadata. | `activityId`, `revisionId` |
+| `authrail_get_activity_history` | Read bounded correction history for a visible Activity Record, newest first. | `activityId` |
+| `authrail_get_activity_record` | Read the exact current visible Activity revision. | `activityId` |
+| `authrail_get_activity_reviews` | Read bounded human review history for one exact visible Activity revision. | `activityId`, `revisionId` |
+| `authrail_get_activity_revision` | Read an exact retained Activity revision within its original audience. | `activityId`, `revisionId` |
+| `authrail_list_activity_categories` | Find a bounded page of permitted Activity categories for activity filtering. | None |
+| `authrail_list_activity_classifications` | Find a bounded page of permitted Activity classifications for activity filtering. | None |
+| `authrail_list_activity_records` | Read Activity Records. | None |
+| `authrail_verify_activity_attestation` | Verify an exact visible Activity attestation hash/signature and inspect any correction reference. | `activityId`, `revisionId` |
+
+## Connections and provider accounts
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_get_agent_connection` | Read a A2A agent connection's saved status and reviewed tool summary. | `connectionId` |
+| `authrail_get_business_account` | Read a business account's saved status and bounded tool-access summary. | `connectionId` |
+| `authrail_get_connection` | Inspect this assistant connection's account, workspace and consented access. | None |
+| `authrail_get_custom_connection` | Read a Custom MCP connection's saved status and reviewed tool summary. | `connectionId` |
+| `authrail_list_agent_connections` | List the connected workspace's A2A agent connections and saved review status. | None |
+| `authrail_list_business_accounts` | List the workspace's business accounts and saved review status. | None |
+| `authrail_list_business_providers` | List business account providers, current app setup availability, non-secret setup field names and available permission names for preparing an account draft. | None |
+| `authrail_list_custom_connections` | List the connected workspace's Custom MCP connections and saved review status. | None |
+| `authrail_list_organisation_sso_connections` | List permitted sso-connections metadata only; identity-management permission is required and secrets remain private. | None |
+| `authrail_manage_agent_connection` | Open a secure AuthRail page to connect a A2A agent server, review its skills, refresh its saved catalogue or disconnect it. | `action` |
+| `authrail_manage_business_account` | Open a secure AuthRail page to connect a business account, review its tools, change its access or disconnect it. | `action` |
+| `authrail_manage_custom_connection` | Open a secure AuthRail page to connect a Custom MCP server, review its tools, refresh its saved catalogue or disconnect it. | `action` |
+
+## Workspace and integration help
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_get_guide_article` | Read a published tenant Guide article in bounded section chunks. | `slug` |
+| `authrail_get_guide_navigation` | Browse bounded navigation from the published tenant Guide; internal staff guidance is excluded. | None |
+| `authrail_get_sdk_integrations` | Discover released Node.js, Go and Python Runtime SDKs, exact installation commands, API entry points and integration responsibilities. | None |
+| `authrail_get_workspace_summary` | Read the organisation and account authorised for this AuthRail connection. | None |
+| `authrail_search_guide` | Search the current published tenant Guide with bounded results. | `query` |
+
+## Account, notifications and support
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_get_my_account` | Read your authenticated account, preferences and current display name. | None |
+| `authrail_get_my_account_security` | Read your current security-method metadata. | None |
+| `authrail_get_my_export_notification_preferences` | Read your own export notification preference booleans. | None |
+| `authrail_get_my_notification_counts` | Read separate unread counts for your own account and selected workspace inbox. | None |
+| `authrail_get_my_problem_report` | Follow your saved report’s current status and public support reply. | `reportId` |
+| `authrail_list_my_exports` | Read bounded own-requested personal export status metadata. | None |
+| `authrail_list_my_notifications` | Read only notifications addressed to you in the chosen account or workspace inbox. | `inbox` |
+| `authrail_list_my_problem_reports` | List only the authenticated reporter’s submitted reports in this workspace. | None |
+| `authrail_list_my_sessions` | List a bounded page of your sign-in sessions without session tokens. | None |
+| `authrail_manage_export` | Continue personal export creation or exact selected download privately in AuthRail. | `action` |
+| `authrail_manage_my_account` | Continue account security, photo, sessions, sign-in methods or lifecycle privately in AuthRail. | `action` |
+| `authrail_mark_notification_read` | Mark one addressed notification read. | `idempotencyKey`, `inbox`, `notificationId` |
+| `authrail_mark_notifications_read` | Mark up to500 notifications through an explicitly chosen creation-time cutoff read. | `idempotencyKey`, `inbox`, `throughCreatedAt` |
+| `authrail_submit_problem_report` | Report a problem to AuthRail support using explicitly reviewed material. | `idempotencyKey`, `title`, `description` |
+| `authrail_update_my_account_preferences` | Change your timezone or optional security-email preference against the latest exact preference revision. | `idempotencyKey`, `expectedUpdatedAt` |
+| `authrail_update_my_account_profile` | Change your display name against its exact current value. | `idempotencyKey`, `name`, `expectedName` |
+| `authrail_update_my_export_notification_preferences` | Set own export inbox/email preferences against their exact current boolean values. | `idempotencyKey`, `inboxEnabled`, `emailEnabled`, `expectedInboxEnabled`, `expectedEmailEnabled` |
+
+## Organisation
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_get_organisation` | Read the selected workspace profile and your own membership, without private storage references. | None |
+| `authrail_get_organisation_department` | Read one exact permitted workspace departments record. | `recordId` |
+| `authrail_get_organisation_notification_preferences` | Read your own membership's organisation notification preferences. | None |
+| `authrail_get_organisation_person` | Read one permitted person and a bounded page of their teams. | `recordId` |
+| `authrail_get_organisation_role` | Read one exact permitted workspace roles record. | `recordId` |
+| `authrail_get_organisation_team` | Read one exact permitted workspace teams record. | `recordId` |
+| `authrail_list_organisation_departments` | List permitted workspace departments with a bounded account/workspace/tool/filter cursor. | None |
+| `authrail_list_organisation_domains` | List permitted domains metadata only; identity-management permission is required and secrets remain private. | None |
+| `authrail_list_organisation_exports` | Read bounded own-requested organisation export status metadata. | None |
+| `authrail_list_organisation_invitations` | List permitted workspace invitations with a bounded account/workspace/tool/filter cursor. | None |
+| `authrail_list_organisation_people` | List permitted workspace members with explicit filters and context-bound pagination. | None |
+| `authrail_list_organisation_permissions` | Read only your current effective permissions in this workspace. | None |
+| `authrail_list_organisation_roles` | List permitted workspace roles with a bounded account/workspace/tool/filter cursor. | None |
+| `authrail_list_organisation_teams` | List permitted teams with an optional exact department and bounded cursor. | None |
+| `authrail_manage_organisation` | Continue one named organisation workflow in its existing authenticated human screen. | `action` |
+| `authrail_manage_organisation_export` | Continue organisation export creation or exact selected download privately in AuthRail. | `action` |
+
+## Approvals and execution history
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_get_runtime_action` | Inspect a retained Action using the deployment and Action IDs from the protected connector. | `deploymentId`, `actionId` |
+| `authrail_list_my_runtime_approvals` | List up to 30 pending approvals assigned to your exact active reviewer membership. | None |
+| `authrail_request_runtime_approval_decision` | Prepare one exact approve, reject or cancel decision for your authenticated human review. | `requestId`, `reviewSummarySha256`, `decision` |
+
+## Models
+
+| Tool | What it does | Required arguments |
+| --- | --- | --- |
+| `authrail_invoke_model` | Send text to a named AuthRail model and return its response. | `name`, `input` |
+| `authrail_list_available_models` | List the named models this assistant connection can call. | None |
+
+
+## Tools served by a local protected connector
+
+A local client discovers these tools from its configured connector over stdio. Its business tool names depend on what the operator registered. For a business tool, send its reviewed arguments and a stable `requestKey`. The connector supplies the provider idempotency field for writes.
+
+| Tool | When to call it |
+| --- | --- |
+| The configured business tool name | Start the requested operation and return its checked business result. |
+| `authrail_get_saved_request` | Look up the saved request without running it or returning a cached business result. |
+| `authrail_continue_request` | Continue the original request after review. Use the saved request instead of submitting the operation again. |
+
+Use the local connection’s tool discovery to read the exact input schema for the configured tool. See [Integrate with MCP](/docs/integrate-mcp) for choosing the connection.

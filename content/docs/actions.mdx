@@ -4,16 +4,11 @@ description: "Define the operations your agents can request and the fields your 
 icon: HandTapIcon
 ---
 
-An Action defines an operation. For **Read invoice**, the operation takes
-an invoice identifier and returns the invoice’s status. For **Send supplier
-payment**, it might take a supplier identifier, amount, and currency, then
-return a payment reference. Review the definition so your rules refer to the
-same fields and units as the function that runs.
+An Action describes a business operation in terms AuthRail can check. For example, if your billing service accepts an invoice ID and returns a status, those are the fields you describe when you register its lookup. Use the names and types your service actually accepts and returns, because a rule can only check the field you tell it to read.
 
-## Define an invoice read
+## Example: describe a read-only function
 
-In AuthRail, open **Actions → Add action**. Use these values for the
-[application walkthrough](/docs/getting-started):
+In AuthRail, open **Actions → Add action**. Here is one example for a billing application. For your own Action, substitute the name and fields of your function.
 
 | Field | Example |
 | --- | --- |

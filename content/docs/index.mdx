@@ -4,45 +4,28 @@ description: "Learn how AuthRail governs what agents can do in your applications
 icon: BookOpenIcon
 ---
 
-AuthRail is an authorization layer for AI agents and applications. It lets
-you define which operations an agent can request, apply rules to those
-requests, and see the decisions and results in Activities.
+AuthRail is an authorization layer for AI agents and applications. It lets you define which operations an agent can request, apply rules to those requests, and see the decisions and results in Activities.
 
-For example, your finance agent can look up invoices and request supplier payments. It
-should be able to read an invoice it has access to, but a payment above the
-supplier’s limit needs a person’s approval. With AuthRail, you give the agent
-access to the operations it needs and apply a rule to the payment. When the
-agent makes a request, you can see the amount it requested, why it needed
-approval, and what happened after the decision.
+When you give an AI assistant a tool, you decide what that tool can do. With AuthRail, you can decide when the assistant may use it, when someone needs to approve the request, and which parts of the result the assistant may see.
 
-## How the pieces fit
+Imagine an assistant that can send a customer a replacement order. It needs to look up the order, decide whether to offer a replacement and request shipment. Those are different steps. Your team might allow the lookup, require approval for an expensive replacement and remove an internal warehouse note from the reply. You can apply those rules where the order is read or changed. The assistant can explain the decision to the customer while your application keeps control of the shipping account.
 
-The **Agent** is the system requesting work. An **Action** describes the
-operation it can request, such as reading an invoice or sending a payment.
-**Rails** check that request and can also check the result. A **Connection**
-gives AuthRail access to a service or tool. If you’re integrating your own
-application, its code can keep that connection and use an AuthRail SDK to run
-the checks.
+## Choose where the work runs
 
-Start with [AuthRail concepts](/docs/concepts) to see these pieces together
-in the supplier payment example.
+**If you own the application**, find the code that performs the business operation. In the replacement-order example, that is the service that requests shipment. Give the shipment call to the AuthRail SDK so it can ask the *sidecar*, a process running beside the service, whether this particular order may ship. Your service still contacts the shipping provider, and the SDK checks the provider’s reply before returning it to the assistant. For an integration without an SDK, your service can make the same requests to the sidecar over HTTP. [Integrate your application](/docs/build-your-app) · [HTTP API reference](/docs/api-reference)
 
-## Try it with an invoice read
+**If you use an assistant such as ChatGPT or Claude**, connect it to AuthRail through the Model Context Protocol (MCP). Sign in, choose the workspace and grant the access you want it to have. The assistant can then discover its tools. For example, it can look up an execution or request work through a business connection you configured in AuthRail. If someone else operates the business tool, start here before deciding to write an integration. [Connect an assistant](/docs/mcp)
 
-Start with a read so you can see a decision without changing a record or
-moving money. Choose the guide for the way you use AuthRail:
+**If you already operate an MCP tool server**, you can put the protected connector in front of selected tools. The assistant calls the connector, the connector checks the request with its sidecar, and the downstream server runs the tool. This lets you protect a tool without rewriting it around an SDK. [Protect a local MCP tool](/docs/integrate-mcp#protect-a-local-mcp-tool)
 
-| If you have… | Follow this guide |
-| --- | --- |
-| An assistant that should use a business service connected to AuthRail | [Run an Action from an assistant](/docs/hosted-actions). Connect the assistant, review its access to an invoice tool, and make a request. |
-| An application with its own invoice function | [Run an Action from your application](/docs/getting-started). Set up the Action and rule, then call the function through the SDK. |
-| A coding agent helping you build the app | [Give your coding agent AuthRail MCP](/docs/mcp#give-your-coding-agent-authrail-mcp). It can look up the integration and help you add it to your code. |
+## What you configure in the workspace
 
-After your first Action runs, open **Activities**. You’ll see the permission decision
-and, if the operation ran, its execution and result events.
+Register the application or assistant as an **Agent**. Describe a function it can call as an **Action**: give it a name, describe the inputs and say what the function returns. Write the checks you want as **Rails**. The **deployment** brings those pieces together by selecting which published rules apply when that Agent runs.
 
-## Watch the walkthrough
+You can start in **Observe** to see how a rule treats the requests people already make. The function continues to run, including when a rule would block it. Choose **Enforce** when your application should wait for permission before it calls the function. For a first test, pick a read or a simulated write. Send one request you expect to allow and another you expect to block. Inspect both in **Activities**, then check your application's own record of which calls ran. That second check answers a different question: a decision gives permission, while your application or provider records what actually happened.
 
-The [video walkthrough](/docs/application-example) shows an assistant using
-connected tools, including a payment that needs approval and a response with
-a private field withheld.
+## Watch a request from beginning to end
+
+The [video walkthrough](/docs/application-example) follows an assistant through a payment example. Watch the moment the assistant asks for a write: who can approve it, what details do they receive, and what comes back to the assistant afterward? Then follow the same sequence with a function from your own application. You can use a lookup, a message, a file operation or another tool your team already understands.
+
+If you are configuring AuthRail for the first time, continue to [Concepts](/docs/concepts). If you already have a function and want to run the two test requests, go to [your first protected function](/docs/getting-started).

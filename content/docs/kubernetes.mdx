@@ -1,0 +1,135 @@
+---
+title: "Run the sidecar in Kubernetes"
+description: "Deploy two application replicas with local rule checks and recoverable sidecar state."
+---
+
+Run the protected application and the sidecar in the same Pod. Your Service routes requests to the application port. The SDK calls the sidecar on Pod loopback. A second replica has its own sidecar, cached rules and pending reports.
+
+## Prepare the application and storage
+
+Configure a deployment and its signing key in [Runtime configuration](/docs/configuration). In the workload namespace, create an `authrail-payment` Secret through your secrets manager with four keys: `deployment-token`, `adapter-token`, `executor-public.pem` and `executor-private.pem`. The two containers receive different selections from the Secret. The application reads its private PEM and adapter token when constructing the SDK client.
+
+Replace the example application image below with your SDK-enabled payment service. It must listen on port 8080, serve its own readiness check at `/ready`, and read the connection settings shown. The example uses a default StorageClass that supports dynamic ReadWriteOnce claims and volume group ownership. Size the claims for your deployment. For an existing Service, adapt its selector and port during your normal rollout.
+
+## Deploy the application and sidecar
+
+Save this as `payment.yaml`. The headless Service provides StatefulSet network identity. The second Service is the address application callers use.
+
+```yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-pods
+spec:
+  clusterIP: None
+  selector: {app: payment}
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment
+spec:
+  selector: {app: payment}
+  ports:
+    - {name: http, port: 80, targetPort: http}
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: payment
+spec:
+  serviceName: payment-pods
+  replicas: 2
+  selector:
+    matchLabels: {app: payment}
+  template:
+    metadata:
+      labels: {app: payment}
+    spec:
+      securityContext:
+        fsGroup: 10001
+        fsGroupChangePolicy: OnRootMismatch
+      initContainers:
+        - name: prepare-state
+          image: busybox:1.37
+          command: ["sh", "-ec", "umask 077; mkdir -p /state/private; chmod 700 /state/private"]
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+          volumeMounts:
+            - {name: state, mountPath: /state}
+      containers:
+        - name: application
+          image: registry.example.com/payment:1.0
+          ports:
+            - {name: http, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /ready, port: http}
+          env:
+            - {name: AUTHRAIL_SIDECAR_URL, value: "http://127.0.0.1:7078"}
+            - {name: AUTHRAIL_EXECUTOR_PRIVATE_KEY_FILE, value: /run/application/executor-private.pem}
+            - name: AUTHRAIL_ADAPTER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: authrail-payment, key: adapter-token}
+          volumeMounts:
+            - {name: signing-key, mountPath: /run/application, readOnly: true}
+        - name: sidecar
+          image: authrail/authrail-sidecar:0.3.0
+          securityContext:
+            runAsUser: 10001
+            runAsGroup: 10001
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          readinessProbe:
+            exec:
+              command: ["/usr/local/bin/authrail-container", "health"]
+          env:
+            - {name: AUTHRAIL_CONTROL_PLANE_URL, value: "https://api.authrail.io"}
+            - {name: AUTHRAIL_STATE_FILE, value: /state/private/state.json}
+            - {name: AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE, value: /run/sidecar/executor-public.pem}
+            - name: AUTHRAIL_DEPLOYMENT_TOKEN
+              valueFrom:
+                secretKeyRef: {name: authrail-payment, key: deployment-token}
+            - name: AUTHRAIL_ADAPTER_TOKEN
+              valueFrom:
+                secretKeyRef: {name: authrail-payment, key: adapter-token}
+          volumeMounts:
+            - {name: state, mountPath: /state}
+            - {name: verification-key, mountPath: /run/sidecar, readOnly: true}
+      volumes:
+        - name: signing-key
+          secret:
+            secretName: authrail-payment
+            defaultMode: 0440
+            items: [{key: executor-private.pem, path: executor-private.pem}]
+        - name: verification-key
+          secret:
+            secretName: authrail-payment
+            defaultMode: 0440
+            items: [{key: executor-public.pem, path: executor-public.pem}]
+  volumeClaimTemplates:
+    - metadata: {name: state}
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: {storage: 1Gi}
+```
+
+## Verify readiness and recovery
+
+```sh
+kubectl apply -f payment.yaml
+kubectl rollout status statefulset/payment
+kubectl get pods -l app=payment
+kubectl get pvc state-payment-0 state-payment-1
+kubectl exec payment-0 -c sidecar -- /usr/local/bin/authrail-container health
+```
+
+Expect two ready containers per Pod and a bound claim per replica. Send an allowed test request through your application Service and find its action key in **Activities**. Try a denied request in Enforce and confirm that the provider callback never ran.
+
+If the sidecar in `payment-0` stops, its readiness check takes that Pod out of the Service’s ready endpoints. New requests can reach `payment-1` once routing updates. A replacement `payment-0` reattaches `state-payment-0` and can deliver reports saved there. For a payment interrupted after execution started, [recover the original attempt](/docs/recovery) before considering a retry. Scaling adds independent pairs and does not transfer queued reports between them.

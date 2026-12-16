@@ -41,3 +41,27 @@ in a `finally` block. If an `EnforceBlockedError` includes an approval
 continuation, save it with the application task. The Python tab in
 [Approvals](/docs/approvals#save-the-checked-call-then-resume-it) shows
 how to resume with the original callback.
+
+## Protect a payment
+
+In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+
+```python
+async def pay(checked, execution):
+    receipt = await provider.pay(
+        checked["amount"], idempotency_key=execution.provider_idempotency_key
+    )
+    return {"reference": receipt.id}
+
+async def save_recovery(recovery):
+    await tasks.save_recovery(payment.id, recovery.as_dict())
+
+checked = await client.enforce(
+    operation, {"amount": payment.amount}, pay, execution_checkpoint=save_recovery
+)
+return checked.result
+```
+
+Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+
+[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-python/blob/v0.2.0/verification/connected_client.py) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)

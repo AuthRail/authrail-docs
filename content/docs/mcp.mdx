@@ -44,6 +44,12 @@ To send a prompt to a [model configured in AuthRail](/docs/models#call-a-model-f
 grant the assistant deployment access on the Models page, then ask your
 assistant to list the models it can use.
 
+## Try one hosted read
+
+Ask your connected assistant to list the named Models available to this deployment. The assistant can use `authrail_list_available_models` with workspace read access. Compare the returned names with the grants on the Models page. Listing models does not invoke one. To make a model request, select a returned name and explicitly ask the assistant to invoke it with test input. [Model invocation and disclosure](/docs/models).
+
+If you own a downstream MCP tool and want its arguments and result checked locally, follow [Protect a local MCP tool](/docs/integrate-mcp#protect-a-local-mcp-tool).
+
 ## Give your coding agent AuthRail MCP
 
 Connect AuthRail to your coding agent using the same server URL and OAuth

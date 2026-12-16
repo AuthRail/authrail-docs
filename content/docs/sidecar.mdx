@@ -16,6 +16,8 @@ The sidecar lets your application check an agent’s arguments before a function
 
 Ordinary local checks do not upload the raw arguments or result. Decision and execution records can carry action and deployment identifiers, attribution, decision reasons, digests and provider references. An application-supplied human review summary can disclose details to reviewers. Treat identifiers, summaries and references as data that recipients can read.
 
+For example, consider a payment call carrying an amount, destination and memo. The local sidecar checks those arguments and the provider result supplied by the application. The decision record identifies the action and decision. The execution receipt can identify the attempt, input digest, provider reference and reported outcome. If your application copies the memo into the human review summary, the reviewer can see it there.
+
 An enabled [Contextual AI assessment](/docs/guard-rails) sends selected material for hosted assessment. An explicit [Models invocation](/docs/models) sends the model request upstream. These flows have their own disclosure boundaries.
 
 ## How rules stay current
@@ -28,4 +30,4 @@ The server issues bundles with a 24-hour lifetime from issuance. A failed poll d
 
 On a VM, run the application and sidecar as separate processes on the same machine. In Kubernetes, run them as separate containers in the same Pod. Both can use the Pod’s loopback address. Give each sidecar its own persistent state directory. The application service can distribute new requests across healthy Pods. If a Pod fails, its replacement needs the original volume to recover queued reports and local session history. Another Pod can take new work, but cannot recover that history from its own volume.
 
-See [Docker and Kubernetes setup](/docs/docker) or [native installation](/docs/native). For the hosted execution path, see [hosted actions](/docs/hosted-actions).
+See [Kubernetes deployment](/docs/kubernetes), [Docker Compose](/docs/docker) or [native installation](/docs/native). For the hosted execution path, see [hosted actions](/docs/hosted-actions).

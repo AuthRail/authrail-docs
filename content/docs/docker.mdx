@@ -48,42 +48,7 @@ volume when recreating the container.
 
 ## Run in Kubernetes
 
-Add the AuthRail container to the Pod template of the workload that runs your protected application. Both containers share loopback. Configure the SDK to use `http://127.0.0.1:7078`. Your Kubernetes Service continues to send traffic to the application port. [Kubernetes Pods](https://kubernetes.io/docs/concepts/workloads/pods/)
-
-The following entry goes under `spec.template.spec.containers`, alongside your application container:
-
-```yaml
-- name: authrail-sidecar
-  image: authrail/authrail-sidecar:0.3.0
-  securityContext:
-    runAsNonRoot: true
-    runAsUser: 10001
-    runAsGroup: 10001
-    allowPrivilegeEscalation: false
-    readOnlyRootFilesystem: true
-    capabilities:
-      drop: ["ALL"]
-  env:
-    - { name: AUTHRAIL_CONTROL_PLANE_URL, value: "https://api.authrail.io" }
-    - { name: AUTHRAIL_DEPLOYMENT_TOKEN_FILE, value: /run/authrail/deployment-token }
-    - { name: AUTHRAIL_ADAPTER_TOKEN_FILE, value: /run/authrail/adapter-token }
-    - { name: AUTHRAIL_EXECUTOR_PUBLIC_KEY_FILE, value: /run/authrail/executor-public.pem }
-  volumeMounts:
-    - { name: authrail-credentials, mountPath: /run/authrail, readOnly: true }
-    - { name: authrail-state, mountPath: /var/lib/authrail }
-  readinessProbe:
-    exec:
-      command: ["/usr/local/bin/authrail-container", "health"]
-```
-
-Supply the two referenced volumes in your workload:
-
-- **Credentials.** Define `authrail-credentials` as a Secret volume containing the three filenames shown above, readable by UID 10001. Give the application its own signing private key and the matching adapter token. Mount the signing private key only in the application container.
-- **State.** Give each pair its own persistent claim named `authrail-state` within the Pod. A StatefulSet can create one claim per replica through `volumeClaimTemplates` and reattach it when that replica is replaced. Provision the sidecar’s state directory with owner `10001:10001` and mode `0700`. Preserve the entire directory across restarts. [StatefulSet storage](https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/)
-
-For an existing service, roll out new Pods containing the SDK-enabled application and sidecar, wait for both containers to be ready and drain old Pods. Traffic on old Pods still follows the old application code. If only one operation needs protection, another option is to move that operation and its provider credentials into a dedicated application service with its own local sidecar. The existing application then calls that service’s business endpoint.
-
-Scale by adding application–sidecar pairs. A healthy pair can accept new independent requests while another recovers. Pending local reports and session history stay with the replica that owns them. Recover an interrupted operation using its original execution identity before attempting the effect again.
+Use the [Kubernetes deployment guide](/docs/kubernetes) for the application Service, two-replica StatefulSet, private storage and readiness checks.
 
 ## Preserve the sidecar’s state
 

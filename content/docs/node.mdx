@@ -50,3 +50,26 @@ may follow a completed operation. If the error includes an
 `approvalContinuation`, save it privately with the task and use the
 [Node.js approval example](/docs/approvals#save-the-checked-call-then-resume-it)
 to resume it after review.
+
+## Protect a payment
+
+In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+
+```js
+const checked = await client.enforce(
+  operation,
+  { amount: payment.amount },
+  async (input, execution) => {
+    const receipt = await provider.pay(input.amount, {
+      idempotencyKey: execution.providerIdempotencyKey,
+    });
+    return { reference: receipt.id };
+  },
+  { executionCheckpoint: recovery => tasks.saveRecovery(payment.id, recovery) },
+);
+return checked.result;
+```
+
+Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+
+[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-node/blob/v0.2.0/examples/enforce-payment.mjs) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)

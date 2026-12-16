@@ -86,3 +86,14 @@ contracts and deploy the applicable Rails. AuthRail can route approved calls
 to the reviewed tool. See [Connections](/docs/connections#connect-a-custom-mcp-server)
 for setup and [Run an Action from an assistant](/docs/hosted-actions) for a
 first call through that connection.
+
+## Protect a local MCP tool
+
+Suppose your own downstream MCP server offers `pay_invoice`. To apply checks at the machine that holds its provider credentials, configure your MCP client to launch the AuthRail protected connector over stdio. The connector calls the local sidecar and forwards permitted work to the downstream tool. The connector’s private configuration specifies the downstream transport and chosen tool. See the [protected connector source and configuration](https://github.com/AuthRail/authrail-mcp/tree/main/cmd/authrail-protected-mcp).
+
+1. Inspect the downstream contract with `authrail-protected-mcp --config private.json --inspect --tool pay_invoice`. Check the arguments and result against the reviewed Action selected in the sidecar deployment.
+2. Bind the configured tool with `authrail-protected-mcp --config private.json --bind --output bound.json`. Supply a new private output path. Binding does not execute the payment.
+3. Configure the client’s command as `authrail-protected-mcp` and its arguments as `--config` and the absolute path to `bound.json`. Keep credentials outside the agent. Remove any direct connection from that agent to the same payment tool so it cannot bypass the check.
+4. In a provider test account, call the tool through the client. For an allowed request, verify the released result and the provider record. For a call denied in Enforce, verify that the downstream tool recorded no payment. For a result withheld after execution, verify that the caller did not receive it and reconcile the provider record before any retry.
+
+This local route is separate from the remote OAuth connection used to read an AuthRail workspace. [Connect an assistant](/docs/mcp) covers the hosted route.

@@ -1,0 +1,63 @@
+---
+title: "API reference"
+description: "The public SDK contract for calling, observing, approving and recovering an application-owned function."
+---
+
+Use this reference when implementing the function that an agent calls. It covers the Go, Node.js and Python SDKs at **0.2.0**, paired with **sidecar 0.3.0**. Start with the [integration walkthrough](/docs/build-your-app) if you have yet to configure your first Action.
+
+## Connect a client
+
+| Language | Client using local deployment discovery | Lifecycle |
+| --- | --- | --- |
+| Node.js | `await EnforceClient.connect(config)` or `await ObserveClient.connect(config)` | Supply the loopback sidecar URL, adapter token and application private key. |
+| Go | `authrail.Connect(ctx, config)` | Pass a `SidecarConfig`. Check the returned error before using the client. |
+| Python | `await AsyncEnforceClient.connect(...)` or `await AsyncObserveClient.connect(...)` | Pass the connection settings as keyword arguments. Close the client with `await client.aclose()`. |
+
+Discovery reads the deployment identity from the sidecar’s verified configuration. The application holds its private signing key. The sidecar holds the credential used to fetch the deployment configuration. [Configure the connection](/docs/configuration).
+
+## Describe one operation
+
+| Input | Value your application supplies |
+| --- | --- |
+| Operation version ID | The reviewed version for this business function, selected in the deployment. |
+| Action key | A stable key for one intended business operation. Save it with the task and reuse it during recovery. |
+| Principal and source | The caller established by your application’s authenticated session or service identity. |
+| Session ID | The application session grouping related work. |
+| Resource and source | The record resolved by your own lookup, or the supported not-applicable source for actions without a target record. |
+| Arguments | A JSON object matching the reviewed input contract. |
+| Review summary (optional) | A title and selected fields for a human reviewer. Include only information appropriate for that audience. |
+
+For the exact field spelling in your language, see the [operation examples](/docs/build-your-app#call-the-function-through-the-sdk).
+
+## Observe a function
+
+Node.js returns an object from `client.observe(operation, args, execute)`. Await `result` for the business result and `observation` for the checks. Python’s `client.observe(operation, args, execute)` similarly returns an `ObserveRun` with separately awaitable result and observation. Both callbacks take no arguments and call the existing function with the application's input. Go’s `authrail.Observe(ctx, client, operation, input, execute)` takes a callback with a context and returns the business output, an observation channel and an error. Read the channel for the advisory checks. Treat an unavailable observation as a gap in coverage.
+
+## Enforce a function
+
+| Language | Caller | On success |
+| --- | --- | --- |
+| Node.js | `await client.enforce(operation, args, execute, options?)` | Read `result`, `callDecision` and `resultDecision`. |
+| Go | `authrail.Enforce(ctx, client, operation, input, execute)` | Check the final error, then use the returned output, call decision and result decision. |
+| Python | `await client.enforce(operation, args, execute)` | Read `result`, `call_decision` and `result_decision`. |
+
+Implement the callback using the **checked arguments** and the **execution context** supplied by the SDK. Go also passes the request context. For a write, pass the supplied provider idempotency key to your provider where supported. Return a JSON-compatible result matching the Action contract. The SDK checks that result before returning it to the caller.
+
+## Handle an interruption
+
+| What the caller sees | What your application does |
+| --- | --- |
+| Denial before execution | Keep the callback uncalled. Return the decision to your caller as appropriate. |
+| Approval required | Persist the continuation privately with the task. After review, claim that task and resume with the original callback. |
+| Result withheld | Withhold the result. The callback may have completed its business effect. |
+| Outcome unknown | Save the execution identity. Look up the signed status and reconcile the provider by its original key before attempting another write. |
+
+| Task | Node.js | Go | Python |
+| --- | --- | --- | --- |
+| Save recovery before requesting execution start | `options.executionCheckpoint` | `client.WithExecutionCheckpoint(...)` | `execution_checkpoint=...` |
+| Resume a saved approval | `client.resumeApprovalFrom(...)` | `authrail.ResumeApprovalFrom(...)` | `client.resume_approval_from(...)` |
+| Read execution status | `client.executionStatus(recovery)` | `client.ExecutionStatus(ctx, recovery)` | `client.execution_status(recovery)` |
+
+Await the asynchronous Node.js and Python methods. A checkpoint belongs in durable, access-controlled application storage. A provider timeout can occur after the provider accepted the write. A saved status or receipt describes what was reported about that attempt. [Approval examples](/docs/approvals) and [execution recovery](/docs/recovery) show how to continue from those identities.
+
+For named model invocation and streaming, see [Models](/docs/models). For the hosted MCP tool contract and the local protected connector, see [Integrate with MCP](/docs/integrate-mcp).

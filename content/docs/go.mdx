@@ -43,3 +43,30 @@ original task before returning a pending status to your caller. For a
 block, check the phase before deciding how to report it. Use the Go tab
 in [Approvals](/docs/approvals#save-the-checked-call-then-resume-it) for
 the continuation code.
+
+## Protect a payment
+
+In your payment handler, load the payment from the authenticated account. Build the [operation](/docs/build-your-app#call-the-function-through-the-sdk) using the reviewed payment version and a stable action key saved with that payment. The example uses an application-owned provider client and durable task store. The callback receives the amount after the call check. Save the execution identity before requesting execution start.
+
+```go
+clientForPayment := client.WithExecutionCheckpoint(func(ctx context.Context, r authrail.Recovery) error {
+    return tasks.SaveRecovery(ctx, payment.ID, r)
+})
+result, _, _, err := authrail.Enforce(ctx, clientForPayment, operation,
+    map[string]int{"amount": payment.Amount},
+    func(ctx context.Context, input map[string]int, execution authrail.ExecutionContext) (map[string]string, error) {
+        reference, err := provider.Pay(ctx, input["amount"], execution.ProviderIdempotencyKey)
+        if err != nil {
+            return nil, err
+        }
+        return map[string]string{"reference": reference}, nil
+    })
+if err != nil {
+    return nil, err
+}
+return result, nil
+```
+
+Try an allowed payment in a provider test account. Expect one provider transaction and a released reference. With a call-deny rule, expect zero transactions. With an approval rule, save the continuation and return a pending response. Resume the same task after review. If the provider times out or the result is withheld, inspect the original attempt and provider key before retrying. In Observe, the function still runs even when the call decision would deny it.
+
+[Complete example with a simulated payment](https://github.com/AuthRail/authrail-sdk-go/blob/v0.2.0/examples/enforce-payment/main.go) · [Callback and error reference](/docs/api-reference) · [Resume an approved task](/docs/approvals#save-the-checked-call-then-resume-it)

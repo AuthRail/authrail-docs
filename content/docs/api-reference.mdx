@@ -7,7 +7,7 @@ Use this reference when you want your application to check a business operation 
 
 The sidecar contacts AuthRail separately to fetch signed rules and deliver reports. Ordinary local evaluations keep the raw function arguments and results on your machine. Some features make upstream requests of their own, including an explicit model invocation. [What leaves your application](/docs/sidecar#what-leaves-your-application)
 
-The **OpenAPI specification** is a machine-readable description of this sidecar API. Download it to look up each route’s parameters, request body and response shapes, import it into an HTTP tool, or generate client types. Use the walkthrough below for the parts a schema alone cannot explain, including how to sign a request and when it is safe to run the function. [Download the sidecar 0.3.0 OpenAPI file](/reference/sidecar-0.3.0.openapi.json)
+The **OpenAPI specification** is a machine-readable description of this sidecar API. Download it to look up each route’s parameters, request body and response shapes, import it into an HTTP tool, or generate client types. Use the walkthrough below for the parts a schema alone cannot explain, including how to sign a request and when it is safe to run the function. [Download the sidecar 0.4.0 OpenAPI file](/reference/sidecar-0.4.0.openapi.json)
 
 ## Make your first request
 
@@ -60,7 +60,7 @@ This is a fixed signing example. Its timestamp has passed. For a live request, u
 1. Build the canonical input object in field order: `arguments`, then `result` for the result phase, followed by `factResolutions` and `trajectory` when present. Sort keys inside business objects by UTF-8 bytes. Encode compact JSON using Go-compatible escaping and lossless finite numeric values. For example, the input above hashes the bytes of `{"arguments":{"amount":40}}` without a trailing newline.
 2. Compute SHA-256 of those bytes and encode the digest as lowercase hex. Build a compact JSON statement with these keys **in order**: `type`, `organisationId`, `deploymentId`, `requestId`, `actionKey`, `operationVersionId`, `phase`, `inputSha256`, `attribution`, optional `reviewSummarySha256`, `issuedAt`, `expiresAt`. Use `authrail.observe.executor.v1` for the type in both modes. Keep the attribution order shown above. The published clients use a 30-second proof.
 3. Sign those statement bytes with the application's Ed25519 private key. Encode the signature as unpadded base64url and put it with the two timestamps in `identityProof`. The private key stays in the application. When checking a result, keep the same request ID, key and checked call context, include the result and sign the new phase.
-4. Test your encoder against the [canonical input vectors](https://github.com/AuthRail/authrail-sidecar/blob/v0.3.0/conformance/v1/canonical-input.json) and [signed request vector](https://github.com/AuthRail/authrail-sidecar/blob/v0.3.0/conformance/v1/signed-go-evaluation.json). The latter uses organisation UUID ending in `0001`, deployment UUID ending in `0002`, action key `invoice-123` and the test seed supplied in the file. The two UUIDs otherwise match the prefix of the request UUID above.
+4. Test your encoder against the [canonical input vectors](https://github.com/AuthRail/authrail-sidecar/blob/v0.4.0/conformance/v1/canonical-input.json) and [signed request vector](https://github.com/AuthRail/authrail-sidecar/blob/v0.4.0/conformance/v1/signed-go-evaluation.json). The latter uses organisation UUID ending in `0001`, deployment UUID ending in `0002`, action key `invoice-123` and the test seed supplied in the file. The two UUIDs otherwise match the prefix of the request UUID above.
 
 Check Guard, Data and contextual requirements for the operation and phase before evaluating. Apply required processing to the arguments you actually use. Bind the request to the prepared bundle with `expectedBundle: {bundleId, sequence}`. If the selection changed, the sidecar can return HTTP 409 with `{"code":"configuration_changed"}`. Prepare again from the original input before executing. If your client cannot implement a required protection, stop the Enforce operation.
 
@@ -72,7 +72,7 @@ An HTTP 200 means the sidecar evaluated the request. Read the body to find the d
 {"mode":"enforce","coverage":"evaluated","outcome":"allow","recordingStatus":"retained","reportReplayed":false}
 ```
 
-For Enforce, verify the identities match your attempt, the decision is covered and fresh, and its record is retained. A deny stops the function. An `approval_required` response includes the approval reference: save the original inputs and wait. A missing, queued or replayed record cannot start another execution. In Observe the decision is advisory and the application continues. The [decision cases](https://github.com/AuthRail/authrail-sidecar/blob/v0.3.0/conformance/v1/decision-cases.json) let you test these branches independently.
+For Enforce, verify the identities match your attempt, the decision is covered and fresh, and its record is retained. A deny stops the function. An `approval_required` response includes the approval reference: save the original inputs and wait. A missing, queued or replayed record cannot start another execution. In Observe the decision is advisory and the application continues. The [decision cases](https://github.com/AuthRail/authrail-sidecar/blob/v0.4.0/conformance/v1/decision-cases.json) let you test these branches independently.
 
 ## Start, complete and recover an execution
 
@@ -80,11 +80,11 @@ For a fresh allow, save the action and attempt identity before requesting a star
 
 Send a signed `started` receipt. Require HTTP 201, a valid receipt ID, `state: "executing"` and `replayed: false` before invoking your function. A successful receipt returns HTTP 201 with `receiptId`, `state` and `replayed`. After the function returns, send the `succeeded` event, confirm the acknowledgement says `succeeded` and evaluate the result as `tool_result` before releasing it. A result denial can withhold the reply even though the provider already performed the write. A timeout after starting leaves an uncertain outcome. Read the original execution status, check the provider using the saved key, then reconcile the original attempt. [Recovery examples](/docs/recovery).
 
-Approval proofs sign the ordered fields `type, organisationId, deploymentId, approvalRequestId, actionId, inputSha256, keySha256, issuedAt, expiresAt`. Use `authrail.approval.claim.v1` for claim and recovery, and `authrail.approval.status.v1` for a status read. The key digest is SHA-256 of the raw Ed25519 public key. An Enforce receipt signs `type, organisationId, deploymentId, actionId, attemptId, permitId, event, inputSha256, providerIdempotencyKey, providerReference, keySha256, issuedAt, expiresAt` with type `authrail.execution.receipt.v1`. Encode absent permit and provider references as JSON null in the signed statement. The [versioned protocol](https://github.com/AuthRail/authrail-sidecar/blob/v0.3.0/PROTOCOL.md) describes the separate observed-outcome and contextual proofs.
+Approval proofs sign the ordered fields `type, organisationId, deploymentId, approvalRequestId, actionId, inputSha256, keySha256, issuedAt, expiresAt`. Use `authrail.approval.claim.v1` for claim and recovery, and `authrail.approval.status.v1` for a status read. The key digest is SHA-256 of the raw Ed25519 public key. An Enforce receipt signs `type, organisationId, deploymentId, actionId, attemptId, permitId, event, inputSha256, providerIdempotencyKey, providerReference, keySha256, issuedAt, expiresAt` with type `authrail.execution.receipt.v1`. Encode absent permit and provider references as JSON null in the signed statement. The [versioned protocol](https://github.com/AuthRail/authrail-sidecar/blob/v0.4.0/PROTOCOL.md) describes the separate observed-outcome and contextual proofs.
 
 ## Operations
 
-All paths below are relative to the local sidecar. Use the adapter token except for `GET /health`, which accepts a local health read without it, and the optional recording-gap operations, which require a separate operator token. The [OpenAPI file](/reference/sidecar-0.3.0.openapi.json) lists the individual request and response schemas.
+All paths below are relative to the local sidecar. Use the adapter token except for `GET /health`, which accepts a local health read without it, and the optional recording-gap operations, which require a separate operator token. The [OpenAPI file](/reference/sidecar-0.4.0.openapi.json) lists the individual request and response schemas.
 
 | Method and path | Purpose | Success |
 | --- | --- | --- |
@@ -110,5 +110,7 @@ All paths below are relative to the local sidecar. Use the adapter token except 
 | `GET /observations/gaps` | List recording gaps. | 200 |
 | `GET /observations/gaps/history` | Read previously acknowledged gaps. | 200 |
 | `POST /observations/gaps/acknowledgements` | Acknowledge a recording gap. | 200 |
+
+In sidecar 0.4.0, the operator can also inspect reports that exhausted their automatic retries and resume individual deliveries. See [Recover a report after repeated delivery failures](/docs/operations#recover-a-report-after-repeated-delivery-failures) for the routes and response codes.
 
 Send a model request with a configured `name` and text `input`. The streaming operation returns newline-delimited JSON. Consume events through the terminal `done` or `error` event; an interrupted stream is incomplete. See [Models](/docs/models) for examples. Session operations concern the history held by a particular sidecar. Retiring a session does not settle a pending payment or deliver a queued report. Acknowledging a recording gap records an operator's review and does not recreate a missing decision.

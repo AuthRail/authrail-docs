@@ -8,7 +8,7 @@ If your service runs directly on a Linux or macOS host, you can install the side
 
 ## Using Windows
 
-On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.3.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0)
+On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.4.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.0)
 
 ## Choose a home for the process and its state
 
@@ -16,9 +16,9 @@ A host installation suits a service already managed by a process supervisor. Run
 
 ## Download or build the matching binary
 
-Download the [0.3.0 release archive and its checksum](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0) for your OS and architecture. Verify the checksum, extract the archive and run `./authrail-sidecar --version` from the extracted directory.
+Download the [0.4.0 release archive and its checksum](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.0) for your OS and architecture. Verify the checksum, extract the archive and run `./authrail-sidecar --version` from the extracted directory.
 
-To build the same version from a checkout of the [v0.3.0 source](https://github.com/AuthRail/authrail-sidecar/tree/v0.3.0), run these commands.
+To build the same version from a checkout of the [v0.4.0 source](https://github.com/AuthRail/authrail-sidecar/tree/v0.4.0), run these commands.
 
 ```sh
 go build -o authrail-sidecar ./cmd/authrail-sidecar

@@ -17,6 +17,12 @@ or your own SDK callback. For a hosted request, recover it through the
 original saved request. For an SDK callback, keep the execution context
 with your task so your application can investigate its own provider call.
 
+## Save the payment instruction before calling the SDK
+
+Suppose your marketplace owes Juniper Studio $1,200 for settlement SP-10482. First save the settlement ID, seller, amount, currency and payment status in your own database. Use the same settlement ID when a worker picks this payment up after a restart. Generating a new ID each time makes it difficult to tell a retry from a second payment.
+
+There is a second write just before execution. Use the SDK’s before-execution callback to commit the attempt and provider idempotency key alongside the settlement before your function calls the provider. If that write fails, let the callback return an error so execution stops. If the process crashes after the provider call, the saved key gives the next worker a way to look up that exact transfer. Once the worker establishes the outcome, it can record it without transferring funds again.
+
 ## Work from the last fact you can prove
 
 Write down the action key, attempt and provider idempotency key saved with the task. Ask what you know about this attempt: did the callback start, did the provider accept it, and did the application save a releasable result? Each answer comes from a different place. A provider receipt can establish the effect even when the caller never received a response. A missing response alone leaves the effect uncertain.

@@ -13,6 +13,12 @@ When the lookup is allowed and the required execution start is acknowledged, the
 
 If you first want to see what a proposed rule would do, run in **Observe**. The lookup runs and returns its usual response while the SDK records how the rules evaluated the call and its result. Switch to Enforce when those decisions should control what runs and what the assistant can see.
 
+## When the reporting service is unavailable
+
+A seller transfer illustrates the difference between checking a rule and recording permission to act. Your application gives the local sidecar the proposed amount and seller. The sidecar already has the signed rules, so it can compare the amount with the transfer limit without sending those arguments to AuthRail. It then tries to deliver a decision report. AuthRail checks whether the deployment still has authority to use that revision and records the decision. It does not need the seller’s bank details to repeat the comparison.
+
+In Observe, the SDK waits for the sidecar’s immediate reporting attempt. A queued report or an advisory denial still lets your application call the payment provider. In Enforce, if the sidecar cannot obtain the required acknowledgement, the SDK stops before calling the provider. A later successful report upload does not start the payment. Your application owns that decision and the saved payment instruction it would need to continue. See [Execution and recovery](/docs/recovery).
+
 ## What leaves your application
 
 Ordinary local checks do not upload the raw arguments or result. Decision and execution records can carry action and deployment identifiers, attribution, decision reasons, digests and provider references. An application-supplied human review summary can disclose details to reviewers. Treat identifiers, summaries and references as data that recipients can read.

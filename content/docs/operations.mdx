@@ -184,3 +184,11 @@ snapshot to remove a warning can also remove recovery information, so follow
 the [compatibility and upgrade guidance](/docs/compatibility).
 
 </details>
+
+## Recover a report after repeated delivery failures
+
+In sidecar v0.3.0, an immediate decision upload has a time limit of 750 milliseconds in Observe and eight seconds in Enforce. Pending reports are checked every 15 seconds. These limits apply to reporting, not to the total time your application takes to complete a request.
+
+**Sidecar v0.4.0.** The immediate upload limits change to one second in Observe and five seconds in Enforce. Each queued report has its own retry schedule. The first automatic retry is due after about five seconds. Later delays double, with a small random variation so replicas recovering from an outage do not all send at once. After five automatic retries, the sidecar keeps the undelivered report on its private volume for review. Restarting preserves that count. Other actions can continue reporting.
+
+Once delivery is available again, use the sidecar’s operator credential to call `GET /reports/exhausted`. Choose the report ID you want to retry and send it as `{"id":"<report ID>"}` to `POST /reports/resume` on the same sidecar. A successful response is HTTP 204. This gives that report a new retry budget. It does not rerun the business operation. If the provider outcome is uncertain, investigate the original attempt using [Execution and recovery](/docs/recovery).

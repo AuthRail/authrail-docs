@@ -1,0 +1,2436 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "AuthRail customer sidecar",
+    "version": "0.4.0",
+    "description": "Local adapter protocol format 1. Follow the signing and execution sequence in the API reference."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:7078"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check readiness and queued reports",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Check readiness and queued reports",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        }
+      }
+    },
+    "/integration-operations": {
+      "get": {
+        "summary": "Read the deployment identity and selected function contracts",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the deployment identity and selected function contracts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/integrationOperations"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        }
+      }
+    },
+    "/guard-requirements": {
+      "get": {
+        "summary": "Read required input or result processing",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read required input or result processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuardPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operationVersionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phase",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tool_call",
+                "tool_result"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/data-requirements": {
+      "get": {
+        "summary": "Read the facts a rule requires",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the facts a rule requires",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dataPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operationVersionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phase",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tool_call",
+                "tool_result"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/contextual-requirements": {
+      "get": {
+        "summary": "Read legacy contextual assessment requirements",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read legacy contextual assessment requirements",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/contextualPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "operationVersionId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "query",
+            "name": "phase",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tool_call",
+                "tool_result"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "summary": "Prepare a contextual assessment for this exact input",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prepare a contextual assessment for this exact input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/contextualPlan"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/contextual-readings": {
+      "post": {
+        "summary": "Submit selected material for contextual assessment",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Submit selected material for contextual assessment",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContextualFinding"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/contextualRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/evaluate": {
+      "post": {
+        "summary": "Check a function call or its result",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Check a function call or its result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evaluation"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvaluationRequest"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/approval-permits/status": {
+      "post": {
+        "summary": "Look up a saved approval",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Look up a saved approval",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApprovalStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approvalClaim"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/approval-permits/claim": {
+      "post": {
+        "summary": "Claim an approved request",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Claim an approved request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/approvalPermit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approvalClaim"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/approval-permits/recover": {
+      "post": {
+        "summary": "Recover an existing permit after a lost response",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recover an existing permit after a lost response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/approvalPermit"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/approvalClaim"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execution-receipts": {
+      "post": {
+        "summary": "Record a signed execution event",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Record a signed execution event",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptAcknowledgement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/executionReceipt"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/execution-receipts/status": {
+      "post": {
+        "summary": "Read the status of an exact attempt",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read the status of an exact attempt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExecutionStatus"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/executionReceipt"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execution/observed-receipts": {
+      "post": {
+        "summary": "Report what happened in Observe",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Report what happened in Observe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/retainedExecutionOutcome"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          },
+          "202": {
+            "description": "Outcome queued for delivery",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recordingStatus": {
+                      "const": "queued"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/observedExecutionReceipt"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "/trajectory/sessions": {
+      "post": {
+        "summary": "Open or inspect local session history",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Open or inspect local session history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/trajectoryAdmission"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Session"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajectory/sessions/retire": {
+      "post": {
+        "summary": "Retire one generation of a session",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Retire one generation of a session"
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetireSession"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/trajectory/sessions/migrate-legacy": {
+      "post": {
+        "summary": "Disable legacy sessions and retire their histories",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disable legacy sessions and retire their histories",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Migration"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Migrate"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/models/invoke": {
+      "post": {
+        "summary": "Call a configured model",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Call a configured model",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelReply"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/models/stream": {
+      "post": {
+        "summary": "Stream a configured model response",
+        "security": [
+          {
+            "AdapterToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stream a configured model response",
+            "content": {
+              "application/x-ndjson": {
+                "schema": {
+                  "type": "string",
+                  "description": "One JSON event per line: delta, done or error."
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/observations/gaps": {
+      "get": {
+        "summary": "List recording gaps",
+        "security": [
+          {
+            "OperatorToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List recording gaps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Gaps"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        }
+      }
+    },
+    "/observations/gaps/history": {
+      "get": {
+        "summary": "Read previously acknowledged gaps",
+        "security": [
+          {
+            "OperatorToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read previously acknowledged gaps",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapHistory"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        }
+      }
+    },
+    "/observations/gaps/acknowledgements": {
+      "post": {
+        "summary": "Acknowledge a recording gap",
+        "security": [
+          {
+            "OperatorToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Acknowledge a recording gap",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GapAcknowledgement"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or service unavailable. Preserve the original attempt on an uncertain execution."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcknowledgeGapInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reports/exhausted": {
+      "get": {
+        "summary": "List exhausted report IDs",
+        "security": [
+          {
+            "OperatorToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reports awaiting operator review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "reports"
+                  ],
+                  "properties": {
+                    "reports": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Operator token required"
+          },
+          "503": {
+            "description": "Queue unavailable"
+          }
+        }
+      }
+    },
+    "/reports/resume": {
+      "post": {
+        "summary": "Resume one exhausted report",
+        "security": [
+          {
+            "OperatorToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Report eligible for retry"
+          },
+          "400": {
+            "description": "Invalid report ID"
+          },
+          "401": {
+            "description": "Operator token required"
+          },
+          "409": {
+            "description": "Report could not be resumed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AdapterToken": {
+        "type": "http",
+        "scheme": "bearer"
+      },
+      "OperatorToken": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "AcknowledgeGapInput": {
+        "properties": {
+          "actionKey": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actionKey",
+          "phase",
+          "inputSha256",
+          "reason"
+        ]
+      },
+      "Attribution": {
+        "properties": {
+          "principalId": {
+            "type": "string"
+          },
+          "principalSource": {
+            "type": "string"
+          },
+          "resourceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resourceSource": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "principalId",
+          "sessionId"
+        ]
+      },
+      "ContextualFinding": {
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "keyId": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ContextualSummary": {
+        "properties": {
+          "assessmentId": {
+            "type": "string"
+          },
+          "finding": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextualFinding"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "railVersionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Evaluation": {
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "approvalRequestId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bundleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificateId": {
+            "type": "string"
+          },
+          "contextual": {
+            "items": {
+              "$ref": "#/components/schemas/ContextualSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "enforced": {
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/FactSummary"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "matchedRuleIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": "string"
+          },
+          "obligations": {
+            "items": {
+              "$ref": "#/components/schemas/GuardObligationStatus"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "outcome": {
+            "type": "string"
+          },
+          "railVersionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reasonCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "recordingStatus": {
+            "type": "string"
+          },
+          "reportReplayed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "unresolved": {
+            "items": {
+              "$ref": "#/components/schemas/UnresolvedField"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "EvaluationRequest": {
+        "properties": {
+          "arguments": {
+            "type": "object"
+          },
+          "attribution": {
+            "$ref": "#/components/schemas/Attribution"
+          },
+          "contextualFindings": {
+            "items": {
+              "$ref": "#/components/schemas/ContextualFinding"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "expectedBundle": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExpectedBundle"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factResolutions": {
+            "items": {
+              "$ref": "#/components/schemas/FactResolution"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "formatVersion": {
+            "const": 1
+          },
+          "guardEvidence": {
+            "items": {
+              "$ref": "#/components/schemas/GuardEvidence"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "identityProof": {
+            "$ref": "#/components/schemas/IdentityProof"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "phase": {
+            "enum": [
+              "tool_call",
+              "tool_result"
+            ]
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "result": {
+            "type": "object"
+          },
+          "reviewSummary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReviewSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "trajectory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TrajectorySnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "formatVersion",
+          "requestId",
+          "operationVersionId",
+          "phase",
+          "arguments",
+          "attribution",
+          "identityProof"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "phase": {
+                  "const": "tool_result"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "result"
+              ]
+            }
+          }
+        ]
+      },
+      "ExpectedBundle": {
+        "properties": {
+          "bundleId": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bundleId",
+          "sequence"
+        ]
+      },
+      "ExtractionProvenance": {
+        "properties": {
+          "extractedAt": {
+            "type": "string"
+          },
+          "modelConfigSha256": {
+            "type": "string"
+          },
+          "modelId": {
+            "type": "string"
+          },
+          "promptVersion": {
+            "type": "string"
+          },
+          "sourceBytes": {
+            "type": "integer"
+          },
+          "sourceLocation": {
+            "type": "string"
+          },
+          "sourceSha256": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "FactResolution": {
+        "properties": {
+          "accountBoundary": {
+            "type": "string"
+          },
+          "authenticatedExecutor": {
+            "type": "boolean"
+          },
+          "extraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtractionProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lookup": {
+            "type": "string"
+          },
+          "lookupKey": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "providerAccountId": {
+            "type": "string"
+          },
+          "sourceIdentity": {
+            "type": "string"
+          },
+          "sourceVersionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": {},
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "FactSummary": {
+        "properties": {
+          "accountBoundary": {
+            "type": "string"
+          },
+          "ageSeconds": {
+            "type": "number"
+          },
+          "extraction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExtractionProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "factKey": {
+            "type": "string"
+          },
+          "lookup": {
+            "type": "string"
+          },
+          "lookupKeySha256": {
+            "type": "string"
+          },
+          "observedAt": {
+            "type": "string"
+          },
+          "providerAccountId": {
+            "type": "string"
+          },
+          "sourceIdentity": {
+            "type": "string"
+          },
+          "sourceVersionId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "uncertainty": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GapAcknowledgement": {
+        "properties": {
+          "ObservationGap": {
+            "$ref": "#/components/schemas/ObservationGap"
+          },
+          "acknowledgedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "reviewReason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GuardEvidence": {
+        "properties": {
+          "bundleId": {
+            "type": "string"
+          },
+          "handlerId": {
+            "type": "string"
+          },
+          "handlerVersion": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "outputSha256": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GuardTarget"
+          }
+        },
+        "type": "object"
+      },
+      "GuardObligation": {
+        "properties": {
+          "handlerId": {
+            "type": "string"
+          },
+          "handlerVersion": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/GuardTarget"
+          }
+        },
+        "type": "object"
+      },
+      "GuardObligationStatus": {
+        "properties": {
+          "GuardRequirement": {
+            "$ref": "#/components/schemas/GuardRequirement"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "outputSha256": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GuardPlan": {
+        "properties": {
+          "bundleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/GuardRequirement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "GuardRequirement": {
+        "properties": {
+          "GuardObligation": {
+            "$ref": "#/components/schemas/GuardObligation"
+          },
+          "railVersionId": {
+            "type": "string"
+          },
+          "ruleId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "GuardTarget": {
+        "properties": {
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "IdentityProof": {
+        "properties": {
+          "expiresAt": {
+            "type": "integer"
+          },
+          "issuedAt": {
+            "type": "integer"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issuedAt",
+          "expiresAt",
+          "signature"
+        ]
+      },
+      "ObservationGap": {
+        "properties": {
+          "actionKey": {
+            "type": "string"
+          },
+          "executorKeySha256": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReviewSummary": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewSummaryField"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReviewSummaryField": {
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "Snapshot": {
+        "properties": {
+          "activeBundleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blockedReports": {
+            "type": "integer"
+          },
+          "bundleValid": {
+            "type": "boolean"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "executorKeySha256": {
+            "type": "string"
+          },
+          "executorKeySha256s": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastSyncAt": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "type": "string"
+          },
+          "pendingReports": {
+            "type": "integer"
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "syncStatus": {
+            "type": "string"
+          },
+          "telemetryFailures": {
+            "type": "integer"
+          },
+          "logDrops": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "TrajectorySnapshot": {
+        "properties": {
+          "complete": {
+            "type": "boolean"
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "priorReadOperationVersionIds": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sequence": {
+            "type": "integer"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "start": {
+            "type": "boolean"
+          },
+          "values": {
+            "additionalProperties": {},
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "UnresolvedField": {
+        "properties": {
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "approvalClaim": {
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "approvalRequestId": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "keySha256": {
+            "type": "string"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/IdentityProof"
+          }
+        },
+        "type": "object",
+        "required": [
+          "actionId",
+          "approvalRequestId",
+          "inputSha256",
+          "keySha256",
+          "proof"
+        ]
+      },
+      "approvalPermit": {
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "permitId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "contextualAnswer": {
+        "properties": {
+          "choices": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "maximum": {
+            "type": "number"
+          },
+          "minimum": {
+            "type": "number"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "contextualAssessment": {
+        "properties": {
+          "answer": {
+            "$ref": "#/components/schemas/contextualAnswer"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/field"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "contextualPlan": {
+        "properties": {
+          "bundleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "disclosureProcessing": {
+            "type": "boolean"
+          },
+          "disclosureRequirements": {
+            "items": {
+              "$ref": "#/components/schemas/GuardRequirement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/contextualRequirement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "contextualRequest": {
+        "properties": {
+          "assessmentId": {
+            "type": "string"
+          },
+          "attributionSha256": {
+            "type": "string"
+          },
+          "bundleId": {
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "keySha256": {
+            "type": "string"
+          },
+          "material": {
+            "type": "string"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/IdentityProof"
+          },
+          "railVersionId": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "contextualRequirement": {
+        "properties": {
+          "assessment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/contextualAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/field"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "phase": {
+            "type": "string"
+          },
+          "railVersionId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "dataPlan": {
+        "properties": {
+          "bundleId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/dataRequirement"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "dataRequirement": {
+        "properties": {
+          "contract": {},
+          "sourceVersionId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "executionReceipt": {
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "attemptId": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "keySha256": {
+            "type": "string"
+          },
+          "permitId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "proof": {
+            "$ref": "#/components/schemas/IdentityProof"
+          },
+          "providerIdempotencyKey": {
+            "type": "string"
+          },
+          "providerReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "actionId",
+          "attemptId",
+          "event",
+          "inputSha256",
+          "providerIdempotencyKey",
+          "keySha256",
+          "proof"
+        ]
+      },
+      "field": {
+        "properties": {
+          "path": {
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "root": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "integrationOperation": {
+        "properties": {
+          "contract": {
+            "type": "object",
+            "description": "The reviewed contract for this operation version."
+          },
+          "operationVersionId": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "required": [
+          "contract",
+          "operationVersionId"
+        ]
+      },
+      "integrationOperations": {
+        "properties": {
+          "bundleId": {
+            "type": "string"
+          },
+          "deploymentId": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "formatVersion": {
+            "type": "integer"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/components/schemas/integrationOperation"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "organisationId": {
+            "type": "string"
+          },
+          "sequence": {
+            "type": "integer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bundleId",
+          "deploymentId",
+          "expiresAt",
+          "formatVersion",
+          "mode",
+          "operations",
+          "organisationId",
+          "sequence"
+        ]
+      },
+      "observedExecutionReceipt": {
+        "properties": {
+          "actionKey": {
+            "type": "string"
+          },
+          "attemptId": {
+            "type": "string"
+          },
+          "event": {
+            "type": "string"
+          },
+          "inputSha256": {
+            "type": "string"
+          },
+          "keySha256": {
+            "type": "string"
+          },
+          "operationVersionId": {
+            "type": "string"
+          },
+          "proof": {
+            "$ref": "#/components/schemas/IdentityProof"
+          },
+          "providerIdempotencyKey": {
+            "type": "string"
+          },
+          "providerReference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "retainedExecutionOutcome": {
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "receiptId": {
+            "type": "string"
+          },
+          "recordingStatus": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "trajectoryAdmission": {
+        "properties": {
+          "generation": {
+            "type": "integer"
+          },
+          "nextSequence": {
+            "type": "integer"
+          },
+          "principalId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "ReceiptAcknowledgement": {
+        "type": "object",
+        "properties": {
+          "receiptId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "receiptId",
+          "state",
+          "replayed"
+        ]
+      },
+      "ApprovalStatus": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "approvalRequestId": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "cancelled",
+              "expired",
+              "consumed",
+              "permit_issued",
+              "superseded"
+            ]
+          },
+          "requiresRefresh": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "actionId",
+          "approvalRequestId",
+          "expiresAt",
+          "requiresRefresh",
+          "state"
+        ]
+      },
+      "ExecutionStatus": {
+        "type": "object",
+        "properties": {
+          "actionId": {
+            "type": "string"
+          },
+          "attemptId": {
+            "type": "string"
+          },
+          "actionState": {
+            "type": "string"
+          },
+          "isCurrentAttempt": {
+            "type": "boolean"
+          },
+          "lastReceipt": {
+            "type": "string"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "actionId",
+          "actionState",
+          "attemptId",
+          "isCurrentAttempt",
+          "lastReceipt",
+          "recordedAt"
+        ]
+      },
+      "Session": {
+        "type": "object",
+        "properties": {
+          "principalId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "principalId",
+          "sessionId"
+        ]
+      },
+      "RetireSession": {
+        "type": "object",
+        "properties": {
+          "principalId": {
+            "type": "string"
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "generation": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "principalId",
+          "sessionId",
+          "generation"
+        ]
+      },
+      "Migrate": {
+        "type": "object",
+        "properties": {
+          "disableLegacy": {
+            "const": true
+          }
+        },
+        "required": [
+          "disableLegacy"
+        ]
+      },
+      "Migration": {
+        "type": "object",
+        "properties": {
+          "legacyDisabled": {
+            "type": "boolean"
+          },
+          "retiredLegacySessions": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "legacyDisabled",
+          "retiredLegacySessions"
+        ]
+      },
+      "ModelInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          },
+          "maxOutputTokens": {
+            "type": "integer"
+          },
+          "executionId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "input"
+        ]
+      },
+      "ModelReply": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "inputTokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "outputTokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "inputTokens",
+          "model",
+          "outputTokens",
+          "provider",
+          "text"
+        ]
+      },
+      "Gaps": {
+        "type": "object",
+        "properties": {
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObservationGap"
+            }
+          }
+        }
+      },
+      "GapHistory": {
+        "type": "object",
+        "properties": {
+          "acknowledgements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GapAcknowledgement"
+            }
+          }
+        }
+      }
+    }
+  }
+}

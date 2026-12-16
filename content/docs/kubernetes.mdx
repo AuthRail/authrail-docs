@@ -79,7 +79,7 @@ spec:
           volumeMounts:
             - {name: signing-key, mountPath: /run/application, readOnly: true}
         - name: sidecar
-          image: authrail/authrail-sidecar:0.3.0
+          image: authrail/authrail-sidecar:0.4.0
           securityContext:
             runAsUser: 10001
             runAsGroup: 10001

@@ -4,11 +4,9 @@ description: "Install the Go SDK and protect an application function."
 icon: CodeIcon
 ---
 
-Suppose your Go application lets a support assistant issue refunds. Today, when the assistant requests a refund, your service calls the payment provider. You want it to handle routine refunds automatically and wait for a manager’s approval when the amount exceeds your team’s limit.
+Suppose your Go service pays marketplace sellers. Your payments assistant can ask for a transfer, but Finance needs to review any settlement over $500. Install the SDK in the service that holds your payment credentials. When the assistant requests a transfer, the SDK asks the local sidecar to check the seller and amount before your service calls the provider.
 
-Install the AuthRail SDK in the service that sends the refund. Before calling the provider, that service asks its sidecar whether the request may proceed. If the rule allows it, the SDK calls the code that issues the refund. If approval is required, your service can save the request and continue after a manager approves. The payment credentials stay where your service already uses them.
-
-Start with a price quote so you can try an allowed and a denied request without moving money. Once you can see which quote actually ran, apply the same pattern to the refund.
+Start with a price quote. It lets you see an allowed request reach your function and a denied request stop before the function runs, without moving money. Then use the same SDK client for a seller transfer that must survive a restart.
 
 ## Run your first call
 
@@ -97,20 +95,20 @@ return originalQuote, nil
 
 For an amount of 150, Observe still returns a quote even though the call decision says `deny`. This lets you measure how a proposed rule would affect existing traffic. Use Enforce when a denial should prevent the quote from being calculated.
 
-## Apply the same check to a refund
+## Pay a seller after the request passes its checks
 
-Once the quote example works, move the same check to the support tool that issues refunds. Look up the payment in the customer’s authorised account. Build `operation` for your refund Action using that payment’s ID as the resource and a stable action key saved with the refund task. For this example the Action takes a numeric `amount` and returns a text `reference`. In the example, `provider` stands for your payment client and `tasks` is the store your application uses for refund requests. Adapt their methods to the interfaces in your service.
+Save the settlement in your database first. For example, settlement SP-10482 identifies a $1,200 payment to Juniper Studio. Load the seller and destination account from that record. When building `operation`, set the seller as its resource and use the stored settlement ID as the action key. Pass the same seller to the payment client so it pays the account that was checked. The example below assumes one currency and a reviewed Action that accepts an amount and returns a provider reference.
 
-A refund changes the provider’s records, so save the execution details with the task before sending it. If your service loses the provider’s response, it can use those saved details and the provider idempotency key to look up the original refund.
+Here `tasks` is your task store and `provider` is your payment client. The checkpoint saves the SDK’s recovery details before the payment callback runs. Let a failed checkpoint return an error so the SDK stops. If the provider accepts the transfer but the response is lost, the saved provider idempotency key lets the next worker investigate that attempt.
 
 ```go
-clientForRefund := client.WithExecutionCheckpoint(func(ctx context.Context, r authrail.Recovery) error {
-    return tasks.SaveRecovery(ctx, refundTaskID, r)
+clientForTransfer := client.WithExecutionCheckpoint(func(ctx context.Context, r authrail.Recovery) error {
+    return tasks.SaveRecovery(ctx, settlementTaskID, r)
 })
-result, _, _, err := authrail.Enforce(ctx, clientForRefund, operation,
-    map[string]int{"amount": refundAmount},
+result, _, _, err := authrail.Enforce(ctx, clientForTransfer, operation,
+    map[string]int{"amount": settlementAmount},
     func(ctx context.Context, input map[string]int, execution authrail.ExecutionContext) (map[string]string, error) {
-        reference, err := provider.Refund(ctx, payment.ID, input["amount"], execution.ProviderIdempotencyKey)
+        reference, err := provider.Transfer(ctx, seller.ID, input["amount"], execution.ProviderIdempotencyKey)
         if err != nil {
             return nil, err
         }
@@ -122,7 +120,7 @@ if err != nil {
 return result, nil
 ```
 
-If the refund needs approval, save its continuation with the task and tell the assistant the refund is awaiting review. Once a reviewer approves it, resume that same task. If the provider times out after the refund starts, check the original attempt before offering to try again. [Resume a reviewed request](/docs/approvals#save-the-checked-call-then-resume-it) · [Recover an interrupted refund](/docs/recovery)
+If the transfer needs approval, save its continuation with the task and tell the assistant the transfer is awaiting review. Once a reviewer approves it, resume that same task. If the provider times out after the transfer starts, check the original attempt before offering to try again. [Resume a reviewed request](/docs/approvals#save-the-checked-call-then-resume-it) · [Recover an interrupted transfer](/docs/recovery)
 
 ## Other things you can do with the SDK
 

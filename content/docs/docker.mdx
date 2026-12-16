@@ -8,27 +8,27 @@ Use the sidecar container when your application already runs in a container and 
 
 ## Using Windows
 
-On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.3.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0)
+On Windows, run Docker Desktop in Linux-container mode and use the published Linux image. Run your application in a Linux container alongside the sidecar and follow the Compose network configuration so the SDK can reach its local listener. Version 0.4.0 ships native executables for Linux and macOS; the release has no Windows `.exe`. [Docker setup](/docs/docker#start-with-compose) · [Docker Desktop on Windows](https://docs.docker.com/desktop/features/wsl/) · [Release downloads](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.0)
 
 ## Choose how the containers reach one another
 
 The application connects to a loopback address. Two ordinary Compose services on a bridge each have their own loopback, so placing both on that bridge alone will not connect them. The Compose example shares a network namespace. Keep the application’s public port available to callers and the sidecar listener private within that namespace. The volume belongs to the sidecar so recreating its container can preserve undelivered reports.
 
-## Pull sidecar 0.3.0
+## Pull sidecar 0.4.0
 
 Docker Hub and GHCR publish the Linux amd64 and arm64 images. Pull the release for your platform and check its identity.
 
 ```sh
-export AUTHRAIL_SIDECAR_IMAGE=authrail/authrail-sidecar:0.3.0
+export AUTHRAIL_SIDECAR_IMAGE=authrail/authrail-sidecar:0.4.0
 docker pull "$AUTHRAIL_SIDECAR_IMAGE"
 docker run --rm "$AUTHRAIL_SIDECAR_IMAGE" --version
 ```
 
-For GHCR, set `AUTHRAIL_SIDECAR_IMAGE` to `ghcr.io/authrail/authrail-sidecar:0.3.0` before pulling.
+For GHCR, set `AUTHRAIL_SIDECAR_IMAGE` to `ghcr.io/authrail/authrail-sidecar:0.4.0` before pulling.
 
 ## Start with Compose
 
-Run the following commands from a checkout of the [v0.3.0 sidecar repository](https://github.com/AuthRail/authrail-sidecar/tree/v0.3.0) with the image variable exported.
+Run the following commands from a checkout of the [v0.4.0 sidecar repository](https://github.com/AuthRail/authrail-sidecar/tree/v0.4.0) with the image variable exported.
 
 Provide the deployment token, a different random adapter token of at least
 32 characters, and the registered public key as private files. The paths

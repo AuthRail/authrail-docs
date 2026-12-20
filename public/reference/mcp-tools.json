@@ -1798,57 +1798,6 @@
         "idempotentHint": true,
         "readOnlyHint": true
       },
-      "description": "Read a published tenant Guide article in bounded section chunks. Continue only with its exact publication-bound cursor; changed publications require a fresh read.",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "cursor": {
-            "description": "Publication-and-article-bound continuation",
-            "type": "string"
-          },
-          "slug": {
-            "description": "Exact published Guide slug from navigation/search",
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug"
-        ],
-        "type": "object"
-      },
-      "name": "authrail_get_guide_article",
-      "outputSchema": {
-        "additionalProperties": true,
-        "type": "object"
-      }
-    },
-    {
-      "annotations": {
-        "idempotentHint": true,
-        "readOnlyHint": true
-      },
-      "description": "Browse bounded navigation from the published tenant Guide; internal staff guidance is excluded.",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "cursor": {
-            "description": "Opaque continuation for the exact current publication",
-            "type": "string"
-          }
-        },
-        "type": "object"
-      },
-      "name": "authrail_get_guide_navigation",
-      "outputSchema": {
-        "additionalProperties": true,
-        "type": "object"
-      }
-    },
-    {
-      "annotations": {
-        "idempotentHint": true,
-        "readOnlyHint": true
-      },
       "description": "Read your authenticated account, preferences and current display name. Credentials and storage capabilities are excluded.",
       "inputSchema": {
         "additionalProperties": false,
@@ -5173,31 +5122,6 @@
         "type": "object"
       },
       "name": "authrail_save_policy_rail_draft",
-      "outputSchema": {
-        "additionalProperties": true,
-        "type": "object"
-      }
-    },
-    {
-      "annotations": {
-        "idempotentHint": true,
-        "readOnlyHint": true
-      },
-      "description": "Search the current published tenant Guide with bounded results.",
-      "inputSchema": {
-        "additionalProperties": false,
-        "properties": {
-          "query": {
-            "description": "Search text, 2 to 160 characters",
-            "type": "string"
-          }
-        },
-        "required": [
-          "query"
-        ],
-        "type": "object"
-      },
-      "name": "authrail_search_guide",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"

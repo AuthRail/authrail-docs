@@ -220,7 +220,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_change_ai_inventory_lifecycle",
+      "name": "authrail_change_agent_inventory_lifecycle",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -540,7 +540,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_create_ai_inventory_item",
+      "name": "authrail_create_agent_inventory_item",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -657,7 +657,7 @@
       }
     },
     {
-      "description": "Create a named application deployment for an existing authorised Agent, including an Agent that also has an assistant deployment. This creates separate application metadata only: no assistant OAuth connection, copied credentials or active Rails. Complete its protected application setup privately. Use the same UUID only for identical retries; actual AI Inventory manage permission is checked.",
+      "description": "Create a named application deployment for an existing authorised Agent, including an Agent that also has an assistant deployment. This creates separate application metadata only: no assistant OAuth connection, copied credentials or active Rails. Complete its protected application setup privately. Use the same UUID only for identical retries; actual Agent Inventory manage permission is checked.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -1136,7 +1136,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_get_ai_inventory_history",
+      "name": "authrail_get_agent_inventory_history",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -1160,7 +1160,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_get_ai_inventory_item",
+      "name": "authrail_get_agent_inventory_item",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -1198,7 +1198,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_get_ai_inventory_revision",
+      "name": "authrail_get_agent_inventory_revision",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -1692,7 +1692,7 @@
         "idempotentHint": false,
         "readOnlyHint": true
       },
-      "description": "Read exact currently selected published Rails, mode and sequence. Requires AI Inventory manage and Rail publish permissions; Policy Rails also require Policy read. Readiness still requires human boundary confirmation.",
+      "description": "Read exact currently selected published Rails, mode and sequence. Requires Agent Inventory manage and Rail publish permissions; Policy Rails also require Policy read. Readiness still requires human boundary confirmation.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2328,7 +2328,7 @@
         "idempotentHint": false,
         "readOnlyHint": true
       },
-      "description": "Inspect a retained Action using the deployment and Action IDs from the protected connector. Requires separate Runtime read consent and your AI Inventory visibility. Returns bounded status metadata. Select historyKind certificates, receipts or approvals for a metadata page of up to ten rows, then follow its UUID cursor with the same historyKind. Without historyKind, returns the existing Action summary. Private statements, signatures, assertions, provider references and approval review material are withheld. Permission, application-reported execution and independently verified provider effects remain distinct; Observe does not prove enforcement.",
+      "description": "Inspect a retained Action using the deployment and Action IDs from the protected connector. Requires separate Runtime read consent and your Agent Inventory visibility. Returns bounded status metadata. Select historyKind certificates, receipts or approvals for a metadata page of up to ten rows, then follow its UUID cursor with the same historyKind. Without historyKind, returns the existing Action summary. Private statements, signatures, assertions, provider references and approval review material are withheld. Permission, application-reported execution and independently verified provider effects remain distinct; Observe does not prove enforcement.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -2655,7 +2655,7 @@
         },
         "type": "object"
       },
-      "name": "authrail_list_ai_inventory",
+      "name": "authrail_list_agent_inventory",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -2865,7 +2865,7 @@
         "idempotentHint": false,
         "readOnlyHint": true
       },
-      "description": "List visible deployments for one exact AI Inventory item. Requires separate deployment consent and current AI Inventory read permission. Configured identity is not proof of execution identity.",
+      "description": "List visible deployments for one exact Agent Inventory item. Requires separate deployment consent and current Agent Inventory read permission. Configured identity is not proof of execution identity.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -3024,7 +3024,7 @@
         "idempotentHint": false,
         "readOnlyHint": true
       },
-      "description": "List up to 30 pending approvals assigned to your exact active reviewer membership. Separate approval consent is required; AI Inventory read/publication permission is not. Returns minimal metadata and immutable review hash, never application review context. Approval is permission, not execution or automatic resume.",
+      "description": "List up to 30 pending approvals assigned to your exact active reviewer membership. Separate approval consent is required; Agent Inventory read/publication permission is not. Returns minimal metadata and immutable review hash, never application review context. Approval is permission, not execution or automatic resume.",
       "inputSchema": {
         "additionalProperties": false,
         "properties": {
@@ -4580,7 +4580,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_review_ai_inventory_item",
+      "name": "authrail_review_agent_inventory_item",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"
@@ -5472,7 +5472,7 @@
         ],
         "type": "object"
       },
-      "name": "authrail_update_ai_inventory_item",
+      "name": "authrail_update_agent_inventory_item",
       "outputSchema": {
         "additionalProperties": true,
         "type": "object"

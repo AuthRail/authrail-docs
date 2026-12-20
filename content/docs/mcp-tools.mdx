@@ -20,7 +20,7 @@ This directory covers the hosted tools registered by the server. Select a group 
 | `authrail_get_deployment_rail_selection` | Read exact currently selected published Rails, mode and sequence. | `deploymentId` |
 | `authrail_get_deployment_setup` | Read the currently active integration, public fingerprints and executor key status. | `deploymentId` |
 | `authrail_get_protected_mcp_setup` | Connect an existing customer MCP business-tool server through the customer-side protected connector. | None |
-| `authrail_list_deployments` | List visible deployments for one exact AI Inventory item. | `itemId` |
+| `authrail_list_deployments` | List visible deployments for one exact Agent Inventory item. | `itemId` |
 | `authrail_prepare_deployment_setup` | Open the exact deployment's existing AuthRail setup screen for its signed-in person. | `deploymentId` |
 | `authrail_rename_deployment` | Rename an existing deployment, including an automatically connected assistant deployment, under current Agent management permission. | `deploymentId`, `name`, `expectedName` |
 | `authrail_request_deployment_activation` | Prepare an exact deployment activate for the signed-in human's review. | `deploymentId`, `requestKey`, `expectedSequence`, `railVersionIds`, `mode` |
@@ -68,18 +68,18 @@ This directory covers the hosted tools registered by the server. Select a group 
 | `authrail_resume_business_request` | Continue the same saved request using the latest revision returned by its status read. | `requestId`, `expectedRevision` |
 | `authrail_revoke_business_file` | Withdraw the original selected-file permission. | `fileId` |
 
-## AI inventory
+## Agent inventory
 
 | Tool | What it does | Required arguments |
 | --- | --- | --- |
-| `authrail_change_ai_inventory_lifecycle` | Change a visible AI system between active, inactive and archived using its exact revision and current lifecycle. | `itemId`, `idempotencyKey`, `revision`, `currentLifecycle`, `lifecycle` |
-| `authrail_create_ai_inventory_item` | Create an AI system record from reviewed business details under current management permission. | `idempotencyKey`, `fields` |
-| `authrail_get_ai_inventory_history` | Read bounded retained configuration revision summaries for a visible AI system. | `itemId` |
-| `authrail_get_ai_inventory_item` | Read current visible AI system identity and its revision overview. | `itemId` |
-| `authrail_get_ai_inventory_revision` | Read one exact immutable AI configuration in bounded sections. | `itemId`, `revisionId` |
-| `authrail_list_ai_inventory` | Find visible AI systems and discovered, unconfirmed integrations. | None |
-| `authrail_review_ai_inventory_item` | Open secure human confirmation of a discovered AI system, review before adopting its current revision on deployments, or manage private integration discovery/setup keys. | `itemId`, `revision`, `action` |
-| `authrail_update_ai_inventory_item` | Save a new AI configuration revision against the exact revision you read. | `itemId`, `idempotencyKey`, `revision`, `fields` |
+| `authrail_change_agent_inventory_lifecycle` | Change a visible AI system between active, inactive and archived using its exact revision and current lifecycle. | `itemId`, `idempotencyKey`, `revision`, `currentLifecycle`, `lifecycle` |
+| `authrail_create_agent_inventory_item` | Create an AI system record from reviewed business details under current management permission. | `idempotencyKey`, `fields` |
+| `authrail_get_agent_inventory_history` | Read bounded retained configuration revision summaries for a visible AI system. | `itemId` |
+| `authrail_get_agent_inventory_item` | Read current visible AI system identity and its revision overview. | `itemId` |
+| `authrail_get_agent_inventory_revision` | Read one exact immutable AI configuration in bounded sections. | `itemId`, `revisionId` |
+| `authrail_list_agent_inventory` | Find visible AI systems and discovered, unconfirmed integrations. | None |
+| `authrail_review_agent_inventory_item` | Open secure human confirmation of a discovered AI system, review before adopting its current revision on deployments, or manage private integration discovery/setup keys. | `itemId`, `revision`, `action` |
+| `authrail_update_agent_inventory_item` | Save a new AI configuration revision against the exact revision you read. | `itemId`, `idempotencyKey`, `revision`, `fields` |
 
 ## Action definitions and drafts
 

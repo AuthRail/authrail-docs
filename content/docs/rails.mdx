@@ -34,6 +34,21 @@ Take a request to share a document outside your organisation. If the request alr
 
 Walk through the proposed setup twice. On the way in, which facts are available before your function runs? On the way out, which information only exists once the function has returned? A result check is useful for controlling disclosure, but it comes too late to stop an email your function already sent.
 
+## Unified Rail drafts
+
+The unified draft flow groups Guard, Policy and Data checks in one named
+Rail. Choose the reviewed Actions first, then choose which of those Actions
+each check covers. A Data check pins a reviewed source version. Reference
+that check from a Policy check to use its result in a decision.
+
+A version holds up to 100 Actions and 100 checks, including up to 15 Data
+checks. Saving records a draft revision. When you publish, AuthRail checks
+that you reviewed the same revision and that the selected Actions and
+sources are still eligible.
+
+Unified Rails use signed bundle format 2 for deployment. Check
+[SDK and Sidecar compatibility](/docs/compatibility) before activating one.
+
 ## Put the rules into effect
 
 1. Start with a reviewed [Action](/docs/actions). Identify the request

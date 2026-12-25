@@ -68,6 +68,10 @@ version applies to Go, Node.js, and Python.
 | [0.2.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.2.0) | 0.1.0 or 0.1.1 | Earlier guided setup. With Docker, check the version inside the container because the installer can start the 0.1.0 runtime. |
 | [0.1.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.1.0) | 0.1.0 or 0.1.1 | Original SDK generation. Both SDK tags contain the same runtime code. This pairing uses the earlier deployment setup. |
 
+Sidecar 0.4.1 reads signed bundle format 1. Unified Rails require format 2.
+Keep the current Rail selection active until the deployment uses a Sidecar
+release that supports format 2.
+
 The table lists documented pairings and the available test evidence. If your
 combination is missing, check it in a separate environment before upgrading.
 Exercise each Guard or Data Rail with both a matching request and a missing

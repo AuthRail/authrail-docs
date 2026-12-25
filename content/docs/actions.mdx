@@ -6,9 +6,24 @@ icon: HandTapIcon
 
 An Action describes a business operation in terms AuthRail can check. For example, if your billing service accepts an invoice ID and returns a status, those are the fields you describe when you register its lookup. Use the names and types your service actually accepts and returns, because a rule can only check the field you tell it to read.
 
+Open **Developers → Actions → Add action** and choose how to start.
+
+## Add an Action from a connection
+
+Choose **Add from connection**, select the connected account, then select
+the operations you need. Search by operation name or browse the available
+operations. Review the inputs and outputs before adding them. If you have
+Action approval permission, you can confirm them here. Other members with
+Action management permission can save them as drafts for review.
+
+An Action describes the operation and can be used in Rails once reviewed.
+Use the connection’s access settings to choose which assistant or app can
+request it.
+
 ## Example: describe a read-only function
 
-In AuthRail, open **Actions → Add action**. Here is one example for a billing application. For your own Action, substitute the name and fields of your function.
+Choose **Define a custom action** and enter the name and fields of your
+function. Here is an example for a billing application.
 
 | Field | Example |
 | --- | --- |
@@ -29,7 +44,7 @@ different request keys.
 
 ## Start with AI
 
-Choose **Actions → Create with AI** and describe the real function. For
+Choose **Create with AI** and describe the real function. For
 example: “Read an invoice by its ID. Return the invoice ID and status. This
 function never writes to the billing service.” Review the proposed fields
 before creating the draft. Then review the Action itself before using it in

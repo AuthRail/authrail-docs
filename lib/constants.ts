@@ -22,9 +22,9 @@ export const AUTHRAIL = {
     openshellRepository: 'https://github.com/NVIDIA/OpenShell',
   },
   releases: {
-    sdkVersion: '0.2.0',
-    sidecarVersion: '0.3.0',
-    sidecarDownloads: 'https://github.com/AuthRail/authrail-sidecar/releases/download/v0.3.0',
+    sdkVersion: '0.2.1',
+    sidecarVersion: '0.4.2',
+    sidecarDownloads: 'https://github.com/AuthRail/authrail-sidecar/releases/download/v0.4.2',
   },
   packages: {
     node: 'https://www.npmjs.com/package/@authrail/sdk-node',

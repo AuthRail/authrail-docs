@@ -1,10 +1,10 @@
 ---
-title: "Policy Rails"
+title: "Policy checks"
 description: "Set when an Action can run, when to block it, and when to ask for approval."
 icon: ShieldCheckIcon
 ---
 
-Use a Policy Rail to decide what happens to a particular request. If Finance must review payments above a supplier’s limit, the condition compares the requested amount with that limit and the outcome asks for approval. A published [Policy](/docs/policies-controls) can supply the business requirement; the Rail expresses it using fields the payment operation actually provides.
+Use a Policy check to decide what happens to a particular request. If Finance must review payments above a supplier’s limit, the condition compares the requested amount with that limit and the outcome asks for approval. A published [Policy](/docs/policies-controls) can supply the business requirement; the Rail expresses it using fields the payment operation actually provides.
 
 ## Create a rule that requires review
 
@@ -17,11 +17,11 @@ version when you create the Rail.
 
 ### 1. Select the Actions and rule source
 
-In AuthRail, open **Rails → Create Rail** and choose **Policy Rail**. Name the Rail and select one or more reviewed Actions. Use your business requirements directly or choose a published Policy. Each Action has its own rules.
+Open **Rails → Create Rail**, name the Rail, and select the reviewed Actions. Choose **Continue to checks → Add policy**. Choose which Actions the check covers. Write its conditions directly or reference a published Policy.
 
 ### 2. Write the rules
 
-Under **Build rules yourself**, add a rule for the Action. Choose **When** it matches and **Then** whether to allow, block, or require approval. Add a reason that explains the business decision. For an estimate Action with numeric `amount` and text `currency`, your rules could be:
+Add a rule for the Actions covered by the check. Choose **When** it matches and **Then** whether to allow, block, or require approval. Add a reason that explains the business decision. For an estimate Action with numeric `amount` and text `currency`, your rules could be:
 
 | When | Then |
 | --- | --- |
@@ -29,14 +29,14 @@ Under **Build rules yourself**, add a rule for the Action. Choose **When** it ma
 | Currency is USD and amount is greater than zero and at most 250. | Allow the Action. |
 | Currency is USD and amount is greater than 250. | Require approval. |
 
-Use the reviewed fields and their types. For rules with several conditions, choose whether all or any must match. You can compare a field with a fixed value or with another compatible field. To use information from another system, connect a published [Data Rail](/docs/facts) for that Action.
+Use the reviewed fields and their types. For rules with several conditions, choose whether all or any must match. You can compare a field with a fixed value or with another compatible field. To use information from another system, add a [Data check](/docs/facts) to the same Rail and reference its returned field.
 
-Use **Discuss with AI** to work in a saved authoring session. Review a proposal against the Action and, if selected, the published Policy. Applying the proposal updates the draft. You can complete a session without applying it. The full conversation stays with the session, and saved summaries carry earlier context into later replies.
+Use **Suggest checks with AI** to start from a proposal. Review its conditions, Action coverage and Policy references before adding any checks. Save the draft after reviewing your changes.
 
-If deterministic checks need help interpreting request text, enable
-**Contextual AI** on the Policy Rail for an Action with approval enabled and
-approvers configured. It uses the saved rules and reviewed request inputs.
-If it remains uncertain, the request goes to the Action's approvers.
+For an API-configured Policy check that uses Contextual AI, the runtime consults
+it only when the deterministic decision is unresolved. Configure an
+approval-capable Action and its reviewers before relying on approval as
+the fallback.
 
 ### 3. Review and publish
 
@@ -75,7 +75,7 @@ Next remove a required field in your test input. Inspect the reason and the beha
 
 ## Use information from another system
 
-Attach a published [Data Rail](/docs/facts) for the same Action when a rule
-needs a supplier limit, account status, or another value from a source.
+Add a [Data check](/docs/facts) to the same Rail and cover the Action that
+needs a supplier limit, account status, or another value from the source.
 A payment rule can compare the request’s amount with the returned limit.
-Check how the Data Rail handles a missing value before using it in the rule.
+Check how the Data check handles a missing value before using it in the rule.

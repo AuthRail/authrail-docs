@@ -1,6 +1,6 @@
 ---
 title: "Author with AI"
-description: "Use saved conversations to prepare Policies, Actions, and Policy Rail rules."
+description: "Use saved conversations to prepare Policies and Actions, and suggest checks for a Rail."
 icon: ChatsCircleIcon
 ---
 
@@ -9,25 +9,26 @@ Start an authoring session when you can describe the rule you need but still hav
 | Item | Start here | Review before applying |
 | --- | --- | --- |
 | Policy | **Policies → Authoring sessions** | The policy text, scope, and intended responsibilities. |
-| Action | **Actions → Create with AI** | The inputs, results, and effect of the operation. |
-| Policy Rail | **Discuss with AI** on the draft | The rules for the selected Action, and any attached published Policy. |
+| Action | **Developers → Actions → Add action → Create with AI** | The inputs, results, and effect of the operation. |
+| Rail | **Suggest checks with AI** in the Rail draft | The proposed checks, their Action coverage, and any published Policy references. |
 
 ## Work through a proposal
 
-For a Policy Rail, open **Discuss with AI** on the draft for the reviewed
-Action. Describe a rule with enough context to check the result:
+For a Rail, select the reviewed Actions and choose **Continue to checks**.
+Open **Suggest checks with AI** and describe what the Rail should check.
 
 > On Send supplier payment, require approval when the requested amount
-> exceeds the limit from our Supplier payment limit Data Rail. Use the
+> exceeds the limit from our Supplier payment limit Data check. Use the
 > same currency and units for both values. Block amounts of zero or less.
 
-Check the proposal against the Action’s fields, the Data Rail, and the
-people responsible for approvals. Answer any questions about cases the
-proposal can’t resolve.
+Check the proposal against the Action’s fields, the Data check, and the
+people responsible for approvals. Check the questions shown under
+**Review before publishing**.
 
 If a proposed payment rule treats a missing limit as zero, correct it in the
-session. Specify how an unavailable limit should be handled and which Data
-Rail provides it, then check the revised rule for the selected Action.
+request for suggestions. Specify how an unavailable limit should be handled
+and which Data check provides it. Choose **Add suggested checks** to bring
+the proposal into the editor. Edit or remove checks before saving the draft.
 
 ## Read the draft as a reviewer
 
@@ -37,7 +38,7 @@ Read field names closely. “Account owner” could mean the person signed in to
 
 ## Apply or close the session
 
-Applying a proposal updates the draft or creates a draft Action. Review
+Adding Rail suggestions changes the editor. Save the draft to persist those checks. Applying an Action or Policy proposal updates its draft. Review
 and publish through the normal [Action](/docs/actions), [Policy](/docs/policies-controls),
 or [Rail](/docs/rails) flow. A saved conversation retains its history. As it
 grows, saved summaries carry earlier decisions into later replies. If you

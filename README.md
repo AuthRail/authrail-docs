@@ -33,3 +33,7 @@ npm run dev
 Open [localhost:3010](http://localhost:3010) and navigate to the guide you changed. Use `npm run typecheck` to check types and `npm run build` to generate the site.
 
 [How the sidecar works](content/docs/sidecar.mdx) follows a protected request and explains what AuthRail receives.
+
+## Local Git checks
+
+Install Lefthook 2.2.4 and run `lefthook install` from this repository.

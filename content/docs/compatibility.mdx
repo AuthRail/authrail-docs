@@ -37,10 +37,10 @@ setup flows.
 
 | What you install | Version and instructions |
 | --- | --- |
-| Node.js SDK | <a href={AUTHRAIL.packages.node}>@authrail/sdk-node 0.2.0</a>; [Node.js guide](/docs/node), for Node.js 20 or newer. |
-| Go SDK | <a href={AUTHRAIL.packages.go}>authrail-sdk-go v0.2.0</a>; [Go guide](/docs/go), for Go 1.26 or newer. |
-| Python SDK | <a href={AUTHRAIL.packages.python}>authrail 0.2.0</a>; [Python guide](/docs/python), for Python 3.11 or newer. |
-| Sidecar 0.4.1 | [Native archives for Linux and macOS](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.1) or the Linux amd64 and arm64 image `authrail/authrail-sidecar:0.4.1`. |
+| Node.js SDK | <a href={AUTHRAIL.packages.node}>@authrail/sdk-node 0.2.1</a>; [Node.js guide](/docs/node), for Node.js 20 or newer. |
+| Go SDK | <a href={AUTHRAIL.packages.go}>authrail-sdk-go v0.2.1</a>; [Go guide](/docs/go), for Go 1.26 or newer. |
+| Python SDK | <a href={AUTHRAIL.packages.python}>authrail 0.2.1</a>; [Python guide](/docs/python), for Python 3.11 or newer. |
+| Sidecar 0.4.2 | [Native archives for Linux and macOS](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.2) or the Linux amd64 and arm64 image `authrail/authrail-sidecar:0.4.2`. |
 | Sidecar 0.4.0 | [Previous release](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.0). Continues to use the same SDK and signed Rail bundle format. |
 | Earlier guided setup | [Sidecar 0.2.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.2.0). |
 
@@ -57,11 +57,12 @@ processor or reader your older adapter cannot run.
 
 ## What these versions support
 
-For a new installation, use SDK **0.2.0** with Sidecar **0.4.1**. The SDK
+For a new installation, use SDK **0.2.1** with Sidecar **0.4.2**. The SDK
 version applies to Go, Node.js, and Python.
 
 | Sidecar you run | SDK | Evidence |
 | --- | --- | --- |
+| [0.4.2](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.2) | 0.2.1 | Supports existing and unified Rail bundles. The SDK carries exact check identities for Guard processing and Contextual AI. |
 | [0.4.1](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.1) | 0.2.0 | [Release CI](https://github.com/AuthRail/authrail-sidecar/actions/runs/51697830563) passed protocol checks for all three adapters. Existing Rail bundles use the same format as 0.4.0. |
 | [0.4.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.4.0) | 0.2.0 | Published pairing for deployment discovery, signed checks, and approval recovery. Upgrade Sidecar to 0.4.1 without changing the SDK for existing Rails. |
 | [0.3.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.3.0) | 0.2.0 | First documented pairing for this SDK. Published Linux arm64 image checks covered Go and Node.js readiness, restart, and signed callbacks. |
@@ -69,10 +70,9 @@ version applies to Go, Node.js, and Python.
 | [0.1.0](https://github.com/AuthRail/authrail-sidecar/releases/tag/v0.1.0) | 0.1.0 or 0.1.1 | Original SDK generation. Both SDK tags contain the same runtime code. This pairing uses the earlier deployment setup. |
 
 Sidecar 0.4.1 reads signed bundle format 1. Unified Rails require format 2.
-Keep the current Rail selection active until the deployment uses a Sidecar
-release that supports format 2. When your application uses Guard processing
-or Contextual AI, upgrade its SDK to a release that supports unified check
-identities before selecting a unified Rail.
+Upgrade the deployment to Sidecar 0.4.2 before selecting a unified Rail.
+Upgrade the SDK to 0.2.1 first if the application uses Guard processing or
+Contextual AI.
 
 The table lists documented pairings and the available test evidence. If your
 combination is missing, check it in a separate environment before upgrading.
@@ -113,9 +113,9 @@ that the provider completed it.
 <details className="guide-details">
 <summary>More about protocol versions and upgrades</summary>
 
-The signed bundle and local evaluation use `formatVersion: 1`. This names a
-message format. It does not by itself establish compatible recovery behavior
-or coverage of every tool.
+Existing Rails in Sidecar 0.4.1 use signed bundles with `formatVersion: 1`.
+Unified Rails use `formatVersion: 2`. Exercise the covered operation and
+its recovery flow with the exact Sidecar and SDK builds you install.
 
 For implementation details, the sidecar archive includes `COMPATIBILITY.md`
 and shared examples under `conformance/v1`. These describe message formats and

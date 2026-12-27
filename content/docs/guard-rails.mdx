@@ -1,25 +1,23 @@
 ---
-title: "Guard Rails"
+title: "Guard checks"
 description: "Check, block, or change selected information before an Action or before its result is released."
 icon: ShieldCheckIcon
 ---
 
-Suppose your support assistant may look up a customer profile, but the profile includes an internal note. A Guard Rail lets you select that field and remove it before the assistant receives the reply. You can also check incoming fields before the application runs the operation. Use a [Policy Rail](/docs/policy-rails) to decide whether the lookup itself may proceed.
+Suppose your support assistant may look up a customer profile, but the profile includes an internal note. A Guard can prevent that field from reaching the caller before the assistant receives the reply. You can also check incoming fields before the application runs the operation. Use a [Policy check](/docs/policy-rails) to decide whether the lookup itself may proceed.
 
-## Create a Guard Rail
+## Add a Guard check
 
-Open **Rails → Create Rail**, choose **Guard Rail**, and select the reviewed
-Actions you want to cover. For each Action, choose the protection and the
-field it applies to. Review the saved configuration, publish the Rail, and
-select that version on the deployment.
+Open **Rails → Create Rail**, select the reviewed Actions, and choose
+**Continue to checks → Add guard**. Under **Applies to**, select the
+Actions to check. Choose **Before the Action** or **Check the result**,
+then set the condition, decision, and reason. Save the draft and choose
+**Review and publish**. Select the published version on the deployment.
 
-## Select a Guard protection
+## Built-in protections
 
-Under **Protections**, choose what the Guard should look for. Where the
-protection offers a choice, select **Block** or **Redact**. Then choose
-the reviewed content to inspect for each Action. The editor shows
-**Before sending the request** for inputs and **Before returning the result
-to the agent** for results when that protection and Action support them.
+The unified editor configures conditional decisions. The runtime also supports
+built-in protections in existing configurations and through the Rail API.
 
 | Protection | What it checks |
 | --- | --- |
@@ -46,7 +44,7 @@ With a compatible integration in Enforce, the result released by the SDK is:
 
 Check that the application's reply uses that checked result. Returning the
 original object through a second channel would defeat the field protection.
-The support lookup's Policy Rail still decides whether the caller may perform
+The support lookup's Policy check still decides whether the caller may perform
 the lookup; withholding a field does not grant that business permission.
 
 Test a missing field as well as an ordinary result and inspect the reported

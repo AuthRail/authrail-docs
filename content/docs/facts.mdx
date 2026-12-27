@@ -1,10 +1,10 @@
 ---
-title: "Data Rails"
+title: "Data checks"
 description: "Bring information from an API, database, or MCP tool into a decision."
 icon: StackIcon
 ---
 
-A request to pay a supplier usually contains an amount and a supplier ID. To decide whether the amount is within the supplier’s limit, the application also needs the limit Finance has on record. A Data Rail defines how to look up that value, so a Policy Rail can compare the amount in this request with information from the system that owns it.
+A request to pay a supplier usually contains an amount and a supplier ID. To decide whether the amount is within the supplier’s limit, the application also needs the limit Finance has on record. A Data check defines how to look up that value, so a Policy check can compare the amount in this request with information from the system that owns it.
 
 ## Decide what to read
 
@@ -34,28 +34,26 @@ To configure a source on its own, open **Developers → Data sources** and
 select **Add data source**. An authorised reviewer can review the saved
 source so it can be selected in a Rail.
 
-1. Open **Rails → Create Rail → Data Rail**. Name the Rail and select the
-   reviewed Actions that need the information.
-2. For each Action, choose an existing reviewed source or define a new one.
+1. Open **Rails → Create Rail**, name the Rail and select the reviewed
+   Actions that need the information. Choose **Continue to checks → Add data check**.
+2. Choose the Actions the check covers and select a reviewed source.
    Use the setup guide for your source: [API](/docs/data-api),
    [PostgreSQL](/docs/data-postgres), [MySQL](/docs/data-mysql),
    [MongoDB](/docs/data-mongodb), or [MCP](/docs/data-mcp).
-3. Choose the Action input that identifies the record. Give the information a
-   name you will recognise in the rule editor, then set its returned field
-   and type.
-4. Choose a read timeout, maximum information age, and what to do if the
-   source cannot supply the information. Check the source with a known
-   record, review the saved source, and publish the Rail.
+3. Verify the source’s input mapping, returned field and type. Configure
+   its read timeout and freshness in the source setup.
+4. In the Data check, use **If data is unavailable** to choose the outcome.
+   Save and review the draft before publishing.
 
 If two Actions use the same service but take different identifiers or
 require different failure outcomes, review each Action’s settings before
 publication. The published Rail keeps the source and mapping selected for
 each Action.
 
-## Use the information in a Policy Rail
+## Use the information in a Policy check
 
-In a [Policy Rail](/docs/policy-rails) for the same Action, connect the
-published Data Rail and select the returned value in the condition. For
+Add a [Policy check](/docs/policy-rails) to the same Rail, cover the same
+Action, and reference the Data check’s returned value in the condition. For
 example, require approval when the request’s amount is greater than
 **Supplier payment limit**. If the request is £1,200 and the source
 returns £1,000, that condition matches.

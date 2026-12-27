@@ -74,6 +74,10 @@ Upgrade the deployment to Sidecar 0.4.2 before selecting a unified Rail.
 Upgrade the SDK to 0.2.1 first if the application uses Guard processing or
 Contextual AI.
 
+Use the Sidecar version and revision from `--version` to identify the build.
+The 0.4.2 CLI still prints `bundleFormat: 1` in its version output. The
+evaluator accepts both signed bundle formats.
+
 The table lists documented pairings and the available test evidence. If your
 combination is missing, check it in a separate environment before upgrading.
 Exercise each Guard or Data Rail with both a matching request and a missing

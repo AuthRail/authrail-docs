@@ -4,7 +4,7 @@ description: "Turn your organisation's rules into checks at an application's too
 icon: StackIcon
 ---
 
-A supplier payment can raise several questions. What limit did Finance set for this supplier? Does the amount require approval? Which details from the receipt may the assistant show? AuthRail calls the checks you configure for an operation **Rails**. You can choose the kinds your payment needs and apply them together.
+A supplier payment can raise several questions. What limit did Finance set for this supplier? Does the amount require approval? Which details from the receipt may the assistant show? A **Rail** is a named set of checks. Select the Actions it covers and configure the checks those Actions need.
 
 Write and review the rule in AuthRail, then select its published version on
 the Agent’s deployment. For a function you run in your own application, the
@@ -19,25 +19,25 @@ shows how to connect that first function.
 | Data check | Read information a rule needs from another source. | Look up a supplier’s approved payment limit. |
 | Policy check | Decide whether a request may run or needs a person to review it. | Require approval when the payment exceeds that limit. |
 
-## Choose the Rail for the job
+## Choose the checks for the job
 
-- [Guard Rails](/docs/guard-rails) shows how to check what enters an Action and
+- [Guard checks](/docs/guard-rails) shows how to check what enters an Action and
   what can be returned.
-- [Policy Rails](/docs/policy-rails) shows how to allow, block, or require
+- [Policy checks](/docs/policy-rails) shows how to allow, block, or require
   approval for a business operation.
-- [Data Rails](/docs/facts) shows how to read information that belongs in
+- [Data checks](/docs/facts) shows how to read information that belongs in
   another service, database, or tool.
 
 ## Work out which checks you need
 
-Take a request to share a document outside your organisation. If the request already includes the destination, a Policy Rail can check it. If the decision also depends on the document's current classification, use a Data Rail to fetch that classification from the system that owns it. If the returned document contains internal comments, a Guard check can restrict what goes back to the assistant.
+Take a request to share a document outside your organisation. If the request already includes the destination, a Policy check can check it. If the decision also depends on the document's current classification, add a Data check to fetch that classification from the system that owns it. If the returned document contains internal comments, a Guard check can restrict what goes back to the assistant.
 
 Walk through the proposed setup twice. On the way in, which facts are available before your function runs? On the way out, which information only exists once the function has returned? A result check is useful for controlling disclosure, but it comes too late to stop an email your function already sent.
 
-## Unified Rail drafts
+## Create a Rail draft
 
-The unified draft flow groups Guard, Policy and Data checks in one named
-Rail. Choose the reviewed Actions first, then choose which of those Actions
+In **Rails → Create Rail**, choose the reviewed Actions, then select
+**Continue to checks**. Choose which of those Actions
 each check covers. A Data check pins a reviewed source version. Reference
 that check from a Policy check to use its result in a decision.
 

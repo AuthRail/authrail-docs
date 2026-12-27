@@ -4,7 +4,7 @@ description: "Write the rules your organisation wants agents to follow and publi
 icon: ShieldCheckIcon
 ---
 
-Write a Policy when your team needs to agree on what an agent is allowed to do. For a finance assistant, that agreement might cover which payments it can request, when a person must review one and which requests should always be blocked. Once the wording is agreed, a Policy Rail can apply those conditions to individual payments.
+Write a Policy when your team needs to agree on what an agent is allowed to do. For a finance assistant, that agreement might cover which payments it can request, when a person must review one and which requests should always be blocked. Once the wording is agreed, a Policy check can apply those conditions to individual payments.
 
 For example, the organisation’s **Supplier payments** Policy could say:
 
@@ -12,7 +12,7 @@ For example, the organisation’s **Supplier payments** Policy could say:
 > review any payment above the supplier’s approved limit. Block payments
 > whose amounts are zero or less.
 
-The written Policy gives the team a common rule. A [Policy Rail](/docs/policy-rails)
+The written Policy gives the team a common rule. A [Policy check](/docs/policy-rails)
 applies specific conditions and outcomes from that rule when an Action runs.
 
 ## Choose a starting point
@@ -68,13 +68,13 @@ record the reason.
 
 Confirming a finding records your review. To resolve a real conflict,
 agree which rule should apply and update the relevant Policy. Review
-and publish the corrected version, then check any Policy Rails that use
+and publish the corrected version, then check any Policy checks that use
 the older version and update the affected deployments.
 
 ## Apply the Policy and handle a change
 
-In a Policy Rail for **Send supplier payment**, compare the requested
-amount with the supplier limit supplied by a [Data Rail](/docs/facts).
+In a Policy check for **Send supplier payment**, compare the requested
+amount with the supplier limit supplied by a [Data check](/docs/facts).
 Require approval above the limit and block amounts of zero or less. Read
 the conditions back against the published rule before using them.
 

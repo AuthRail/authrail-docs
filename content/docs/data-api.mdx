@@ -4,12 +4,12 @@ description: "Use an Action input to look up one piece of information from your 
 icon: PlugsConnectedIcon
 ---
 
-If your finance service already exposes a supplier’s payment limit over HTTPS, you can use that endpoint as the source for a Data Rail. Configure how the supplier ID in the payment request maps to the API query and which field in the response contains the limit. Finance can then update a limit in its own service without editing the payment rule.
+If your finance service already exposes a supplier’s payment limit over HTTPS, you can use that endpoint as the source for a Data check. Configure how the supplier ID in the payment request maps to the API query and which field in the response contains the limit. Finance can then update a limit in its own service without editing the payment rule.
 
 ## Configure the request
 
-In the [Data Rail](/docs/facts), select the reviewed payment Action and define
-a source of type **API**. Enter the fixed HTTPS endpoint, such as
+In **Developers → Data sources → Add data source**, select the reviewed
+payment Action and choose **API**. Enter the fixed HTTPS endpoint, such as
 `https://finance.example.com/suppliers/limit`, without the supplier ID in the
 address. Then select the Action input and the API query parameter:
 

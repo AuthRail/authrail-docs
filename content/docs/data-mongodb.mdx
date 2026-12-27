@@ -12,7 +12,7 @@ Use a public MongoDB hostname on port 27017 with verified TLS. Create a
 dedicated user with the built-in `read` role on the selected database. A
 separate database with only the required data can help keep that grant narrow.
 
-In the [Data Rail](/docs/facts), select **Database → MongoDB** and enter the
+In **Developers → Data sources → Add data source**, select **Database → MongoDB** and enter the
 direct connection URL. For example,
 `mongodb://read_user:password@db.example.com:27017/finance`. If the user
 authenticates against a different database, append `?authSource=admin`

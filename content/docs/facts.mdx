@@ -63,6 +63,14 @@ and the information it used. The source’s last successful connection check
 tells you when the setup last worked. The execution shows what was observed
 for that specific request.
 
+## What happens when an Action runs
+
+The Sidecar identifies the Data checks the request needs and evaluates the
+Rail with their results. For a hosted assistant, AuthRail’s runtime reads the
+configured sources and sends the facts to the hosted Sidecar. Eligible reads
+run in parallel, with a per-source timeout and an overall read budget. The
+request uses its own readings.
+
 ## Set freshness, timeout, and failure behaviour
 
 Set the timeout based on how long the rule can wait for information.

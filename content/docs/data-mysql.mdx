@@ -13,7 +13,7 @@ hostname. Create a dedicated user with SELECT on the required table or view.
 Give it access only to the data needed for the rule. AuthRail checks the
 account's grants and opens a read-only transaction for the lookup.
 
-In the [Data Rail](/docs/facts), select **Database → MySQL** and enter the
+In **Developers → Data sources → Add data source**, select **Database → MySQL** and enter the
 connection URL. Use a URL such as
 `mysql://read_user:password@db.example.com:3306/finance` with your actual
 hostname, database and credentials. AuthRail encrypts the URL when you save it.

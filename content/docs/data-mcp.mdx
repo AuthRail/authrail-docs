@@ -4,7 +4,7 @@ description: "Use a reviewed tool on an MCP server to supply information for a d
 icon: PlugsConnectedIcon
 ---
 
-If Finance already provides a read-only MCP tool called `read_supplier_limit`, a Data Rail can use that tool during a payment check. Map the supplier ID from the requested payment to the tool’s input, then choose the field in its reply that contains the limit. The payment rule can use that value just as it would a limit read from a database.
+If Finance already provides a read-only MCP tool called `read_supplier_limit`, a Data check can use that tool during a payment check. Map the supplier ID from the requested payment to the tool’s input, then choose the field in its reply that contains the limit. The payment rule can use that value just as it would a limit read from a database.
 
 This connection goes from AuthRail to your data tool.
 [Connect an assistant](/docs/mcp) covers the separate connection from an
@@ -12,8 +12,8 @@ assistant to AuthRail.
 
 ## Map the Action to the tool
 
-1. In the [Data Rail](/docs/facts), select the Action and define an **MCP**
-   source. Configure the server’s HTTPS address and a bearer credential if
+1. In **Developers → Data sources → Add data source**, select the Action and
+   choose **MCP**. Configure the server’s HTTPS address and a bearer credential if
    it needs one.
 2. Select the reviewed read tool. If the tool expects `supplierId`, map the
    Action’s reviewed supplier identifier to that input.

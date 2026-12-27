@@ -40,16 +40,16 @@ request supplies its own values to that same definition.
 A **Policy** records your organisation’s rules for how work should be done.
 Your payments Policy could say that Finance must approve transfers above a
 supplier’s limit. To apply that requirement at runtime, turn it into a
-condition and outcome on a Policy Rail for the payment Action.
+condition and outcome on a Policy check for the payment Action.
 
 [Write and publish a Policy](/docs/policies-controls)
 
 ## Rails
 
-**Rails** are the checks you apply to an Action. A **Data Rail** reads information
-from a source. A **Policy Rail** uses the request and any facts it needs to
-decide whether to allow, block, or require approval.
-A **Guard Rail** can withhold a private field before the result returns to
+A **Rail** is a named set of checks for selected Actions. A **Data check**
+reads information from a source. A **Policy check** uses the request and
+any facts it needs to decide whether to allow, block, or require approval.
+A **Guard check** can withhold a private field before the result returns to
 the agent. Publish the versions you reviewed, then select them on the
 deployment.
 

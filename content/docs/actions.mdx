@@ -59,12 +59,12 @@ If your invoice service starts returning a new field, update the Action
 definition and review the resulting version. An existing Rail still refers
 to the version selected for it. Review that Rail and the SDK integration
 against the new input and result contract before switching. This matters
-when a result Guard depends on a specific field or when a Policy Rail
+when a result Guard depends on a specific field or when a Policy check
 assumes a number is in minor currency units.
 
 ## Set up a payment that needs approval
 
 For an Action that can wait for review, enable approval and configure its
-reviewers. Then choose **Require approval** in the Policy Rail condition that
+reviewers. Then choose **Require approval** in the Policy check condition that
 should hold the request. Reviewers are assigned to the Action, and the Rail
 sets when their approval is required. See [Approvals](/docs/approvals).

@@ -8,11 +8,11 @@ In this walkthrough, an assistant asks for a price quote. Your application shoul
 
 ## Describe the function
 
-Register your test application in **Agents**. Under **Actions → Add action**, describe the operation the assistant can request. For this example, the quote takes a number called `amount` and returns a number called `quoted`. Review the Action and copy its version ID. The application uses that ID to tell the sidecar which operation it is about to perform.
+Register your test application in **Agents**. Under **Developers → Actions → Add action**, choose **Define a custom action** and describe the operation the assistant can request. For this example, the quote takes a number called `amount` and returns a number called `quoted`. Review the Action and copy its version ID. The application uses that ID to tell the sidecar which operation it is about to perform.
 
 ## Give yourself a rule you can test
 
-Create a [Policy Rail](/docs/policy-rails) for the quote Action. Allow amounts up to and including 100, deny larger amounts, and allow the result of a permitted quote to be released. Publish the rule and select it under **Deployments → Configure** for the test application. Choose **Enforce** so a denial can stop the quote from being calculated.
+In **Rails**, choose **Create Rail**, select the reviewed quote Action and add a [Policy check](/docs/rails). Allow amounts up to and including 100, deny larger amounts, and allow the result of a permitted quote to be released. Publish the rule and select it under **Developer setup → Configure** for the test application. Choose **Enforce** so a denial can stop the quote from being calculated.
 
 ## Connect the application
 

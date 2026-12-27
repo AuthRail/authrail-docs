@@ -11,13 +11,13 @@ the Agent’s deployment. For a function you run in your own application, the
 sidecar evaluates the rule and the SDK applies the decision. The [quickstart](/docs/getting-started)
 shows how to connect that first function.
 
-## How the three kinds work together
+## How the checks work together
 
 | Kind | Its responsibility | Example |
 | --- | --- | --- |
-| Guard Rail | Check information sent with a request or returned to an agent. | Withhold an internal field from a payment receipt. |
-| Data Rail | Read information a rule needs from another source. | Look up a supplier’s approved payment limit. |
-| Policy Rail | Decide whether a request may run or needs a person to review it. | Require approval when the payment exceeds that limit. |
+| Guard check | Check information sent with a request or returned to an agent. | Withhold an internal field from a payment receipt. |
+| Data check | Read information a rule needs from another source. | Look up a supplier’s approved payment limit. |
+| Policy check | Decide whether a request may run or needs a person to review it. | Require approval when the payment exceeds that limit. |
 
 ## Choose the Rail for the job
 
@@ -30,7 +30,7 @@ shows how to connect that first function.
 
 ## Work out which checks you need
 
-Take a request to share a document outside your organisation. If the request already includes the destination, a Policy Rail can check it. If the decision also depends on the document's current classification, use a Data Rail to fetch that classification from the system that owns it. If the returned document contains internal comments, a Guard Rail can restrict what goes back to the assistant.
+Take a request to share a document outside your organisation. If the request already includes the destination, a Policy Rail can check it. If the decision also depends on the document's current classification, use a Data Rail to fetch that classification from the system that owns it. If the returned document contains internal comments, a Guard check can restrict what goes back to the assistant.
 
 Walk through the proposed setup twice. On the way in, which facts are available before your function runs? On the way out, which information only exists once the function has returned? A result check is useful for controlling disclosure, but it comes too late to stop an email your function already sent.
 
@@ -58,9 +58,9 @@ Unified Rails use signed bundle format 2 for deployment. Check
 
 1. Start with a reviewed [Action](/docs/actions). Identify the request
    or result fields each Rail needs.
-2. Create the Rails. If a Policy Rail depends on a Data Rail, set up and
-   publish the source lookup so you can select its value in the Policy
-   Rail.
+2. Create a Rail and add its checks. For an external fact, configure and
+   review the lookup under **Developers → Data sources**. Select it in a
+   Data check and reference that check from the Policy check.
 3. Review and publish the Rails, then choose their versions on the
    Agent’s deployment. A published Rail becomes part of the decision
    when the deployment uses that version.
